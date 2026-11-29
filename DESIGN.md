@@ -143,3 +143,8 @@
 - Dates: MR.BONE 2026-11-20 and MLK.STUDIO 2026-10-31 from the supplied WD Awards PDFs; TopDesignKing 2026-11-19 supplied directly by the owner on 2026-11-19.
 - Keep certificate 1.06 scale and ribbon scale/10-degree hover and focus motion, visible keyboard focus and reduced-motion handling. English fallback and Ukrainian use the existing translation bindings.
 - Add Awards to desktop, mobile and project-form navigation. Apply the same section to studio, personal portfolio and generated Upwork editions through their existing build/deployment process.
+
+
+## Banana Padel
+
+The third selected project uses banana-padel.html with the existing personal shell. The right story follows Figma PC 2118:2859 and Mobile 2118:3840, using local lossless WebP assets, a seven-column desktop mosaic and five-column mobile mosaic. Retain English/Ukrainian copy, Apple listing action and product website floating action. Include it in tools/upwork/build.py so all three editions stay aligned.

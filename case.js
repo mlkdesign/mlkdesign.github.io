@@ -57,6 +57,85 @@ const forceThemeColor = () => {
 forceThemeColor();
 
 const CASE_PROJECTS = {
+  "banana-padel": {
+    "image": "assets/banana-padel/cover.jpg",
+    "pageUrl": "banana-padel.html",
+    "visitUrl": "https://apps.apple.com/ua/app/banana-padel-tournament-app/id6759613693?l=ru",
+    "copy": {
+      "en": {
+        "pageTitle": "Banana Padel: Tournament App — Jack Milka",
+        "caseTitle": "Banana Padel",
+        "caseKicker": "Mobile app · SportsTech · iOS & Android",
+        "caseDescription": "We designed and developed a complete digital product for organizing padel tournaments: iOS and Android apps, an administration panel and a marketing website.",
+        "projectLabel": "project",
+        "projectValue": "Banana Padel: Tournament App",
+        "toolsSkillsLabel": "scope & delivery",
+        "delivery": "UI/UX design · iOS & Android development",
+        "skills": "Administration panel · Marketing website",
+        "imageAlt": "Banana Padel mobile app cover with player profiles and tournament screens",
+        "visitSite": "View on App Store",
+        "visitWebsite": "visit this site",
+        "productIndex": "01 — product design",
+        "productTitle": "From tournament idea to a complete product",
+        "productText": "We shaped the product around the needs of players and tournament organizers. User journeys, interface structure and a consistent visual system bring tournament setup, participation, player profiles and results into one connected experience.",
+        "mobileIndex": "02 — iOS & Android",
+        "mobileTitle": "The tournament in your pocket",
+        "mobileText": "We designed and developed the mobile application for iOS and Android. The interface connects tournament discovery and participation with match information, scores and player ratings, keeping the experience consistent across both platforms.",
+        "adminIndex": "03 — administration",
+        "adminTitle": "A dedicated space to manage the product",
+        "adminText": "We designed and developed an administration panel for day-to-day product management. It gives the team a dedicated interface for managing the platform and supporting tournament operations.",
+        "websiteIndex": "04 — marketing website",
+        "websiteTitle": "A clear introduction to Banana Padel",
+        "websiteText": "We designed and developed a responsive marketing website that introduces the product, explains tournament formats and presents the key app features. Clear messaging and download paths guide visitors from discovering Banana Padel to installing the app.",
+        "introAlt": "Banana Padel welcome screen and player profile",
+        "tournamentAlt": "Tournament details and final player standings in Banana Padel",
+        "deliveryTitle": "Built around the tournament",
+        "deliveryText": "From joining a match to checking the final standings, we connected the essential tournament flows in one clear mobile experience. The apps work alongside the administration panel and marketing website.",
+        "deliveryPlayers": "Player profiles, tournament participation, match information and ratings.",
+        "deliveryAdmin": "An administration panel for managing the product and tournament operations.",
+        "deliveryWebsite": "A responsive marketing website that introduces the app and guides visitors to download it.",
+        "screensAlt": "Banana Padel app screens: login, tournaments, profiles, results and settings",
+        "storeAppleLabel": "Banana Padel on the App Store",
+        "storeAndroidLabel": "Get Banana Padel for Android on the product website"
+      },
+      "uk": {
+        "pageTitle": "Banana Padel: Tournament App — Jack Milka",
+        "caseTitle": "Banana Padel",
+        "caseKicker": "Мобільний застосунок · SportsTech · iOS та Android",
+        "caseDescription": "Ми спроєктували й розробили повноцінний цифровий продукт для проведення турнірів із паделу: застосунки для iOS та Android, адміністративну панель і маркетинговий сайт.",
+        "projectLabel": "проєкт",
+        "projectValue": "Banana Padel: Tournament App",
+        "toolsSkillsLabel": "обсяг робіт",
+        "delivery": "UI/UX дизайн · Розробка для iOS та Android",
+        "skills": "Адміністративна панель · Маркетинговий сайт",
+        "imageAlt": "Обкладинка мобільного застосунку Banana Padel із профілями гравців та екранами турнірів",
+        "visitSite": "Переглянути в App Store",
+        "visitWebsite": "переглянути сайт",
+        "productIndex": "01 — дизайн продукту",
+        "productTitle": "Від ідеї турніру до цілісного продукту",
+        "productText": "Ми побудували продукт навколо потреб гравців та організаторів турнірів. Користувацькі сценарії, структура інтерфейсу й узгоджена візуальна система об’єднують створення турнірів, участь, профілі гравців і результати в єдиний досвід.",
+        "mobileIndex": "02 — iOS та Android",
+        "mobileTitle": "Турнір у вашій кишені",
+        "mobileText": "Ми спроєктували й розробили мобільний застосунок для iOS та Android. Інтерфейс поєднує пошук турнірів і участь у них з інформацією про матчі, рахунками та рейтингами гравців, зберігаючи послідовний досвід на обох платформах.",
+        "adminIndex": "03 — адміністрування",
+        "adminTitle": "Окремий простір для керування продуктом",
+        "adminText": "Ми спроєктували й розробили адміністративну панель для щоденного керування продуктом. Вона дає команді окремий інтерфейс для роботи з платформою та супроводу турнірних процесів.",
+        "websiteIndex": "04 — маркетинговий сайт",
+        "websiteTitle": "Зрозуміле знайомство з Banana Padel",
+        "websiteText": "Ми спроєктували й розробили адаптивний маркетинговий сайт, який знайомить із продуктом, пояснює формати турнірів і розкриває ключові можливості застосунку. Зрозумілі тексти та переходи до завантаження ведуть від знайомства з Banana Padel до встановлення застосунку.",
+        "introAlt": "Стартовий екран Banana Padel та профіль гравця",
+        "tournamentAlt": "Деталі турніру та підсумковий рейтинг гравців у Banana Padel",
+        "deliveryTitle": "Усе навколо турніру",
+        "deliveryText": "Від участі в матчі до перегляду підсумкової таблиці — ми об’єднали ключові сценарії турніру в зрозумілому мобільному інтерфейсі. Застосунки працюють разом з адміністративною панеллю та маркетинговим сайтом.",
+        "deliveryPlayers": "Профілі гравців, участь у турнірах, інформація про матчі та рейтинги.",
+        "deliveryAdmin": "Адміністративна панель для керування продуктом і проведення турнірів.",
+        "deliveryWebsite": "Адаптивний маркетинговий сайт, який знайомить із застосунком і веде до його завантаження.",
+        "screensAlt": "Екрани Banana Padel: вхід, турніри, профілі, результати та налаштування",
+        "storeAppleLabel": "Banana Padel в App Store",
+        "storeAndroidLabel": "Завантажити Banana Padel для Android на сайті продукту"
+      }
+    }
+  },
   pandawin: {
     image: 'assets/pandawin/hero.jpg',
     pageUrl: 'pandawin.html',
@@ -425,6 +504,11 @@ const applyCaseLanguage = () => {
     caseImage.src = activeProject.image;
     caseImage.alt = strings.imageAlt;
   }
+  document.querySelectorAll('[data-case-i18n-aria]').forEach((element) => {
+    const label = strings[element.dataset.caseI18nAria];
+    if (label) element.setAttribute('aria-label', label);
+  });
+
   document.querySelectorAll('[data-case-i18n-alt]').forEach((image) => {
     const value = strings[image.dataset.caseI18nAlt];
     if (value) image.alt = value;

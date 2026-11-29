@@ -98,7 +98,7 @@ def retag_as_cv_link(text, opening_regex, label):
 def common_html(text, page, label):
     # Shared files live one level up.
     text = re.sub(r'(href|src)="assets/', rf'\1="{SHARED}assets/', text)
-    text = re.sub(r'href="(style|case)\.css', rf'href="{SHARED}\1.css', text)
+    text = re.sub(r'href="(style|case|banana-padel)\.css', rf'href="{SHARED}\1.css', text)
     text = text.replace('src="analytics.js', f'src="{SHARED}analytics.js')
 
     # Address, indexing and social metadata of this edition.
@@ -669,6 +669,7 @@ def main():
         'index.html': build_index(),
         'case.html': build_case('case.html'),
         'pandawin.html': build_case('pandawin.html'),
+        'banana-padel.html': build_case('banana-padel.html'),
         'app.js': build_app_js(),
         'case.js': build_case_js(),
         'privacy-policy/index.html': build_privacy(),
