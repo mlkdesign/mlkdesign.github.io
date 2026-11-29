@@ -3428,10 +3428,10 @@ html.request-result-open body {
 
 /* Extra navigation item: tighten spacing only where desktop space is limited. */
 @media (min-width: 801px) and (max-width: 1300px) {
-  .nav-menu:has(a[href="#awards"]) { column-gap: clamp(6px, 1vw, 13px); }
-  .nav-menu:has(a[href="#awards"]) a,
-  .nav-menu:has(a[href="#awards"]) .language-switcher button,
-  .nav-menu:has(a[href="#awards"]) .language-switcher__separator {
+  .nav-menu:has(a[href$="#awards"]) { column-gap: clamp(6px, 1vw, 13px); }
+  .nav-menu:has(a[href$="#awards"]) a,
+  .nav-menu:has(a[href$="#awards"]) .language-switcher button,
+  .nav-menu:has(a[href$="#awards"]) .language-switcher__separator {
     font-size: clamp(0.6rem, 0.85vw, 0.78rem);
     letter-spacing: 0.1em;
   }

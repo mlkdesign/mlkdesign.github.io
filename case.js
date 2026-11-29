@@ -385,6 +385,7 @@ const activeProject = CASE_PROJECTS[activeProjectKey];
 
 const CASE_TRANSLATIONS = {
   en: {
+    navAwards: 'awards',
     navServices: 'services',
     navAbout: 'about us',
     navTeam: 'team',
@@ -415,6 +416,7 @@ const CASE_TRANSLATIONS = {
     cookieSettings: 'Cookie Settings',
   },
   uk: {
+    navAwards: 'нагороди',
     navServices: 'послуги',
     navAbout: 'про нас',
     navTeam: 'команда',
