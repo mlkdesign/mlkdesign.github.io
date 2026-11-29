@@ -151,3 +151,5 @@ The third selected project uses banana-padel.html with the existing personal she
 
 
 Banana Padel full-width gallery follows THE90: stationary iPhone 16 Pro, centered looping rail, hover/focus emphasis and click-to-center. The ten screen exports come from Screens (2118:3633), mockup from 2119:4296. Only the selected screen has rounded corners beneath the phone; all other screens have square corners. Preserve native vertical scrolling, horizontal swipe, keyboard selection, pause control, localized names and reduced-motion handling.
+
+Banana Padel store badges are 40 px high. Story descriptions and scope list items use the same 0.95rem type and 1.55 line height as .case-description on desktop and mobile. The main case action links to the product website; the separate Apple badge keeps its App Store URL.

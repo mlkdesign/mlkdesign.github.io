@@ -2,18 +2,18 @@
 /* Banana Padel — Figma frames 2118:2859 (PC) and 2118:3840 (mobile mosaic). */
 .banana-story { container-type: inline-size; gap: 0; color: rgba(255,255,255,.8); }
 .banana-story h2 { font: inherit; font-size: clamp(22px,3.37cqw,42px); line-height: 1.35; margin: 0; }
-.banana-story p { font-size: clamp(12px,1.555cqw,18px); line-height: 1.45; margin: 0; }
+.banana-story p { font-size: 0.95rem; line-height: 1.55; margin: 0; }
 .banana-intro { display:grid; grid-template-columns: 1fr .87fr; align-items:center; gap:4.8%; padding:6.2% 7% 4.9% 2.6%; }
 .banana-intro__copy { display:grid; gap:clamp(10px,1.3cqw,18px); }
 .banana-intro__copy h2 { max-width: 11em; }
 .banana-story .banana-eyebrow { font-size:clamp(10px,1.3cqw,14px); color:rgba(255,255,255,.5); }
 .banana-intro__phones { display:block; width:100%; height:auto; }
 .banana-stores { display:flex; gap:10px; margin-top:10px; flex-wrap:wrap; }
-.banana-stores a { display:flex; align-items:center; gap:6px; min-height:36px; padding:5px 8px; border:1px solid rgba(255,255,255,.1); border-radius:8px; background:rgba(255,255,255,.1); color:white; text-decoration:none; font-family:Arial,sans-serif; font-size:13px; line-height:1; }
-.banana-stores a > img { flex:none; }
+.banana-stores a { display:flex; align-items:center; gap:8px; height:40px; min-width:129px; padding:5px 8px; border:1px solid rgba(255,255,255,.1); border-radius:8px; background:rgba(255,255,255,.1); color:white; text-decoration:none; font-family:Arial,sans-serif; font-size:15px; line-height:1; }
+.banana-stores a > img { flex:none; width:20px; height:24px; object-fit:contain; }
 .banana-stores span { display:grid; gap:3px; }
-.banana-stores small { font-size:8px; }
-.banana-google-wordmark { transform:scaleY(-1); }
+.banana-stores small { font-size:9px; }
+.banana-google-wordmark { width:74px; height:15px; transform:scaleY(-1); }
 .banana-screens { padding:0 2.6%; display:grid; gap:clamp(15px,2.85cqw,36px); }
 .banana-mosaic { position:relative; overflow:hidden; width:100%; aspect-ratio:732/438; margin:0; border:1px solid rgba(255,255,255,.1); }
 .banana-mosaic__grid { position:absolute; width:108.5%; left:50.08%; top:50.03%; display:grid; grid-template-columns:repeat(7,1fr); gap:1.26cqw; transform:translate(-50%,-50%) rotate(8.08deg); }
@@ -22,12 +22,11 @@
 .banana-delivery__phones img { display:block; width:100%; height:auto; }
 .banana-delivery__copy { display:grid; gap:clamp(15px,1.95cqw,24px); }
 .banana-delivery ul { list-style:none; margin:0; padding:0; }
-.banana-delivery li { border-top:1px solid transparent; border-image:url("assets/banana-padel/imgLine72.svg") 1; padding:15px 0; font-size:clamp(12px,1.555cqw,18px); line-height:1.45; }
+.banana-delivery li { border-top:1px solid transparent; border-image:url("assets/banana-padel/imgLine72.svg") 1; padding:15px 0; font-size:0.95rem; line-height:1.55; }
 @media(max-width:800px) {
  .banana-intro { grid-template-columns:1fr; padding:0 0 35px; gap:28px; }
  .banana-intro__copy h2 { max-width:17em; }
  .banana-intro__phones { width:82%; margin:auto; }
- .banana-story p, .banana-delivery li { font-size:14px; }
  .banana-story h2 { font-size:26px; }
  .banana-screens { padding:0; gap:22px; }
  .banana-mosaic { aspect-ratio:390/673; }

@@ -60,7 +60,7 @@ const CASE_PROJECTS = {
   "banana-padel": {
     "image": "assets/banana-padel/cover.jpg",
     "pageUrl": "banana-padel.html",
-    "visitUrl": "https://apps.apple.com/ua/app/banana-padel-tournament-app/id6759613693?l=ru",
+    "visitUrl": "https://banana-padel.com",
     "copy": {
       "en": {
         "pageTitle": "Banana Padel: Tournament App — Jack Milka",
@@ -73,7 +73,7 @@ const CASE_PROJECTS = {
         "delivery": "UI/UX design · iOS & Android development",
         "skills": "Administration panel · Marketing website",
         "imageAlt": "Banana Padel mobile app cover with player profiles and tournament screens",
-        "visitSite": "View on App Store",
+        "visitSite": "Visit site",
         "visitWebsite": "visit this site",
         "productIndex": "01 — product design",
         "productTitle": "From tournament idea to a complete product",
@@ -110,7 +110,7 @@ const CASE_PROJECTS = {
         "delivery": "UI/UX дизайн · Розробка для iOS та Android",
         "skills": "Адміністративна панель · Маркетинговий сайт",
         "imageAlt": "Обкладинка мобільного застосунку Banana Padel із профілями гравців та екранами турнірів",
-        "visitSite": "Переглянути в App Store",
+        "visitSite": "Переглянути сайт",
         "visitWebsite": "переглянути сайт",
         "productIndex": "01 — дизайн продукту",
         "productTitle": "Від ідеї турніру до цілісного продукту",
