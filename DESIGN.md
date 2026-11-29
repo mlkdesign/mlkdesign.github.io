@@ -148,3 +148,6 @@
 ## Banana Padel
 
 The third selected project uses banana-padel.html with the existing personal shell. The right story follows Figma PC 2118:2859 and Mobile 2118:3840, using local lossless WebP assets, a seven-column desktop mosaic and five-column mobile mosaic. Retain English/Ukrainian copy, Apple listing action and product website floating action. Include it in tools/upwork/build.py so all three editions stay aligned.
+
+
+Banana Padel full-width gallery follows THE90: stationary iPhone 16 Pro, centered looping rail, hover/focus emphasis and click-to-center. The ten screen exports come from Screens (2118:3633), mockup from 2119:4296. Only the selected screen has rounded corners beneath the phone; all other screens have square corners. Preserve native vertical scrolling, horizontal swipe, keyboard selection, pause control, localized names and reduced-motion handling.

@@ -100,6 +100,7 @@ def common_html(text, page, label):
     text = re.sub(r'(href|src)="assets/', rf'\1="{SHARED}assets/', text)
     text = re.sub(r'href="(style|case|banana-padel)\.css', rf'href="{SHARED}\1.css', text)
     text = text.replace('src="analytics.js', f'src="{SHARED}analytics.js')
+    text = text.replace('src="banana-gallery.js', f'src="{SHARED}banana-gallery.js')
 
     # Address, indexing and social metadata of this edition.
     text = re.sub(r'https://mlkdesign\.github\.io/milka-cv/(?!assets/)([^"]*)', lambda m: BASE_URL + m.group(1), text)

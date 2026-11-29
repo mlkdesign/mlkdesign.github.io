@@ -44,3 +44,32 @@
 .banana-phone--tournament img { width:198.67%; height:117.29%; left:0; top:-17.24%; }
 .banana-phone--standings { width:44.06%; height:76.02%; left:43.1%; top:20.1%; transform:rotate(7.9deg); }
 .banana-phone--standings img { width:194.37%; height:110.86%; left:-94.37%; top:2.69%; }
+
+/* Full-width screen rail: same centering/loop mechanics as THE90. */
+.banana-gallery { position:relative; margin:clamp(64px,8vw,120px) calc(-1 * var(--page-inset)) 0; width:calc(100% + 2 * var(--page-inset)); padding:20px 0; overflow:hidden; color:var(--text); }
+.banana-gallery__title { margin:0 var(--page-inset) 48px; font:inherit; font-size:clamp(26px,3.1vw,48px); font-weight:300; line-height:1.2; }
+.banana-gallery__stage { --screen-height:clamp(360px,60vh,650px); position:relative; width:100%; height:var(--screen-height); direction:ltr; touch-action:pan-y; cursor:grab; }
+.banana-gallery__rail { position:absolute; top:0; left:50%; display:flex; gap:clamp(24px,2.8vw,48px); width:max-content; height:100%; transform:translate3d(var(--gallery-x,-50%),0,0); transition:transform .75s cubic-bezier(.2,.8,.2,1); }
+.banana-gallery__rail.is-reset, .banana-gallery__rail.is-dragging { transition:none; }
+.banana-gallery__rail.is-dragging { cursor:grabbing; }
+.banana-gallery__slide { flex:none; display:block; position:relative; width:calc(var(--screen-height) * .46); height:100%; margin:0; padding:0; overflow:hidden; border:1px solid rgba(255,255,255,.1); border-radius:0; background:#131313; opacity:.5; cursor:pointer; transition:opacity .4s ease,border-color .3s ease; }
+.banana-gallery__slide img { display:block; width:100%; height:100%; max-width:none; object-fit:cover; pointer-events:none; user-select:none; }
+.banana-gallery__slide.is-active { border-radius:calc(var(--screen-height) * .066); opacity:1; }
+.banana-gallery__slide:hover, .banana-gallery__slide:focus-visible { opacity:1; border-color:rgba(255,255,255,.5); }
+.banana-gallery__slide:focus-visible { outline:2px solid var(--text); outline-offset:5px; }
+.banana-gallery__phone { position:absolute; z-index:2; top:-1.3%; left:50%; width:calc(var(--screen-height) * .504); height:102.6%; max-width:none; transform:translateX(-50%); pointer-events:none; }
+.banana-gallery__footer { display:flex; justify-content:space-between; align-items:center; gap:20px; margin:32px var(--page-inset) 0; }
+.banana-gallery__caption { margin:0; font-size:14px; line-height:1.5; }
+.banana-gallery__pause { min-height:44px; padding:8px 0 8px 16px; border:0; border-radius:0; background:transparent; color:inherit; font:inherit; font-size:12px; opacity:.6; cursor:pointer; }
+.banana-gallery__pause:hover, .banana-gallery__pause:focus-visible { opacity:1; }
+.banana-gallery__pause:focus-visible { outline:1px solid currentColor; outline-offset:4px; }
+.banana-gallery__status { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media(max-width:800px) {
+ .banana-gallery__stage { --screen-height:clamp(360px,65svh,540px); }
+ .banana-gallery__title { margin-bottom:32px; }
+ .banana-gallery__footer { margin-top:24px; }
+ .banana-gallery__caption { font-size:12px; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .banana-gallery__rail, .banana-gallery__slide { transition:none; }
+}
