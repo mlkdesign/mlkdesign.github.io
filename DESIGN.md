@@ -74,7 +74,7 @@
 ## Awards
 
 - Preserve the Swiss grid and existing typography. The heading sits above the certificates at the main right-column anchor, using the Selected works heading scale and reveal animation; only the small introduction remains on the left.
-- Keep three 300 px portrait tiles in a row (930 px including gaps) until the right column runs out of room; only then scale the three columns down to fit. Do not change tile size with page scroll. At 800 px and below, use a native horizontal scroll strip with 300 px cards (82vw on narrow phones), a glimpse of the next card, proximity snapping and no buttons. Keep the gallery keyboard-focusable and retain the existing localized section label.
+- Keep three 300 px portrait tiles in a row (930 px including gaps) until the right column runs out of room; only then scale the three columns down to fit. Do not change tile size with page scroll. At 800 px and below, use a native horizontal scroll strip with 300 px cards (82vw on narrow phones), a glimpse of the next card, free native momentum scrolling without snapping and no buttons. Keep the gallery keyboard-focusable and retain the existing localized section label.
 - TopDesignKing uses the official transparent ribbon-neon.png, displayed at 120 px instead of 80 px. Its tile uses rgba(255,255,255,0.1), matching the unheated logo pixels at the bottom of the site. Never use a fixed embed or fixed award badge.
 - Dates: MR.BONE 2026-11-20 and MLK.STUDIO 2026-10-31 from the supplied WD Awards PDFs; TopDesignKing 2026-11-19 supplied directly by the owner on 2026-11-19.
 - Keep certificate 1.06 scale and ribbon scale/10-degree hover and focus motion, visible keyboard focus and reduced-motion handling. English fallback and Ukrainian use the existing translation bindings.
@@ -97,3 +97,5 @@ The refreshed gallery screens omit the status bar; the composite phone asset sup
 Each case has a standalone case-*.html URL with server-delivered project title, description and 1200×630 social cover. tools/cases/build.py regenerates these pages from case.html and case.js; then regenerate the Upwork edition. Never link new cards to case.html?project=: GitHub Pages cannot serve distinct social metadata by query. Legacy browser links redirect to the standalone route.
 
 Case navigation includes every homepage item, including Awards, in header, mobile and form menus. The primary floating offer link uses full opacity via its own --link-opacity-rest value. Banana gallery keeps auto-advancing on pointer hover; the explicit pause button, keyboard focus and reduced-motion preference still stop it.
+
+Mobile Selected works ends at --page-inset on the right, matching the leading inset. Selected works and Awards use native touch momentum with horizontal overscroll disabled, and Awards has no scroll snapping.
