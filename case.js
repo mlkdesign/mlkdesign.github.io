@@ -89,14 +89,15 @@ const CASE_PROJECTS = {
         "websiteText": "We designed and developed a responsive marketing website that introduces the product, explains tournament formats and presents the key app features. Clear messaging and download paths guide visitors from discovering Banana Padel to installing the app.",
         "introAlt": "Banana Padel welcome screen and player profile",
         "tournamentAlt": "Tournament details and final player standings in Banana Padel",
-        "deliveryTitle": "Built around the tournament",
-        "deliveryText": "From joining a match to checking the final standings, we connected the essential tournament flows in one clear mobile experience. The apps work alongside the administration panel and marketing website.",
-        "deliveryPlayers": "Player profiles, tournament participation, match information and ratings.",
-        "deliveryAdmin": "An administration panel for managing the product and tournament operations.",
-        "deliveryWebsite": "A responsive marketing website that introduces the app and guides visitors to download it.",
+        "deliveryTitle": "What we delivered",
+        "deliveryText": "We designed, developed and launched the Banana Padel ecosystem — from mobile apps for players to tools for organizing and running tournaments.",
+        "deliveryPlayers": "iOS & Android apps — product design and development for tournament discovery, participation, player profiles and results.",
+        "deliveryAdmin": "Administration panel — a dedicated interface for managing the platform and tournament operations.",
         "screensAlt": "Banana Padel app screens: login, tournaments, profiles, results and settings",
         "storeAppleLabel": "Banana Padel on the App Store",
-        "storeAndroidLabel": "Get Banana Padel for Android on the product website"
+        "storeAndroidLabel": "Get Banana Padel for Android on the product website",
+        "deliveryTv": "TV version — a tournament display for showing match information, scores and standings on a large screen.",
+        "deliveryLaunch": "Infrastructure & launch — server setup and publication of the apps on the App Store and Google Play."
       },
       "uk": {
         "pageTitle": "Banana Padel: Tournament App — Jack Milka",
@@ -125,14 +126,15 @@ const CASE_PROJECTS = {
         "websiteText": "Ми спроєктували й розробили адаптивний маркетинговий сайт, який знайомить із продуктом, пояснює формати турнірів і розкриває ключові можливості застосунку. Зрозумілі тексти та переходи до завантаження ведуть від знайомства з Banana Padel до встановлення застосунку.",
         "introAlt": "Стартовий екран Banana Padel та профіль гравця",
         "tournamentAlt": "Деталі турніру та підсумковий рейтинг гравців у Banana Padel",
-        "deliveryTitle": "Усе навколо турніру",
-        "deliveryText": "Від участі в матчі до перегляду підсумкової таблиці — ми об’єднали ключові сценарії турніру в зрозумілому мобільному інтерфейсі. Застосунки працюють разом з адміністративною панеллю та маркетинговим сайтом.",
-        "deliveryPlayers": "Профілі гравців, участь у турнірах, інформація про матчі та рейтинги.",
-        "deliveryAdmin": "Адміністративна панель для керування продуктом і проведення турнірів.",
-        "deliveryWebsite": "Адаптивний маркетинговий сайт, який знайомить із застосунком і веде до його завантаження.",
+        "deliveryTitle": "Що ми зробили",
+        "deliveryText": "Ми спроєктували, розробили й запустили екосистему Banana Padel — від мобільних застосунків для гравців до інструментів організації та проведення турнірів.",
+        "deliveryPlayers": "Застосунки для iOS та Android — дизайн і розробка для пошуку турнірів, участі, профілів гравців і перегляду результатів.",
+        "deliveryAdmin": "Адміністративна панель — окремий інтерфейс для керування платформою та турнірними процесами.",
         "screensAlt": "Екрани Banana Padel: вхід, турніри, профілі, результати та налаштування",
         "storeAppleLabel": "Banana Padel в App Store",
-        "storeAndroidLabel": "Завантажити Banana Padel для Android на сайті продукту"
+        "storeAndroidLabel": "Завантажити Banana Padel для Android на сайті продукту",
+        "deliveryTv": "ТВ-версія — відображення інформації про матчі, рахунків і турнірних таблиць на великому екрані під час турнірів.",
+        "deliveryLaunch": "Інфраструктура та запуск — налаштування серверів і публікація застосунків в App Store та Google Play."
       }
     }
   },
