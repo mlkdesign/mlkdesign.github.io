@@ -385,6 +385,7 @@ const activeProject = CASE_PROJECTS[activeProjectKey];
 
 const CASE_TRANSLATIONS = {
   "en": {
+    navAwards: 'awards',
     "navAbout": "about me",
     "navWorks": "selected works",
     "navContact": "contact me",
@@ -423,6 +424,7 @@ const CASE_TRANSLATIONS = {
     "finalButton": "get in touch"
   },
   "uk": {
+    navAwards: 'нагороди',
     "navAbout": "про мене",
     "navWorks": "роботи",
     "navContact": "зв’язатися",

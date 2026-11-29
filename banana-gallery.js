@@ -15,7 +15,6 @@
   let timer;
   let inView = false;
   let paused = reducedMotion.matches;
-  let hovered = false;
   let focused = false;
   let dragging = null;
   let suppressClick = false;
@@ -56,7 +55,7 @@
   function stop() { clearInterval(timer); timer = undefined; }
   function start() {
     stop();
-    if (inView && !document.hidden && !paused && !hovered && !focused && !dragging && !reducedMotion.matches) {
+    if (inView && !document.hidden && !paused && !focused && !dragging && !reducedMotion.matches) {
       timer = setInterval(() => { position++; draw(); }, 4000);
     }
   }
@@ -103,8 +102,6 @@
       event.preventDefault(); select(middle + (event.key === 'Home' ? 0 : count - 1), true);
     }
   });
-  root.addEventListener('pointerenter', () => { hovered = true; stop(); });
-  root.addEventListener('pointerleave', () => { hovered = false; start(); });
   root.addEventListener('focusin', () => { focused = true; stop(); });
   root.addEventListener('focusout', (event) => {
     focused = root.contains(event.relatedTarget); start();

@@ -422,6 +422,7 @@ a.case-offer__button {
 }
 
 .case-offer__button--primary {
+  --link-opacity-rest: 1;
   border: 1px solid transparent;
   background: var(--accent);
 }

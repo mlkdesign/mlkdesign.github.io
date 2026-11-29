@@ -158,3 +158,5 @@ The refreshed gallery screens omit the status bar; the composite phone asset sup
 
 
 Each case has a standalone case-*.html URL with server-delivered project title, description and 1200×630 social cover. tools/cases/build.py regenerates these pages from case.html and case.js; then regenerate the Upwork edition. Never link new cards to case.html?project=: GitHub Pages cannot serve distinct social metadata by query. Legacy browser links redirect to the standalone route.
+
+Case navigation includes every homepage item, including Awards, in header, mobile and form menus. The primary floating offer link uses full opacity via its own --link-opacity-rest value. Banana gallery keeps auto-advancing on pointer hover; the explicit pause button, keyboard focus and reduced-motion preference still stop it.
