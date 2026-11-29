@@ -92,13 +92,13 @@ const CASE_PROJECTS = {
         "tournamentAlt": "Tournament details and final player standings in Banana Padel",
         "deliveryTitle": "What we delivered",
         "deliveryText": "We designed, developed and launched the Banana Padel ecosystem — from mobile apps for players to tools for organizing and running tournaments.",
-        "deliveryPlayers": "iOS & Android apps — product design and development for tournament discovery, participation, player profiles and results.",
-        "deliveryAdmin": "Administration panel — a dedicated interface for managing the platform and tournament operations.",
+        "deliveryPlayers": "01 – iOS & Android apps",
+        "deliveryAdmin": "02 – Administration panel",
         "screensAlt": "Banana Padel app screens: login, tournaments, profiles, results and settings",
         "storeAppleLabel": "Banana Padel on the App Store",
         "storeAndroidLabel": "Get Banana Padel for Android on the product website",
-        "deliveryTv": "TV version — a tournament display for showing match information, scores and standings on a large screen.",
-        "deliveryLaunch": "Infrastructure & launch — server setup and publication of the apps on the App Store and Google Play."
+        "deliveryTv": "03 – TV version",
+        "deliveryLaunch": "04 – Server setup & App Store / Google Play publication"
       },
       "uk": {
         "pageTitle": "Banana Padel: Tournament App — Jack Milka",
@@ -129,13 +129,13 @@ const CASE_PROJECTS = {
         "tournamentAlt": "Деталі турніру та підсумковий рейтинг гравців у Banana Padel",
         "deliveryTitle": "Що ми зробили",
         "deliveryText": "Ми спроєктували, розробили й запустили екосистему Banana Padel — від мобільних застосунків для гравців до інструментів організації та проведення турнірів.",
-        "deliveryPlayers": "Застосунки для iOS та Android — дизайн і розробка для пошуку турнірів, участі, профілів гравців і перегляду результатів.",
-        "deliveryAdmin": "Адміністративна панель — окремий інтерфейс для керування платформою та турнірними процесами.",
+        "deliveryPlayers": "01 – Застосунки для iOS та Android",
+        "deliveryAdmin": "02 – Адміністративна панель",
         "screensAlt": "Екрани Banana Padel: вхід, турніри, профілі, результати та налаштування",
         "storeAppleLabel": "Banana Padel в App Store",
         "storeAndroidLabel": "Завантажити Banana Padel для Android на сайті продукту",
-        "deliveryTv": "ТВ-версія — відображення інформації про матчі, рахунків і турнірних таблиць на великому екрані під час турнірів.",
-        "deliveryLaunch": "Інфраструктура та запуск — налаштування серверів і публікація застосунків в App Store та Google Play."
+        "deliveryTv": "03 – ТВ-версія",
+        "deliveryLaunch": "04 – Налаштування серверів і публікація в App Store / Google Play"
       }
     }
   },
@@ -239,6 +239,7 @@ const CASE_PROJECTS = {
     },
   },
   1: {
+    pageUrl: 'case-mrbone.html',
     image: '../milka-cv/assets/case-1.avif',
     visitUrl: '../milka-cv/mrbone/',
     copy: {
@@ -261,6 +262,7 @@ const CASE_PROJECTS = {
     },
   },
   2: {
+    pageUrl: 'case-storm-traffic.html',
     image: '../milka-cv/assets/case-2.avif',
     visitUrl: '../milka-cv/storm-traffic/',
     copy: {
@@ -283,6 +285,7 @@ const CASE_PROJECTS = {
     },
   },
   3: {
+    pageUrl: 'case-black-ring.html',
     image: '../milka-cv/assets/case-3.avif',
     visitUrl: '../milka-cv/blackring/',
     copy: {
@@ -305,6 +308,7 @@ const CASE_PROJECTS = {
     },
   },
   4: {
+    pageUrl: 'case-serenity.html',
     image: '../milka-cv/assets/serenity-case.jpg?v=20261031',
     visitUrl: '../milka-cv/serenity/',
     copy: {
@@ -327,6 +331,7 @@ const CASE_PROJECTS = {
     },
   },
   5: {
+    pageUrl: 'case-kowalski.html',
     image: '../milka-cv/assets/case-5.avif',
     visitUrl: '../milka-cv/Kowalski%20%26%20Partners/',
     copy: {
@@ -349,6 +354,7 @@ const CASE_PROJECTS = {
     },
   },
   6: {
+    pageUrl: 'case-azerux.html',
     image: '../milka-cv/assets/azerux/case.jpg?v=20261031',
     visitUrl: '../milka-cv/azerux/',
     copy: {

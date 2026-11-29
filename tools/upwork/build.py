@@ -671,6 +671,7 @@ def main():
         'case.html': build_case('case.html'),
         'pandawin.html': build_case('pandawin.html'),
         'banana-padel.html': build_case('banana-padel.html'),
+        **{name: build_case(name) for name in ['case-mrbone.html', 'case-storm-traffic.html', 'case-black-ring.html', 'case-serenity.html', 'case-kowalski.html', 'case-azerux.html']},
         'app.js': build_app_js(),
         'case.js': build_case_js(),
         'privacy-policy/index.html': build_privacy(),

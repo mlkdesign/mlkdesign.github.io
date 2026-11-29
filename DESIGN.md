@@ -150,6 +150,11 @@
 The third selected project uses banana-padel.html with the existing personal shell. The right story follows Figma PC 2118:2859 and Mobile 2118:3840, using local lossless WebP assets, a seven-column desktop mosaic and five-column mobile mosaic. Retain English/Ukrainian copy, Apple listing action and product website floating action. Include it in tools/upwork/build.py so all three editions stay aligned.
 
 
-Banana Padel full-width gallery follows THE90: stationary iPhone 16 Pro, centered looping rail, hover/focus emphasis and click-to-center. The ten screen exports come from Screens (2118:3633), mockup from 2119:4296. Only the selected screen has rounded corners beneath the phone; all other screens have square corners. Preserve native vertical scrolling, horizontal swipe, keyboard selection, pause control, localized names and reduced-motion handling.
+Banana Padel full-width gallery follows THE90: stationary iPhone 16 Pro, centered looping rail, hover/focus emphasis and click-to-center. The ten screen exports come from Screens (2118:3633), composite mockup from 2119:4342 (frame plus status bar). Only the selected screen has rounded corners beneath the phone; all other screens have square corners. Preserve native vertical scrolling, horizontal swipe, keyboard selection, pause control, localized names and reduced-motion handling.
 
 Banana Padel store badges are 40 px high. Story descriptions and scope list items use the same 0.95rem type and 1.55 line height as .case-description on desktop and mobile. The main case action links to the product website; the separate Apple badge keeps its App Store URL.
+
+The refreshed gallery screens omit the status bar; the composite phone asset supplies the time and indicators only over the centered slide. Version image URLs on refresh.
+
+
+Each case has a standalone case-*.html URL with server-delivered project title, description and 1200×630 social cover. tools/cases/build.py regenerates these pages from case.html and case.js; then regenerate the Upwork edition. Never link new cards to case.html?project=: GitHub Pages cannot serve distinct social metadata by query. Legacy browser links redirect to the standalone route.
