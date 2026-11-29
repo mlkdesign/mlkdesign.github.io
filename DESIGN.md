@@ -85,3 +85,6 @@
 - Studio, personal portfolio and generated Upwork editions. Add Banana Padel as the third Selected works card and the third entry in related projects, keeping the existing portfolio layout and transitions.
 - Use the supplied portrait cover as-is. The case uses the existing sticky information column and long-form story styles, with English and Ukrainian copy covering product design, iOS/Android development, the admin panel and marketing website. Use the supplied Figma PC and Mobile compositions, with local lossless WebP assets, responsive screen mosaic and bilingual story. Do not invent technology choices or delivery metrics.
 - The main case action says View on App Store (localized in Ukrainian) and opens the owner-supplied Apple listing. The floating offer action says visit this site and opens https://banana-padel.com. Keep a static canonical URL, project metadata and image description.
+
+
+Banana Padel full-width gallery follows THE90: stationary iPhone 16 Pro, centered looping rail, hover/focus emphasis and click-to-center. The ten screen exports come from Screens (2118:3633), mockup from 2119:4296. Only the selected screen has rounded corners beneath the phone; all other screens have square corners. Preserve native vertical scrolling, horizontal swipe, keyboard selection, pause control, localized names and reduced-motion handling.

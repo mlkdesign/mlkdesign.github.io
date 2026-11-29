@@ -45,7 +45,7 @@
       // A visitor who turned Clarity off in Cookie Settings (cookies.js) stays off.
       try { if (localStorage.getItem('mlk-cookie-preference') === 'declined') clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'denied' }); } catch {}
     </script>
-    <link rel="stylesheet" href="banana-padel.css?v=20261129-design" />
+    <link rel="stylesheet" href="banana-padel.css?v=20261129-gallery" />
   </head>
   <body class="case-page" data-case-project="banana-padel">
     <!-- iOS 26 Safari bars: a solid status bar and a clear toolbar from the first paint (.status-tint, .edge-shield in style.css). -->
@@ -262,6 +262,28 @@
  </section>
 </div>
         </div>
+
+        <section class="banana-gallery" data-banana-gallery aria-labelledby="banana-gallery-title">
+          <h2 class="banana-gallery__title" id="banana-gallery-title" data-gallery-title>Explore the app</h2>
+          <div class="banana-gallery__stage" role="group" aria-roledescription="carousel" aria-label="Banana Padel app screens" data-gallery-stage>
+            <div class="banana-gallery__rail" data-gallery-rail><button class="banana-gallery__slide" type="button" data-gallery-slide aria-label="Show screen 1: Welcome" aria-current="false"><img src="assets/banana-padel/gallery/01.webp" width="1104" height="2400" alt="" loading="lazy" decoding="async" draggable="false" /></button>
+<button class="banana-gallery__slide" type="button" data-gallery-slide aria-label="Show screen 2: Log in" aria-current="false"><img src="assets/banana-padel/gallery/02.webp" width="1104" height="2400" alt="" loading="lazy" decoding="async" draggable="false" /></button>
+<button class="banana-gallery__slide" type="button" data-gallery-slide aria-label="Show screen 3: Home" aria-current="false"><img src="assets/banana-padel/gallery/03.webp" width="1104" height="2400" alt="" loading="lazy" decoding="async" draggable="false" /></button>
+<button class="banana-gallery__slide" type="button" data-gallery-slide aria-label="Show screen 4: Player profile" aria-current="false"><img src="assets/banana-padel/gallery/04.webp" width="1104" height="2400" alt="" loading="lazy" decoding="async" draggable="false" /></button>
+<button class="banana-gallery__slide" type="button" data-gallery-slide aria-label="Show screen 5: Find a tournament" aria-current="false"><img src="assets/banana-padel/gallery/05.webp" width="1104" height="2400" alt="" loading="lazy" decoding="async" draggable="false" /></button>
+<button class="banana-gallery__slide" type="button" data-gallery-slide aria-label="Show screen 6: Settings" aria-current="false"><img src="assets/banana-padel/gallery/06.webp" width="1104" height="2400" alt="" loading="lazy" decoding="async" draggable="false" /></button>
+<button class="banana-gallery__slide" type="button" data-gallery-slide aria-label="Show screen 7: Tournament details" aria-current="false"><img src="assets/banana-padel/gallery/07.webp" width="1104" height="2400" alt="" loading="lazy" decoding="async" draggable="false" /></button>
+<button class="banana-gallery__slide" type="button" data-gallery-slide aria-label="Show screen 8: Create a tournament" aria-current="false"><img src="assets/banana-padel/gallery/08.webp" width="1104" height="2400" alt="" loading="lazy" decoding="async" draggable="false" /></button>
+<button class="banana-gallery__slide" type="button" data-gallery-slide aria-label="Show screen 9: Match scores" aria-current="false"><img src="assets/banana-padel/gallery/09.webp" width="1104" height="2400" alt="" loading="lazy" decoding="async" draggable="false" /></button>
+<button class="banana-gallery__slide" type="button" data-gallery-slide aria-label="Show screen 10: Final standings" aria-current="false"><img src="assets/banana-padel/gallery/10.webp" width="1104" height="2400" alt="" loading="lazy" decoding="async" draggable="false" /></button></div>
+            <img class="banana-gallery__phone" src="assets/banana-padel/gallery/iphone-16-pro.webp" width="1350" height="2760" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+          </div>
+          <div class="banana-gallery__footer">
+            <p class="banana-gallery__caption" data-gallery-caption>03 / 10 — Home</p>
+            <button class="banana-gallery__pause" type="button" data-gallery-pause aria-pressed="false">Pause slideshow</button>
+          </div>
+          <p class="banana-gallery__status" role="status" aria-live="polite" aria-atomic="true" data-gallery-status></p>
+        </section>
       </main>
 
       <!-- Other cases: the open one is removed by case.js, the rest scroll sideways like Selected works. -->
@@ -536,6 +558,7 @@
     </div>
 
     <script type="module" src="case.js?v=20261129-banana-scope"></script>
+    <script src="banana-gallery.js?v=20261129-gallery" defer></script>
     <script src="cookies.js?v=20261103" defer></script>
   </body>
 </html>
