@@ -72,3 +72,13 @@
 @media(prefers-reduced-motion:reduce) {
  .banana-gallery__rail, .banana-gallery__slide { transition:none; }
 }
+
+/* Figma composite iPhone 16 pro (2119:4342): status stays with the frame. */
+.banana-gallery__phone { container-type:inline-size; }
+.banana-gallery__frame { display:block; width:100%; height:100%; }
+.banana-gallery__time { position:absolute; left:17.4%; top:4.6%; color:#fff; font-family:"SF Pro",-apple-system,BlinkMacSystemFont,Arial,sans-serif; font-size:4.63cqw; font-weight:600; line-height:1.3; }
+.banana-gallery__indicators { position:absolute; right:10.6%; top:5.14%; display:flex; align-items:center; gap:1.9cqw; }
+.banana-gallery__indicators img { display:block; height:auto; }
+.banana-gallery__indicators img:nth-child(1) { width:5.23cqw; }
+.banana-gallery__indicators img:nth-child(2) { width:4.67cqw; }
+.banana-gallery__indicators img:nth-child(3) { width:7.45cqw; }

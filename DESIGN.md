@@ -87,6 +87,11 @@
 - The main case action says Visit site (localized in Ukrainian) and opens https://banana-padel.com. The floating offer action says visit this site and opens https://banana-padel.com. Keep a static canonical URL, project metadata and image description.
 
 
-Banana Padel full-width gallery follows THE90: stationary iPhone 16 Pro, centered looping rail, hover/focus emphasis and click-to-center. The ten screen exports come from Screens (2118:3633), mockup from 2119:4296. Only the selected screen has rounded corners beneath the phone; all other screens have square corners. Preserve native vertical scrolling, horizontal swipe, keyboard selection, pause control, localized names and reduced-motion handling.
+Banana Padel full-width gallery follows THE90: stationary iPhone 16 Pro, centered looping rail, hover/focus emphasis and click-to-center. The ten screen exports come from Screens (2118:3633), composite mockup from 2119:4342 (frame plus status bar). Only the selected screen has rounded corners beneath the phone; all other screens have square corners. Preserve native vertical scrolling, horizontal swipe, keyboard selection, pause control, localized names and reduced-motion handling.
 
 Banana Padel store badges are 40 px high. Story descriptions and scope list items use the same 0.95rem type and 1.55 line height as .case-description on desktop and mobile. The main case action links to the product website; the separate Apple badge keeps its App Store URL.
+
+The refreshed gallery screens omit the status bar; the composite phone asset supplies the time and indicators only over the centered slide. Version image URLs on refresh.
+
+
+Each case has a standalone case-*.html URL with server-delivered project title, description and 1200×630 social cover. tools/cases/build.py regenerates these pages from case.html and case.js; then regenerate the Upwork edition. Never link new cards to case.html?project=: GitHub Pages cannot serve distinct social metadata by query. Legacy browser links redirect to the standalone route.
