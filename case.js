@@ -86,7 +86,17 @@ const CASE_PROJECTS = {
         "adminText": "We designed and developed an administration panel for day-to-day product management. It gives the team a dedicated interface for managing the platform and supporting tournament operations.",
         "websiteIndex": "04 — marketing website",
         "websiteTitle": "A clear introduction to Banana Padel",
-        "websiteText": "We designed and developed a responsive marketing website that introduces the product, explains tournament formats and presents the key app features. Clear messaging and download paths guide visitors from discovering Banana Padel to installing the app."
+        "websiteText": "We designed and developed a responsive marketing website that introduces the product, explains tournament formats and presents the key app features. Clear messaging and download paths guide visitors from discovering Banana Padel to installing the app.",
+        "introAlt": "Banana Padel welcome screen and player profile",
+        "tournamentAlt": "Tournament details and final player standings in Banana Padel",
+        "deliveryTitle": "Built around the tournament",
+        "deliveryText": "From joining a match to checking the final standings, we connected the essential tournament flows in one clear mobile experience. The apps work alongside the administration panel and marketing website.",
+        "deliveryPlayers": "Player profiles, tournament participation, match information and ratings.",
+        "deliveryAdmin": "An administration panel for managing the product and tournament operations.",
+        "deliveryWebsite": "A responsive marketing website that introduces the app and guides visitors to download it.",
+        "screensAlt": "Banana Padel app screens: login, tournaments, profiles, results and settings",
+        "storeAppleLabel": "Banana Padel on the App Store",
+        "storeAndroidLabel": "Get Banana Padel for Android on the product website"
       },
       "uk": {
         "pageTitle": "Banana Padel: Tournament App — MLK.STUDIO",
@@ -112,7 +122,17 @@ const CASE_PROJECTS = {
         "adminText": "Ми спроєктували й розробили адміністративну панель для щоденного керування продуктом. Вона дає команді окремий інтерфейс для роботи з платформою та супроводу турнірних процесів.",
         "websiteIndex": "04 — маркетинговий сайт",
         "websiteTitle": "Зрозуміле знайомство з Banana Padel",
-        "websiteText": "Ми спроєктували й розробили адаптивний маркетинговий сайт, який знайомить із продуктом, пояснює формати турнірів і розкриває ключові можливості застосунку. Зрозумілі тексти та переходи до завантаження ведуть від знайомства з Banana Padel до встановлення застосунку."
+        "websiteText": "Ми спроєктували й розробили адаптивний маркетинговий сайт, який знайомить із продуктом, пояснює формати турнірів і розкриває ключові можливості застосунку. Зрозумілі тексти та переходи до завантаження ведуть від знайомства з Banana Padel до встановлення застосунку.",
+        "introAlt": "Стартовий екран Banana Padel та профіль гравця",
+        "tournamentAlt": "Деталі турніру та підсумковий рейтинг гравців у Banana Padel",
+        "deliveryTitle": "Усе навколо турніру",
+        "deliveryText": "Від участі в матчі до перегляду підсумкової таблиці — ми об’єднали ключові сценарії турніру в зрозумілому мобільному інтерфейсі. Застосунки працюють разом з адміністративною панеллю та маркетинговим сайтом.",
+        "deliveryPlayers": "Профілі гравців, участь у турнірах, інформація про матчі та рейтинги.",
+        "deliveryAdmin": "Адміністративна панель для керування продуктом і проведення турнірів.",
+        "deliveryWebsite": "Адаптивний маркетинговий сайт, який знайомить із застосунком і веде до його завантаження.",
+        "screensAlt": "Екрани Banana Padel: вхід, турніри, профілі, результати та налаштування",
+        "storeAppleLabel": "Banana Padel в App Store",
+        "storeAndroidLabel": "Завантажити Banana Padel для Android на сайті продукту"
       }
     }
   },
@@ -480,6 +500,11 @@ const applyCaseLanguage = () => {
     caseImage.src = activeProject.image;
     caseImage.alt = strings.imageAlt;
   }
+  document.querySelectorAll('[data-case-i18n-aria]').forEach((element) => {
+    const label = strings[element.dataset.caseI18nAria];
+    if (label) element.setAttribute('aria-label', label);
+  });
+
   document.querySelectorAll('[data-case-i18n-alt]').forEach((image) => {
     const value = strings[image.dataset.caseI18nAlt];
     if (value) image.alt = value;
