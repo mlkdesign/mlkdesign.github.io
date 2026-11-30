@@ -36,7 +36,7 @@ def card(row,home):
 
 for name in ['index.html','case.html','pandawin.html','banana-padel.html']:
  f=ROOT/name;text=f.read_text();start=text.index('<div class="works-track">');a,b=span(text,start,'div');old=text[a:b]
- cta=re.search(r'<article class="work-card work-card--cta">.*?</article>',old,re.S)[0]
+ cta=''  # Personal and Upwork rails contain project cases only.
  body='\n'.join(card(row,name=='index.html') for row in PROJECTS)+'\n'+cta
  text=text[:a]+'<div class="works-track">\n'+body+'\n</div>'+text[b:]
  # Every menu follows the order of the homepage blocks.

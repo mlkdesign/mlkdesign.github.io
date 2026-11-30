@@ -150,7 +150,6 @@ def build_index():
                   r'\1View website\2View website', text)
     text = re.sub(r'(<a class="btn interactive" )href="[^"]*"( target="_blank" rel="noopener" data-fade data-hero-cv)', rf'\1href="{CV}"\2', text, count=1)
     text = re.sub(r'(<a class="btn interactive experience-cv" )href="[^"]*"', rf'\1href="{CV}"', text, count=1)
-    text = replace_once(text, '<span>your project could be next</span>', '<span>view my CV</span>', label)
     return text
 
 
@@ -159,7 +158,6 @@ def build_case(name):
     text = common_html((ROOT / name).read_text(), 'case', label)
     text = retag_as_cv_link(text, r'<button class="case-start corner-frame" type="button" data-open-form>', f'{label} case start')
     text = retag_as_cv_link(text, r'<button class="case-offer__button case-offer__button--primary" type="button" data-open-form>', f'{label} offer button')
-    text = replace_once(text, '<span data-case-i18n="worksCta">your project could be next</span>', '<span data-case-i18n="worksCta">view my CV</span>', label)
     return text
 
 
