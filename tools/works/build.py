@@ -29,7 +29,7 @@ def card(row,home):
   <span class="work-card__media"><img src="{img}" alt="" loading="lazy" decoding="async" /></span>
   <h3 class="work-card__title">{esc(name)}</h3>
   <span class="work-card__meta"><span class="work-card__kind" data-work-en="{esc(en)}" data-work-uk="{esc(uk)}">{esc(en)}</span>
-   <span class="work-card__action"><span data-work-en="view case" data-work-uk="переглянути кейс">view case</span><svg class="award-arrow" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="m2 2 6 6-6 6"/></svg></span>
+   <span class="work-card__action social-link"><span class="social-link-mask"><span class="social-link-line" data-work-en="view case" data-work-uk="переглянути кейс">view case</span><span class="social-link-line" data-work-en="view case" data-work-uk="переглянути кейс" aria-hidden="true">view case</span></span><svg class="award-arrow" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="m2 2 6 6-6 6"/></svg></span>
   </span>
  </a>
 </article>'''
@@ -57,7 +57,7 @@ for name in ['index.html','case.html','pandawin.html','banana-padel.html']:
    start=re.search(pattern,text).start();a,b=span(text,start,'section');sections[key]=text[a:b];text=text[:a]+text[b:]
   stats=re.search(r'<section class="stats"',text).start();a,b=span(text,stats,'section');text=text[:b]+'\n\n'+sections['works']+text[b:]
   team=re.search(r'<section class="(?:team|experience)"',text).start();a,b=span(text,team,'section');text=text[:b]+'\n\n'+sections['awards']+text[b:]
-  text=re.sub(r'(<h2 class="works-title"[^>]*>)[^<]*',r'\1Our works',text)
+  text=re.sub(r'(<h2 class="works-title"[^>]*>)[^<]*',r'\1Our best works',text)
  if 'src="work-cards.js' not in text:text=text.replace('</body>','  <script src="work-cards.js?v=20261130-work-cards" defer></script>\n  </body>')
  f.write_text("\n".join(line.rstrip() for line in text.splitlines())+"\n")
 print('Synced 9 project cards, homepage blocks and navigation')

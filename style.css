@@ -3462,3 +3462,8 @@ html.request-result-open body {
 .work-card__link:focus-visible { outline:1px solid var(--text); outline-offset:5px; }
 .work-card--cta { align-self:stretch; min-height:100%; }
 .work-card:nth-child(10) { transition-delay:.81s; }
+
+/* Work captions use the same text-roll component as award links. */
+.work-card__action.social-link { margin:0; padding:8px 0; letter-spacing:.02em; }
+.work-card__link:focus-visible .social-link-line { transform: translateY(-105%); }
+.work-card__link:focus-visible .social-link-line:last-child { transform: translateY(calc(-105% - 5px)); }
