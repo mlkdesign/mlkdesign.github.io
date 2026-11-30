@@ -6,7 +6,7 @@ Social JPEGs live in assets/social/ and use the project's Selected works cover.
 from pathlib import Path
 import html, json, re, shutil, subprocess
 ROOT = Path(__file__).resolve().parents[2]
-ROUTES = {'1':'case-mrbone.html','2':'case-storm-traffic.html','3':'case-black-ring.html','4':'case-serenity.html','5':'case-kowalski.html','6':'case-azerux.html'}
+ROUTES = {'scride':'case-scride.html','1':'case-mrbone.html','2':'case-storm-traffic.html','3':'case-black-ring.html','4':'case-serenity.html','5':'case-kowalski.html','6':'case-azerux.html'}
 NODE = shutil.which('node') or str(Path.home()/'.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node')
 source = (ROOT/'case.js').read_text()
 start = source.index('const CASE_PROJECTS = ') + len('const CASE_PROJECTS = ')
@@ -67,10 +67,11 @@ if p.exists():
     for key,target in ROUTES.items():text=text.replace('case.html?project='+key,target)
 else:
     text='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+base+name+'</loc></url>\n' for name in ['',*ROUTES.values(),'pandawin.html','banana-padel.html'])+'</urlset>\n'
+if base+'case-scride.html' not in text: text=text.replace('</urlset>','<url><loc>'+base+'case-scride.html</loc></url>\n</urlset>')
 p.write_text(text)
 # The live project demos also expose their own previews instead of borrowing the portfolio card.
 from urllib.parse import quote
-for key,directory in [('1','mrbone'),('2','storm-traffic'),('3','blackring'),('4','serenity'),('5','Kowalski & Partners'),('6','azerux')]:
+for key,directory in [('scride','scride'),('1','mrbone'),('2','storm-traffic'),('3','blackring'),('4','serenity'),('5','Kowalski & Partners'),('6','azerux')]:
     file=ROOT/directory/'index.html'
     if not file.exists(): continue
     text=file.read_text()

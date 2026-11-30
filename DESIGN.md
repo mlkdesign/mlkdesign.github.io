@@ -82,7 +82,7 @@
 
 ## Banana Padel case
 
-- Studio, personal portfolio and generated Upwork editions. Add Banana Padel as the third Selected works card and the third entry in related projects, keeping the existing portfolio layout and transitions.
+- Studio, personal portfolio and generated Upwork editions. Keep Banana Padel as the second Our works card and related-project entry, after SCRIDE, keeping the existing portfolio layout and transitions.
 - Use the supplied portrait cover as-is. The case uses the existing sticky information column and long-form story styles, with English and Ukrainian copy covering product design, iOS/Android development, the admin panel and marketing website. Use the supplied Figma PC and Mobile compositions, with local lossless WebP assets, responsive screen mosaic and bilingual story. Do not invent technology choices or delivery metrics.
 - The main case action says Visit site (localized in Ukrainian) and opens https://banana-padel.com. The floating offer action says visit this site and opens https://banana-padel.com. Keep a static canonical URL, project metadata and image description.
 
@@ -99,3 +99,6 @@ Each case has a standalone case-*.html URL with server-delivered project title, 
 Case navigation includes every homepage item, including Awards, in header, mobile and form menus. The primary floating offer link uses full opacity via its own --link-opacity-rest value. Banana gallery keeps auto-advancing on pointer hover; the explicit pause button, keyboard focus and reduced-motion preference still stop it.
 
 Mobile Selected works ends at --page-inset on the right, matching the leading inset. Selected works and Awards use native touch momentum with horizontal overscroll disabled, and Awards has no scroll snapping.
+
+
+Our works follows About + statistics on every homepage; Awards follows Team (studio) or Experience (personal/Upwork). Project order: SCRIDE, Banana Padel, Azerux, PandaWin, MR.BONE, Storm Traffic, Black Ring, Serenity, Kowalski. Cards show a title, hairline, product category and localized view-case chevron; keep covers separate from text and preserve native mobile momentum/bounds. Run tools/works/build.py, tools/cases/build.py and then tools/upwork/build.py after source changes. SCRIDE case uses the supplied cover and Figma MAIN v1 presentation, linking to the finished scride/ demo.

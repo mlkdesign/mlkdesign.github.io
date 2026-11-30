@@ -3446,3 +3446,19 @@ html.request-result-open body {
   }
   .works-track { padding-right: var(--page-inset); }
 }
+
+/* Project captions follow Awards; the cover keeps its own portrait geometry. */
+.works { --work-card-width: calc(clamp(400px, min(40vw - 205px, 100svh - 330px), 600px) * 735 / 881); }
+
+.work-card { flex:0 0 var(--work-card-width); width:var(--work-card-width); height:auto; aspect-ratio:auto; overflow:visible; background:transparent; }
+.work-card__link { display:flex; flex-direction:column; height:100%; color:var(--text); text-decoration:none; }
+.work-card__media { display:block; width:100%; aspect-ratio:735 / 881; overflow:hidden; background:rgba(244,239,227,.06); }
+.work-card__media img { display:block; width:100%; height:100%; object-fit:cover; }
+.work-card__title { margin:1rem 0 .75rem; color:var(--text); font:300 .95rem/1.4 var(--font); letter-spacing:.02em; }
+.work-card__meta { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0 4px; border-top:1px solid rgba(244,239,227,.24); color:var(--text-soft); font-size:.75rem; line-height:1.4; }
+.work-card__kind { flex:1; min-width:0; }
+.work-card__action { display:inline-flex; flex:none; align-items:center; gap:8px; min-height:44px; font-size:.7rem; opacity:.6; transition:opacity .3s var(--ease); }
+.work-card__link:hover .work-card__action, .work-card__link:focus-visible .work-card__action { opacity:1; }
+.work-card__link:focus-visible { outline:1px solid var(--text); outline-offset:5px; }
+.work-card--cta { align-self:stretch; min-height:100%; }
+.work-card:nth-child(10) { transition-delay:.81s; }
