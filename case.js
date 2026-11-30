@@ -57,6 +57,31 @@ const forceThemeColor = () => {
 forceThemeColor();
 
 const CASE_PROJECTS = {
+  "scride": {
+    "image": "assets/scride/presentation.webp",
+    "pageUrl": "case-scride.html",
+    "visitUrl": "scride/",
+    "copy": {
+      "en": {
+        "pageTitle": "SCRIDE — iGaming SaaS Platform — Jack Milka",
+        "caseTitle": "SCRIDE",
+        "caseKicker": "iGaming SaaS · Product design · Web platform",
+        "caseDescription": "A white-label iGaming SaaS platform connecting a brandable player experience, original games and an operator back office. We created the visual direction, interface design and responsive marketing website.",
+        "skills": "Product design · UI/UX · Design system · Responsive website",
+        "imageAlt": "SCRIDE iGaming SaaS platform: player interfaces, branding, engagement tools and back-office features",
+        "tools": "Figma · HTML · CSS · JavaScript"
+      },
+      "uk": {
+        "pageTitle": "SCRIDE — iGaming SaaS-платформа — Jack Milka",
+        "caseTitle": "SCRIDE",
+        "caseKicker": "iGaming SaaS · Дизайн продукту · Вебплатформа",
+        "caseDescription": "White-label iGaming SaaS-платформа, що об’єднує гнучкий брендинг, інтерфейс гравця, оригінальні ігри та адміністративну систему. Ми створили візуальний напрям, дизайн інтерфейсів і адаптивний маркетинговий сайт.",
+        "skills": "Дизайн продукту · UI/UX · Дизайн-система · Адаптивний сайт",
+        "imageAlt": "iGaming SaaS-платформа SCRIDE: інтерфейси гравця, брендинг, інструменти залучення та адміністративні функції",
+        "tools": "Figma · HTML · CSS · JavaScript"
+      }
+    }
+  },
   "banana-padel": {
     "image": "assets/banana-padel/cover.jpg",
     "pageUrl": "banana-padel.html",
@@ -387,7 +412,7 @@ const CASE_TRANSLATIONS = {
   "en": {
     navAwards: 'awards',
     "navAbout": "about me",
-    "navWorks": "selected works",
+    "navWorks": "our works",
     "navContact": "contact me",
     "navMenu": "menu",
     "back": "back",

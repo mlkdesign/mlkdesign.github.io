@@ -29,7 +29,7 @@
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Jack Milka", "jobTitle": "UI/UX & Digital Product Designer", "sameAs": ["https://www.linkedin.com/in/yevhenii-milka-742434173", "https://www.behance.net/eugenemilka"]}</script>
 
     <link rel="preload" href="assets/fonts/NotoSans-300.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="style.css?v=20261130-mobile-scroll" />
+    <link rel="stylesheet" href="style.css?v=20261130-project-cards" />
   </head>
   <body>
     <!-- iOS 26 Safari bars: a solid status bar and a clear toolbar from the first paint (.status-tint, .edge-shield in style.css). -->
@@ -82,19 +82,19 @@
                   <span class="nav-link-line">about me</span>
                 </span>
               </a>
-              <a href="#awards"><span class="nav-link-mask"><span class="nav-link-line">awards</span><span class="nav-link-line">awards</span></span></a>
-              <a href="#experience">
-                <span class="nav-link-mask">
-                  <span class="nav-link-line">experience</span>
-                  <span class="nav-link-line">experience</span>
-                </span>
-              </a>
               <a href="#works">
                 <span class="nav-link-mask">
                   <span class="nav-link-line">selected works</span>
                   <span class="nav-link-line">selected works</span>
                 </span>
               </a>
+              <a href="#experience">
+                <span class="nav-link-mask">
+                  <span class="nav-link-line">experience</span>
+                  <span class="nav-link-line">experience</span>
+                </span>
+              </a>
+              <a href="#awards"><span class="nav-link-mask"><span class="nav-link-line">awards</span><span class="nav-link-line">awards</span></span></a>
               <div class="language-switcher" aria-label="Language">
                 <button type="button" data-language="uk" aria-pressed="false">
                   <span class="nav-link-mask">
@@ -139,9 +139,9 @@
         <nav class="mobile-menu-modal__links" aria-label="Mobile navigation links">
           <a href="#skills"><span class="mobile-menu-modal__label">skills</span></a>
           <a href="#about-me"><span class="mobile-menu-modal__label">about me</span></a>
-          <a href="#awards"><span class="mobile-menu-modal__label">awards</span></a>
-          <a href="#experience"><span class="mobile-menu-modal__label">experience</span></a>
           <a href="#works"><span class="mobile-menu-modal__label">selected works</span></a>
+          <a href="#experience"><span class="mobile-menu-modal__label">experience</span></a>
+          <a href="#awards"><span class="mobile-menu-modal__label">awards</span></a>
           <a href="#" data-open-form><span class="mobile-menu-modal__label">contact me</span></a>
         </nav>
 
@@ -376,67 +376,119 @@
       </div>
     </section>
 
-    <section class="awards" id="awards" aria-labelledby="awards-title">
-      <div class="awards-inner">
-        <div class="awards-intro">
-          <p class="awards-description">Recognition for the details that make a difference. Selected projects acknowledged by WD Awards and TopDesignKing.</p>
+<section class="works" id="works">
+      <div class="works-inner">
+        <div class="works-head">
+          <p class="works-intro">A selection of digital products, websites and visual experiences I've designed for different brands and businesses.</p>
+          <h2 class="works-title" data-shuffle data-reveal>Our works</h2>
         </div>
-        <h2 class="awards-title" id="awards-title" data-reveal>Awards</h2>
+      </div>
 
-        <div class="awards-list" tabindex="0" role="group" aria-labelledby="awards-title">
-          <article class="award">
-            <a class="award-link interactive" href="https://wdawards.com/web/mr-bone" target="_blank" rel="noopener noreferrer">
-              <div class="award-media">
-                <img class="award-image award-image--bone" src="assets/awards/wd-mrbone.webp" width="1131" height="1600" alt="WD Awards certificate: MR.BONE, Favourite Web Design" loading="lazy" decoding="async" />
-              </div>
-              <h3 class="award-title">MR.BONE</h3>
-              <p class="award-kind">WD Awards · Favourite Web Design</p>
-              <div class="award-meta">
-                <time class="award-date--bone" datetime="2026-11-20">20 November 2026</time>
-                <span class="award-action social-link">
-                  <span class="social-link-mask"><span class="social-link-line">view award</span><span class="social-link-line" aria-hidden="true">view award</span></span>
-                  <svg class="award-arrow" viewBox="0 0 10 16" aria-hidden="true" focusable="false"><path d="M2 2l6 6-6 6" /></svg>
-                </span>
-              </div>
-            </a>
+      <div class="works-viewport">
+        <div class="works-track">
+<article class="work-card" data-case-key="scride">
+ <a class="work-card__link" href="case-scride.html" data-case-link data-work-name="SCRIDE" aria-label="View SCRIDE case study">
+  <span class="work-card__media"><img src="assets/scride/cover.jpg" alt="" loading="lazy" decoding="async" /></span>
+  <h3 class="work-card__title">SCRIDE</h3>
+  <span class="work-card__meta"><span class="work-card__kind" data-work-en="iGaming SaaS" data-work-uk="iGaming SaaS">iGaming SaaS</span>
+   <span class="work-card__action"><span data-work-en="view case" data-work-uk="переглянути кейс">view case</span><svg class="award-arrow" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="m2 2 6 6-6 6"/></svg></span>
+  </span>
+ </a>
+</article>
+<article class="work-card" data-case-key="banana-padel">
+ <a class="work-card__link" href="banana-padel.html" data-case-link data-work-name="Banana Padel" aria-label="View Banana Padel case study">
+  <span class="work-card__media"><img src="assets/banana-padel/cover.jpg" alt="" loading="lazy" decoding="async" /></span>
+  <h3 class="work-card__title">Banana Padel</h3>
+  <span class="work-card__meta"><span class="work-card__kind" data-work-en="iOS &amp; Android app" data-work-uk="Застосунок для iOS та Android">iOS &amp; Android app</span>
+   <span class="work-card__action"><span data-work-en="view case" data-work-uk="переглянути кейс">view case</span><svg class="award-arrow" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="m2 2 6 6-6 6"/></svg></span>
+  </span>
+ </a>
+</article>
+<article class="work-card" data-case-key="6">
+ <a class="work-card__link" href="case-azerux.html" data-case-link data-work-name="Azerux" aria-label="View Azerux case study">
+  <span class="work-card__media"><img src="assets/azerux/cover.jpg" alt="" loading="lazy" decoding="async" /></span>
+  <h3 class="work-card__title">Azerux</h3>
+  <span class="work-card__meta"><span class="work-card__kind" data-work-en="Cybersecurity website" data-work-uk="Сайт компанії з кібербезпеки">Cybersecurity website</span>
+   <span class="work-card__action"><span data-work-en="view case" data-work-uk="переглянути кейс">view case</span><svg class="award-arrow" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="m2 2 6 6-6 6"/></svg></span>
+  </span>
+ </a>
+</article>
+<article class="work-card" data-case-key="pandawin">
+ <a class="work-card__link" href="pandawin.html" data-case-link data-work-name="PandaWin" aria-label="View PandaWin case study">
+  <span class="work-card__media"><img src="assets/pandawin/cover.jpg" alt="" loading="lazy" decoding="async" /></span>
+  <h3 class="work-card__title">PandaWin</h3>
+  <span class="work-card__meta"><span class="work-card__kind" data-work-en="iGaming platform" data-work-uk="iGaming-платформа">iGaming platform</span>
+   <span class="work-card__action"><span data-work-en="view case" data-work-uk="переглянути кейс">view case</span><svg class="award-arrow" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="m2 2 6 6-6 6"/></svg></span>
+  </span>
+ </a>
+</article>
+<article class="work-card" data-case-key="1">
+ <a class="work-card__link" href="case-mrbone.html" data-case-link data-work-name="MR.BONE" aria-label="View MR.BONE case study">
+  <span class="work-card__media"><img src="assets/work-case-1.jpg" alt="" loading="lazy" decoding="async" /></span>
+  <h3 class="work-card__title">MR.BONE</h3>
+  <span class="work-card__meta"><span class="work-card__kind" data-work-en="Concept landing page" data-work-uk="Концептуальний лендинг">Concept landing page</span>
+   <span class="work-card__action"><span data-work-en="view case" data-work-uk="переглянути кейс">view case</span><svg class="award-arrow" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="m2 2 6 6-6 6"/></svg></span>
+  </span>
+ </a>
+</article>
+<article class="work-card" data-case-key="2">
+ <a class="work-card__link" href="case-storm-traffic.html" data-case-link data-work-name="Storm Traffic" aria-label="View Storm Traffic case study">
+  <span class="work-card__media"><img src="assets/work-case-2.jpg" alt="" loading="lazy" decoding="async" /></span>
+  <h3 class="work-card__title">Storm Traffic</h3>
+  <span class="work-card__meta"><span class="work-card__kind" data-work-en="Company website" data-work-uk="Корпоративний сайт">Company website</span>
+   <span class="work-card__action"><span data-work-en="view case" data-work-uk="переглянути кейс">view case</span><svg class="award-arrow" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="m2 2 6 6-6 6"/></svg></span>
+  </span>
+ </a>
+</article>
+<article class="work-card" data-case-key="3">
+ <a class="work-card__link" href="case-black-ring.html" data-case-link data-work-name="Black Ring" aria-label="View Black Ring case study">
+  <span class="work-card__media"><img src="assets/work-case-3.jpg" alt="" loading="lazy" decoding="async" /></span>
+  <h3 class="work-card__title">Black Ring</h3>
+  <span class="work-card__meta"><span class="work-card__kind" data-work-en="Landing" data-work-uk="Лендинг">Landing</span>
+   <span class="work-card__action"><span data-work-en="view case" data-work-uk="переглянути кейс">view case</span><svg class="award-arrow" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="m2 2 6 6-6 6"/></svg></span>
+  </span>
+ </a>
+</article>
+<article class="work-card" data-case-key="4">
+ <a class="work-card__link" href="case-serenity.html" data-case-link data-work-name="Serenity" aria-label="View Serenity case study">
+  <span class="work-card__media"><img src="assets/work-case-4.jpg" alt="" loading="lazy" decoding="async" /></span>
+  <h3 class="work-card__title">Serenity</h3>
+  <span class="work-card__meta"><span class="work-card__kind" data-work-en="Company website" data-work-uk="Корпоративний сайт">Company website</span>
+   <span class="work-card__action"><span data-work-en="view case" data-work-uk="переглянути кейс">view case</span><svg class="award-arrow" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="m2 2 6 6-6 6"/></svg></span>
+  </span>
+ </a>
+</article>
+<article class="work-card" data-case-key="5">
+ <a class="work-card__link" href="case-kowalski.html" data-case-link data-work-name="Kowalski &amp; Partners" aria-label="View Kowalski &amp; Partners case study">
+  <span class="work-card__media"><img src="assets/work-case-5.jpg" alt="" loading="lazy" decoding="async" /></span>
+  <h3 class="work-card__title">Kowalski &amp; Partners</h3>
+  <span class="work-card__meta"><span class="work-card__kind" data-work-en="Landing page" data-work-uk="Лендинг">Landing page</span>
+   <span class="work-card__action"><span data-work-en="view case" data-work-uk="переглянути кейс">view case</span><svg class="award-arrow" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="m2 2 6 6-6 6"/></svg></span>
+  </span>
+ </a>
+</article>
+<article class="work-card work-card--cta">
+            <a class="work-card__cta" href="#" data-open-form><span>your project could be next</span></a>
           </article>
+</div>
+      </div>
 
-          <article class="award">
-            <a class="award-link interactive" href="https://wdawards.com/web/mlk-studio" target="_blank" rel="noopener noreferrer">
-              <div class="award-media">
-                <img class="award-image award-image--studio" src="assets/awards/wd-nominee.webp" width="1131" height="1600" alt="WD Awards certificate: MLK.STUDIO, Nominee" loading="lazy" decoding="async" />
-              </div>
-              <h3 class="award-title">MLK.STUDIO</h3>
-              <p class="award-kind">WD Awards · Nominee</p>
-              <div class="award-meta">
-                <time class="award-date--studio" datetime="2026-10-31">31 October 2026</time>
-                <span class="award-action social-link">
-                  <span class="social-link-mask"><span class="social-link-line">view award</span><span class="social-link-line" aria-hidden="true">view award</span></span>
-                  <svg class="award-arrow" viewBox="0 0 10 16" aria-hidden="true" focusable="false"><path d="M2 2l6 6-6 6" /></svg>
-                </span>
-              </div>
-            </a>
-          </article>
-
-          <article class="award award--ribbon">
-            <a class="award-link interactive" href="https://topdesignking.com/website/4296/mr-bone" target="_blank" rel="noopener noreferrer">
-              <div class="award-media award-media--ribbon">
-                <img class="award-ribbon" src="assets/awards/topdesignking-ribbon-neon.png" width="80" height="80" alt="TopDesignKing ribbon badge" loading="lazy" decoding="async" />
-              </div>
-              <h3 class="award-title">MR.BONE</h3>
-              <p class="award-kind">TopDesignKing</p>
-              <div class="award-meta">
-                <time class="award-date--king" datetime="2026-11-19">19 November 2026</time>
-                <span class="award-action social-link">
-                  <span class="social-link-mask"><span class="social-link-line">view award</span><span class="social-link-line" aria-hidden="true">view award</span></span>
-                  <svg class="award-arrow" viewBox="0 0 10 16" aria-hidden="true" focusable="false"><path d="M2 2l6 6-6 6" /></svg>
-                </span>
-              </div>
-            </a>
-          </article>
+      <div class="works-inner works-bottom">
+        <div class="works-nav">
+          <button class="works-arrow works-arrow--prev" type="button" aria-label="Previous project">
+            <span class="works-arrow__icon" aria-hidden="true"></span>
+          </button>
+          <button class="works-arrow works-arrow--next" type="button" aria-label="Next project">
+            <span class="works-arrow__icon" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="works-process">
+          <p class="works-process-lead">My process brings together thoughtful design, clarity and attention to detail.</p>
         </div>
       </div>
     </section>
+
+
 
     <section class="experience" id="experience" aria-labelledby="experience-title">
       <div class="experience-inner">
@@ -534,76 +586,69 @@
       </div>
     </section>
 
-    <section class="works" id="works">
-      <div class="works-inner">
-        <div class="works-head">
-          <p class="works-intro">A selection of digital products, websites and visual experiences I've designed for different brands and businesses.</p>
-          <h2 class="works-title" data-shuffle data-reveal>Selected works</h2>
+<section class="awards" id="awards" aria-labelledby="awards-title">
+      <div class="awards-inner">
+        <div class="awards-intro">
+          <p class="awards-description">Recognition for the details that make a difference. Selected projects acknowledged by WD Awards and TopDesignKing.</p>
         </div>
-      </div>
+        <h2 class="awards-title" id="awards-title" data-reveal>Awards</h2>
 
-      <div class="works-viewport">
-        <div class="works-track">
-          <article class="work-card">
-            <a class="work-card__link" href="case-azerux.html" data-case-link aria-label="View Azerux case study">
-              <img src="assets/azerux/cover.jpg?v=20261029" alt="" loading="eager" decoding="async" />
+        <div class="awards-list" tabindex="0" role="group" aria-labelledby="awards-title">
+          <article class="award">
+            <a class="award-link interactive" href="https://wdawards.com/web/mr-bone" target="_blank" rel="noopener noreferrer">
+              <div class="award-media">
+                <img class="award-image award-image--bone" src="assets/awards/wd-mrbone.webp" width="1131" height="1600" alt="WD Awards certificate: MR.BONE, Favourite Web Design" loading="lazy" decoding="async" />
+              </div>
+              <h3 class="award-title">MR.BONE</h3>
+              <p class="award-kind">WD Awards · Favourite Web Design</p>
+              <div class="award-meta">
+                <time class="award-date--bone" datetime="2026-11-20">20 November 2026</time>
+                <span class="award-action social-link">
+                  <span class="social-link-mask"><span class="social-link-line">view award</span><span class="social-link-line" aria-hidden="true">view award</span></span>
+                  <svg class="award-arrow" viewBox="0 0 10 16" aria-hidden="true" focusable="false"><path d="M2 2l6 6-6 6" /></svg>
+                </span>
+              </div>
             </a>
           </article>
-          <article class="work-card">
-            <a class="work-card__link" href="pandawin.html" data-case-link aria-label="View PandaWin — Online Casino Platform case study">
-              <img src="assets/pandawin/cover.jpg?v=20261028" alt="" loading="eager" decoding="async" />
-            </a>
-          </article>
-            <article class="work-card" data-case-key="banana-padel">
-              <a class="work-card__link" href="banana-padel.html" data-case-link aria-label="View Banana Padel: Tournament App case study">
-                <img src="assets/banana-padel/cover.jpg" alt="" loading="lazy" decoding="async" />
-              </a>
-            </article>
-          <article class="work-card">
-            <a class="work-card__link" href="case-mrbone.html" data-case-link aria-label="View MR.BONE case study">
-              <img src="assets/work-case-1.jpg?v=20260719" alt="" loading="eager" decoding="async" />
-            </a>
-          </article>
-          <article class="work-card">
-            <a class="work-card__link" href="case-storm-traffic.html" data-case-link aria-label="View Storm Traffic case study">
-              <img src="assets/work-case-2.jpg?v=20260719" alt="" loading="eager" decoding="async" />
-            </a>
-          </article>
-          <article class="work-card">
-            <a class="work-card__link" href="case-black-ring.html" data-case-link aria-label="View Black Ring case study">
-              <img src="assets/work-case-3.jpg?v=20260719" alt="" loading="eager" decoding="async" />
-            </a>
-          </article>
-          <article class="work-card">
-            <a class="work-card__link" href="case-serenity.html" data-case-link aria-label="View Serenity case study">
-              <img src="assets/work-case-4.jpg?v=20260719" alt="" loading="eager" decoding="async" />
-            </a>
-          </article>
-          <article class="work-card">
-            <a class="work-card__link" href="case-kowalski.html" data-case-link aria-label="View Kowalski &amp; Partners case study">
-              <img src="assets/work-case-5.jpg?v=20260719" alt="" loading="eager" decoding="async" />
-            </a>
-          </article>
-          <article class="work-card work-card--cta">
-            <a class="work-card__cta" href="#" data-open-form><span>your project could be next</span></a>
-          </article>
-        </div>
-      </div>
 
-      <div class="works-inner works-bottom">
-        <div class="works-nav">
-          <button class="works-arrow works-arrow--prev" type="button" aria-label="Previous project">
-            <span class="works-arrow__icon" aria-hidden="true"></span>
-          </button>
-          <button class="works-arrow works-arrow--next" type="button" aria-label="Next project">
-            <span class="works-arrow__icon" aria-hidden="true"></span>
-          </button>
-        </div>
-        <div class="works-process">
-          <p class="works-process-lead">My process brings together thoughtful design, clarity and attention to detail.</p>
+          <article class="award">
+            <a class="award-link interactive" href="https://wdawards.com/web/mlk-studio" target="_blank" rel="noopener noreferrer">
+              <div class="award-media">
+                <img class="award-image award-image--studio" src="assets/awards/wd-nominee.webp" width="1131" height="1600" alt="WD Awards certificate: MLK.STUDIO, Nominee" loading="lazy" decoding="async" />
+              </div>
+              <h3 class="award-title">MLK.STUDIO</h3>
+              <p class="award-kind">WD Awards · Nominee</p>
+              <div class="award-meta">
+                <time class="award-date--studio" datetime="2026-10-31">31 October 2026</time>
+                <span class="award-action social-link">
+                  <span class="social-link-mask"><span class="social-link-line">view award</span><span class="social-link-line" aria-hidden="true">view award</span></span>
+                  <svg class="award-arrow" viewBox="0 0 10 16" aria-hidden="true" focusable="false"><path d="M2 2l6 6-6 6" /></svg>
+                </span>
+              </div>
+            </a>
+          </article>
+
+          <article class="award award--ribbon">
+            <a class="award-link interactive" href="https://topdesignking.com/website/4296/mr-bone" target="_blank" rel="noopener noreferrer">
+              <div class="award-media award-media--ribbon">
+                <img class="award-ribbon" src="assets/awards/topdesignking-ribbon-neon.png" width="80" height="80" alt="TopDesignKing ribbon badge" loading="lazy" decoding="async" />
+              </div>
+              <h3 class="award-title">MR.BONE</h3>
+              <p class="award-kind">TopDesignKing</p>
+              <div class="award-meta">
+                <time class="award-date--king" datetime="2026-11-19">19 November 2026</time>
+                <span class="award-action social-link">
+                  <span class="social-link-mask"><span class="social-link-line">view award</span><span class="social-link-line" aria-hidden="true">view award</span></span>
+                  <svg class="award-arrow" viewBox="0 0 10 16" aria-hidden="true" focusable="false"><path d="M2 2l6 6-6 6" /></svg>
+                </span>
+              </div>
+            </a>
+          </article>
         </div>
       </div>
     </section>
+
+
 
     <section class="pixels" aria-label="MLK.DESIGN">
       <canvas class="pixels-canvas" aria-hidden="true"></canvas>
@@ -813,6 +858,7 @@
     </div>
 
     <script src="analytics.js?v=20261028-ga4"></script>
-    <script type="module" src="app.js?v=20261122-cv-contacts"></script>
+    <script type="module" src="app.js?v=20261130-project-cards"></script>
+    <script src="work-cards.js?v=20261130-work-cards" defer></script>
   </body>
 </html>

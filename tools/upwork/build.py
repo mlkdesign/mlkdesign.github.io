@@ -101,6 +101,7 @@ def common_html(text, page, label):
     text = re.sub(r'href="(style|case|banana-padel)\.css', rf'href="{SHARED}\1.css', text)
     text = text.replace('src="analytics.js', f'src="{SHARED}analytics.js')
     text = text.replace('src="banana-gallery.js', f'src="{SHARED}banana-gallery.js')
+    text = text.replace('src="work-cards.js', f'src="{SHARED}work-cards.js')
 
     # Address, indexing and social metadata of this edition.
     text = re.sub(r'https://mlkdesign\.github\.io/milka-cv/(?!assets/)([^"]*)', lambda m: BASE_URL + m.group(1), text)
@@ -210,6 +211,7 @@ def build_case_js():
     label = 'case.js'
     text = re.sub(r"(['\"])assets/", rf"\1{SHARED}assets/", text)
     # Kowalski, Serenity, Azerux, MR.BONE, Storm Traffic and Black Ring demos live in /milka-cv/.
+    text = replace_once(text, '"visitUrl": "scride/"', f'"visitUrl": "{SHARED}scride/"', label)
     text = replace_once(text, "visitUrl: 'Kowalski%20%26%20Partners/'", f"visitUrl: '{SHARED}Kowalski%20%26%20Partners/'", label)
     text = replace_once(text, "visitUrl: 'serenity/'", f"visitUrl: '{SHARED}serenity/'", label)
     text = replace_once(text, "visitUrl: 'azerux/'", f"visitUrl: '{SHARED}azerux/'", label)
@@ -671,7 +673,7 @@ def main():
         'case.html': build_case('case.html'),
         'pandawin.html': build_case('pandawin.html'),
         'banana-padel.html': build_case('banana-padel.html'),
-        **{name: build_case(name) for name in ['case-mrbone.html', 'case-storm-traffic.html', 'case-black-ring.html', 'case-serenity.html', 'case-kowalski.html', 'case-azerux.html']},
+        **{name: build_case(name) for name in ['case-scride.html', 'case-mrbone.html', 'case-storm-traffic.html', 'case-black-ring.html', 'case-serenity.html', 'case-kowalski.html', 'case-azerux.html']},
         'app.js': build_app_js(),
         'case.js': build_case_js(),
         'privacy-policy/index.html': build_privacy(),

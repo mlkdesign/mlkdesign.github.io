@@ -147,7 +147,7 @@
 
 ## Banana Padel
 
-The third selected project uses banana-padel.html with the existing personal shell. The right story follows Figma PC 2118:2859 and Mobile 2118:3840, using local lossless WebP assets, a seven-column desktop mosaic and five-column mobile mosaic. Retain English/Ukrainian copy, Apple listing action and product website floating action. Include it in tools/upwork/build.py so all three editions stay aligned.
+The second selected project uses banana-padel.html with the existing personal shell. The right story follows Figma PC 2118:2859 and Mobile 2118:3840, using local lossless WebP assets, a seven-column desktop mosaic and five-column mobile mosaic. Retain English/Ukrainian copy, Apple listing action and product website floating action. Include it in tools/upwork/build.py so all three editions stay aligned.
 
 
 Banana Padel full-width gallery follows THE90: stationary iPhone 16 Pro, centered looping rail, hover/focus emphasis and click-to-center. The ten screen exports come from Screens (2118:3633), composite mockup from 2119:4342 (frame plus status bar). Only the selected screen has rounded corners beneath the phone; all other screens have square corners. Preserve native vertical scrolling, horizontal swipe, keyboard selection, pause control, localized names and reduced-motion handling.
@@ -162,3 +162,6 @@ Each case has a standalone case-*.html URL with server-delivered project title, 
 Case navigation includes every homepage item, including Awards, in header, mobile and form menus. The primary floating offer link uses full opacity via its own --link-opacity-rest value. Banana gallery keeps auto-advancing on pointer hover; the explicit pause button, keyboard focus and reduced-motion preference still stop it.
 
 Mobile Selected works ends at --page-inset on the right, matching the leading inset. Selected works and Awards use native touch momentum with horizontal overscroll disabled, and Awards has no scroll snapping.
+
+
+Our works follows About + statistics on every homepage; Awards follows Team (studio) or Experience (personal/Upwork). Project order: SCRIDE, Banana Padel, Azerux, PandaWin, MR.BONE, Storm Traffic, Black Ring, Serenity, Kowalski. Cards show a title, hairline, product category and localized view-case chevron; keep covers separate from text and preserve native mobile momentum/bounds. Run tools/works/build.py, tools/cases/build.py and then tools/upwork/build.py after source changes. SCRIDE case uses the supplied cover and Figma MAIN v1 presentation, linking to the finished scride/ demo.
