@@ -1,8 +1,9 @@
 // MLK.STUDIO TV — dot-matrix CRT display.
 // Everything on the screen is built from individual glowing dots on a 2D canvas that the
-// TV uses as a CanvasTexture. The big title is a particle matrix: changing the text moves
-// the same dots into the new letters instead of redrawing them. The canvas is redrawn only
-// while something animates; scanlines, curvature and flicker live in the screen shader.
+// TV uses as a CanvasTexture. During the first power-on the title is a particle matrix that
+// rebuilds itself; after that (instant = true) every text change is immediate. The pixel game
+// canvas is drawn underneath without smoothing. The canvas is redrawn only when something
+// changed; scanlines, curvature and flicker live in the screen shader.
 
 const G = (rows) => rows.split(' ');
 
@@ -88,6 +89,7 @@ const FONT = {
 const ALIAS = { А: 'A', В: 'B', Е: 'E', К: 'K', М: 'M', Н: 'H', О: 'O', Р: 'P', С: 'C', Т: 'T', Х: 'X', І: 'I', '’': "'", '‘': "'", '—': '-', '–': '-' };
 
 const glyph = (ch) => FONT[ch] || FONT[ALIAS[ch]] || FONT['?'];
+export const glyphRows = (ch) => glyph(normalizeText(ch));
 
 export const normalizeText = (text) => String(text).toLocaleUpperCase('uk-UA');
 
@@ -180,6 +182,15 @@ export class TVScreen {
     this.dirty = true;
     this.time = 0;
     this.mode = 'idle';
+    this.instant = false;               // true after the boot: text changes without animation
+    this.game = null;                   // pixel game canvas drawn under the text
+    this.gameAlpha = 1;
+  }
+
+  setGame(canvas, alpha = 1) {
+    this.game = canvas;
+    this.gameAlpha = alpha;
+    this.dirty = true;
   }
 
   // -------------------------------------------------------------------------
@@ -191,7 +202,7 @@ export class TVScreen {
     const fit = text ? fitTitle(text, b, maxCell || S / 34) : { dots: [], cell: S / 34 };
     this.titleCell = fit.cell;
     this.titleRect = text ? { x: b.cx - b.w / 2, y: fit.top, w: b.w, h: fit.height } : null;
-    this.morphTo(fit.dots, fit.cell * 0.46, instant || this.reducedMotion ? 0 : duration);
+    this.morphTo(fit.dots, fit.cell * 0.46, instant || this.instant || this.reducedMotion ? 0 : duration);
   }
 
   morphTo(targets, radius, duration) {
@@ -213,7 +224,7 @@ export class TVScreen {
       next.push(this.retarget(p, t.x, t.y, radius, 1, duration));
     });
     alive.forEach((p) => {
-      if (!used.has(p)) {
+      if (!used.has(p) && duration) {
         next.push(this.retarget(p, p.x + (Math.random() - 0.5) * 30, p.y + (Math.random() - 0.5) * 30, p.r * 0.4, 0, duration * 0.7));
       }
     });
@@ -222,6 +233,10 @@ export class TVScreen {
   }
 
   retarget(p, tx, ty, tr, ta, duration) {
+    if (!duration) {
+      // Instant: the dot is simply where the new text needs it.
+      return { x: tx, y: ty, r: tr, a: ta, sx: tx, sy: ty, sr: tr, sa: ta, tx, ty, tr, ta, t: 1, d: 1, b: 0.82 + hash(tx, ty) * 0.18 };
+    }
     return {
       x: p.x, y: p.y, r: p.r, a: p.a,
       sx: p.x, sy: p.y, sr: p.r, sa: p.a,
@@ -236,7 +251,8 @@ export class TVScreen {
   // -------------------------------------------------------------------------
   // Static text layers revealed dot by dot.
   // -------------------------------------------------------------------------
-  setLayer(key, dots, { radius, rect = null, action = null, alpha = 1, instant = false } = {}) {
+  setLayer(key, dots, { radius, rect = null, action = null, alpha = 1, instant: forced = false } = {}) {
+    const instant = forced || this.instant;
     const prev = this.layers.get(key);
     const signature = dots.map((d) => `${d.x | 0},${d.y | 0}`).join(';');
     if (prev && prev.signature === signature && prev.dir >= 0) {
@@ -266,13 +282,14 @@ export class TVScreen {
 
   clearLayer(key) {
     const layer = this.layers.get(key);
-    if (layer) layer.dir = -1;
+    if (layer && this.instant) this.layers.delete(key);
+    else if (layer) layer.dir = -1;
     this.dirty = true;
   }
 
   clearLayers(except = []) {
-    for (const [key, layer] of this.layers) {
-      if (!except.includes(key)) layer.dir = -1;
+    for (const key of Array.from(this.layers.keys())) {
+      if (!except.includes(key)) this.clearLayer(key);
     }
     this.dirty = true;
   }
@@ -384,6 +401,15 @@ export class TVScreen {
     ctx.fillRect(0, 0, S, S);
     ctx.globalCompositeOperation = 'lighter';
 
+    if (this.game) {
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.imageSmoothingEnabled = false;
+      ctx.globalAlpha = this.gameAlpha;
+      ctx.drawImage(this.game, 0, 0, S, S);
+      ctx.globalAlpha = 1;
+      ctx.imageSmoothingEnabled = true;
+      ctx.globalCompositeOperation = 'lighter';
+    }
     if (this.noise) this.drawNoise();
 
     const pulseScale = this.pulse ? 1 + 0.18 * Math.max(0, 1 - this.pulse.t / this.pulse.d) ** 2 : 1;

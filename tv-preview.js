@@ -6,13 +6,14 @@
 // transitions, language switch) is the production app.js, untouched.
 
 import * as THREE from 'three';
-import { TVScreen } from './assets/js/tv-screen.js';
+import { TVScreen } from './assets/js/tv-screen.js?v=20261201b';
+import { PixelRunner } from './assets/js/tv-runner.js?v=20261201b';
 
 const MOBILE_QUERY = window.matchMedia('(max-width: 800px)');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarsePointer = window.matchMedia('(hover: none), (pointer: coarse)').matches;
 const STATE_KEY = 'mlk-tv-state';
-const ASSET_VERSION = '20261201';
+const ASSET_VERSION = '20261201b';
 
 const STRINGS = {
   en: {
@@ -34,7 +35,7 @@ const STRINGS = {
     gameOver: 'GAME OVER',
     yourScore: 'YOUR SCORE',
     workTogether: "LET'S WORK TOGETHER",
-    retry: 'PRESS ENTER TO RETRY',
+    retry: 'PRESS SPACE TO RETRY',
     tapRetry: 'TAP TO RETRY',
     casesError: 'CASES UNAVAILABLE',
     casesErrorSub: 'PLEASE TRY LATER',
@@ -69,7 +70,7 @@ const STRINGS = {
     gameOver: 'КІНЕЦЬ ГРИ',
     yourScore: 'ВАШ РАХУНОК',
     workTogether: 'ПРАЦЮЙМО РАЗОМ',
-    retry: 'ENTER — ЩЕ РАЗ',
+    retry: 'ПРОБІЛ — ЩЕ РАЗ',
     tapRetry: 'ТОРКНІТЬСЯ, ЩОБ ПОВТОРИТИ',
     casesError: 'КЕЙСИ НЕДОСТУПНІ',
     casesErrorSub: 'СПРОБУЙТЕ ПІЗНІШЕ',
@@ -149,18 +150,13 @@ const app = {
   tv: null,
   screen: null,
   runner: null,
-  RunnerClass: null,
-  gameMix: { value: 0 },
-  gameMixTarget: 0,
   timers: [],
-  countdown: null,
   overAt: 0,
-  hudScore: -1,
-  hudCoins: -1,
   heroVisible: true,
 };
 
 const S = () => app.screen.size;
+const isGameState = (state) => Boolean(state && state.startsWith('GAME'));
 
 function clearTimers() {
   app.timers.forEach(clearTimeout);
@@ -189,17 +185,19 @@ function header(right) {
   s.text('hdrR', right, S() * 0.925, S() * 0.07, { align: 'right', alpha: 0.9 });
 }
 
+const CASE_TITLE_BOX = () => ({ cx: S() / 2, cy: S() * 0.47, w: S() * 0.68, h: S() * 0.3 });
+const GAME_TITLE_BOX = () => ({ cx: S() / 2, cy: S() * 0.5, w: S() * 0.7, h: S() * 0.2 });
+
 function go(next, data = {}) {
   if (!STATES.includes(next)) throw new Error(`Unknown TV state ${next}`);
   const prev = app.state;
+  const s = app.screen;
   clearTimers();
-  if ((prev === 'GAME_RUNNING' || prev === 'GAME_COUNTDOWN' || prev === 'GAME_OVER' || prev === 'GAME_INTRO')
-    && !next.startsWith('GAME')) {
-    disposeGame();
-  }
+  // The power-on sequence animates once; every later change of text is immediate.
+  if (prev && prev !== 'BOOT') s.instant = true;
+  if (isGameState(prev) && !isGameState(next)) stopGame();
   app.state = next;
   stage.dataset.tvState = next.toLowerCase();
-  const s = app.screen;
   const total = app.cases ? pad(app.cases.length, 2) : '--';
 
   switch (next) {
@@ -226,32 +224,27 @@ function go(next, data = {}) {
     }
     case 'CASES_INTRO': {
       app.index = -1;
-      s.clearLayer('hud1');
-      s.clearLayer('hud2');
-      s.clearLayer('l1');
-      s.clearLayer('l2');
-      s.clearLayer('l3');
+      ['l1', 'l2', 'l3'].forEach((k) => s.clearLayer(k));
       if (app.casesError) {
         header('-- / --');
-        s.setTitle(t('casesError'), { maxCell: S() / 52 });
+        s.setTitle(t('casesError'), { box: CASE_TITLE_BOX(), maxCell: S() / 52 });
         s.text('sub', t('casesErrorSub'), S() / 2, S() * 0.79, { alpha: 0.8 });
       } else {
         header(`-- / ${total}`);
-        s.setTitle(t('ourCases'));
+        s.setTitle(t('ourCases'), { box: CASE_TITLE_BOX() });
         s.text('sub', t('selectProject'), S() / 2, S() * 0.79, { alpha: 0.9 });
         announce(STRINGS[lang()].liveIntro(app.cases.length));
       }
       s.corners(true);
-      setGameMix(0);
       break;
     }
     case 'CASES_SELECTED': {
       const item = app.cases[app.index];
+      ['l1', 'l2', 'l3'].forEach((k) => s.clearLayer(k));
       header(`${pad(app.index + 1, 2)} / ${total}`);
-      s.setTitle(item.name);
+      s.setTitle(item.name, { box: CASE_TITLE_BOX() });
       s.text('sub', t('viewProject'), S() / 2, S() * 0.79, { alpha: 0.95, action: 'view', underline: true });
       s.corners(true);
-      setGameMix(0);
       if (viewLink) {
         viewLink.href = item.url;
         viewLink.hidden = false;
@@ -261,54 +254,47 @@ function go(next, data = {}) {
       break;
     }
     case 'GAME_INTRO': {
-      ensureGame().then(() => {
-        if (app.state !== 'GAME_INTRO') return;
-        app.runner.reset();
-        setGameMix(0.55);
-      });
-      ['hud1', 'hud2', 'l1', 'l2', 'l3'].forEach((k) => s.clearLayer(k));
-      header(t('game'));
-      s.corners(false);
-      s.setTitle(t('startGame'), { box: { cx: S() / 2, cy: S() * 0.3, w: S() * 0.74, h: S() * 0.28 }, maxCell: S() / 40 });
-      s.text('sub', coarsePointer ? t('tapToStart') : t('pressSpace'), S() / 2, S() * 0.87, { alpha: 0.95, action: 'start' });
+      const runner = ensureGame();
+      runner.reset();
+      runner.dim = 1;
+      s.setGame(runner.canvas, 1);
+      s.clearLayers();
+      s.setTitle(t('startGame'), { box: GAME_TITLE_BOX(), maxCell: S() / 40 });
+      s.text('sub', coarsePointer ? t('tapToStart') : t('pressSpace'), S() / 2, S() * 0.875, { alpha: 0.95, action: 'start' });
       announce(t('liveGame'));
       break;
     }
     case 'GAME_COUNTDOWN': {
-      ['sub', 'hdrR', 'l1', 'l2', 'l3', 'hud1', 'hud2'].forEach((k) => s.clearLayer(k));
-      header('');
-      setGameMix(0.8);
+      const runner = ensureGame();
+      runner.reset();
+      runner.dim = 1;
+      s.setGame(runner.canvas, 1);
+      s.clearLayers();
       const steps = ['3', '2', '1', t('go')];
       steps.forEach((label, i) => {
-        later(i * 620, () => {
-          s.setTitle(label, { box: { cx: S() / 2, cy: S() * 0.36, w: S() * 0.6, h: S() * 0.3 }, maxCell: S() / 26, duration: 0.22 });
-          s.popTitle(0.38);
+        later(i * 560, () => {
+          s.setTitle(label, { box: GAME_TITLE_BOX(), maxCell: S() / 28, instant: true });
+          s.popTitle(0.32);
         });
       });
-      later(steps.length * 620 - 200, () => go('GAME_RUNNING'));
+      later(steps.length * 560 - 160, () => go('GAME_RUNNING'));
       break;
     }
     case 'GAME_RUNNING': {
-      s.setTitle('', { duration: 0.3 });
-      s.clearLayer('hdrL');
-      s.clearLayer('hdrR');
-      app.hudScore = -1;
-      app.hudCoins = -1;
-      setGameMix(1);
+      s.setTitle('', { instant: true });
+      s.clearLayers();
       app.runner.start();
-      updateHud(true);
       break;
     }
     case 'GAME_OVER': {
-      const score = data.score ?? app.runner?.scoreValue() ?? 0;
-      s.clearLayer('hud1');
-      s.clearLayer('hud2');
-      header(t('game'));
-      setGameMix(0.16);
-      s.setTitle(t('gameOver'), { box: { cx: S() / 2, cy: S() * 0.3, w: S() * 0.74, h: S() * 0.26 }, maxCell: S() / 40 });
-      s.text('l1', `${t('yourScore')}: ${score}`, S() / 2, S() * 0.56, { alpha: 0.95 });
-      s.text('l2', t('workTogether'), S() / 2, S() * 0.68, { alpha: 1, action: 'contact', underline: true, scale: 1.08 });
-      s.text('l3', coarsePointer ? t('tapRetry') : t('retry'), S() / 2, S() * 0.85, { alpha: 0.7, action: 'retry' });
+      const score = data.score ?? app.runner?.score ?? 0;
+      app.runner.dim = 0.32;
+      app.runner.draw();
+      s.setGame(app.runner.canvas, 1);
+      s.setTitle(t('gameOver'), { box: { cx: S() / 2, cy: S() * 0.3, w: S() * 0.7, h: S() * 0.16 }, maxCell: S() / 44 });
+      s.text('l1', `${t('yourScore')}: ${pad(score, 5)}`, S() / 2, S() * 0.45, { alpha: 0.95 });
+      s.text('l2', t('workTogether'), S() / 2, S() * 0.57, { alpha: 1, action: 'contact', underline: true, scale: 1.08 });
+      s.text('l3', coarsePointer ? t('tapRetry') : t('retry'), S() / 2, S() * 0.875, { alpha: 0.75, action: 'retry' });
       app.overAt = performance.now();
       announce(STRINGS[lang()].liveOver(score));
       break;
@@ -317,92 +303,56 @@ function go(next, data = {}) {
       break;
   }
 
-  if (next !== 'CASES_SELECTED' && viewLink) {
-    viewLink.hidden = true;
-  }
+  if (next !== 'CASES_SELECTED' && viewLink) viewLink.hidden = true;
   syncControls();
   saveState();
 }
 
-function setGameMix(value) {
-  app.gameMixTarget = value;
-}
-
-function updateHud(force = false) {
-  if (app.state !== 'GAME_RUNNING' || !app.runner) return;
-  const score = app.runner.scoreValue();
-  const coins = app.runner.coinsTaken;
-  if (force || score !== app.hudScore) {
-    app.hudScore = score;
-    app.screen.text('hud1', `${t('score')}: ${pad(score, 6)}`, S() * 0.06, S() * 0.06, { align: 'left', instant: true });
-  }
-  if (force || coins !== app.hudCoins) {
-    app.hudCoins = coins;
-    app.screen.text('hud2', `${t('coins')}: ${coins}`, S() * 0.94, S() * 0.06, { align: 'right', instant: true });
-  }
-}
-
 // ---------------------------------------------------------------------------
-// Game lifecycle: created when GAME opens, disposed (GPU memory freed) when it closes.
+// Game lifecycle: the pixel runner exists only while the screen is in GAME mode.
+// It has no timers or listeners of its own; the TV loop steps it.
 // ---------------------------------------------------------------------------
-async function ensureGame() {
-  if (app.runner) return app.runner;
-  if (!app.RunnerClass) {
-    ({ TVRunner: app.RunnerClass } = await import(`./assets/js/tv-runner.js?v=${ASSET_VERSION}`));
+function ensureGame() {
+  if (!app.runner) {
+    app.runner = new PixelRunner({
+      onCrash: (score) => {
+        if (app.state === 'GAME_RUNNING') later(reducedMotion ? 60 : 380, () => go('GAME_OVER', { score }));
+      },
+    });
   }
-  if (app.runner || !app.state?.startsWith('GAME')) return app.runner;
-  const mobile = MOBILE_QUERY.matches;
-  app.runner = new app.RunnerClass(app.tv.renderer, {
-    resolution: mobile ? 104 : 136,
-    lowQuality: mobile,
-    onCrash: () => {
-      app.timers.push(setTimeout(() => {
-        if (app.state === 'GAME_RUNNING') go('GAME_OVER', { score: app.runner.scoreValue() });
-      }, reducedMotion ? 200 : 900));
-    },
-  });
-  app.tv.screenUniforms.uGame.value = app.runner.texture;
-  app.tv.screenUniforms.uDots.value = mobile ? 104 : 136;
   return app.runner;
 }
 
-function disposeGame() {
-  if (!app.runner) return;
-  app.tv.screenUniforms.uGame.value = null;
-  app.runner.dispose();
+function stopGame() {
   app.runner = null;
-  app.gameMix.value = 0;
-  app.gameMixTarget = 0;
+  app.screen.setGame(null);
 }
 
 // ---------------------------------------------------------------------------
 // Actions
 // ---------------------------------------------------------------------------
 function step(direction) {
-  if (!app.cases) {
-    if (app.mode !== 'cases') setMode('cases');
-    return;
-  }
-  if (app.mode !== 'cases') {
-    app.mode = 'cases';
-    app.tv.setMode('cases');
-    refreshLabels();
-  }
+  if (app.mode !== 'cases') setMode('cases', { restore: false });
+  if (!app.cases) return;
   const n = app.cases.length;
   if (app.index < 0) app.index = direction > 0 ? 0 : n - 1;
   else app.index = (app.index + direction + n) % n;
   go('CASES_SELECTED');
 }
 
-function setMode(mode) {
-  if (app.mode === mode && app.state !== 'BOOT') return;
-  app.mode = mode;
-  app.tv.setMode(mode);
+// Single-selection segmented control: the active segment never reacts.
+function setMode(nextMode, { restore = true } = {}) {
+  if (nextMode === app.mode) return false;
+  app.mode = nextMode;
+  app.tv.setMode(nextMode);
   refreshLabels();
-  if (app.state === 'BOOT') return;
-  if (mode === 'game') go('GAME_INTRO');
-  else if (app.index >= 0 && app.cases) go('CASES_SELECTED');
-  else go('CASES_INTRO');
+  if (app.state === 'BOOT') return true;
+  if (nextMode === 'game') go('GAME_INTRO');
+  else if (restore) {
+    if (app.index >= 0 && app.cases) go('CASES_SELECTED');
+    else go('CASES_INTRO');
+  }
+  return true;
 }
 
 function openContact() {
@@ -414,33 +364,26 @@ function openProject() {
   viewLink.click();           // app.js plays the page transition for [data-case-link]
 }
 
-function screenAction(kind) {
-  switch (app.state) {
-    case 'CASES_SELECTED':
-      if (kind === 'view') openProject();
-      break;
-    case 'GAME_INTRO':
-      startCountdown();
-      break;
-    case 'GAME_RUNNING':
-      app.runner?.jump();
-      break;
-    case 'GAME_OVER':
-      if (kind === 'contact') openContact();
-      else if (performance.now() - app.overAt > 450) startCountdown();
-      break;
-    default:
-      break;
+function startCountdown() {
+  if (app.state === 'GAME_INTRO' || (app.state === 'GAME_OVER' && performance.now() - app.overAt > 400)) {
+    go('GAME_COUNTDOWN');
   }
 }
 
-function startCountdown() {
-  ensureGame().then(() => {
-    if (app.state === 'GAME_INTRO' || app.state === 'GAME_OVER') {
-      app.runner.reset();
-      go('GAME_COUNTDOWN');
-    }
-  });
+// One entry point for Space, Arrow Up, taps on the screen and the screen mirror button.
+function gameInput() {
+  if (app.state === 'GAME_INTRO' || app.state === 'GAME_OVER') startCountdown();
+  else if (app.state === 'GAME_RUNNING') app.runner?.jump();
+}
+
+function screenAction(kind) {
+  if (app.state === 'CASES_SELECTED') {
+    if (kind === 'view') openProject();
+  } else if (app.state === 'GAME_OVER' && kind === 'contact') {
+    openContact();
+  } else if (isGameState(app.state)) {
+    gameInput();
+  }
 }
 
 function canvasAction(uv) {
@@ -510,34 +453,37 @@ function bindControls() {
   hit.btn_next?.addEventListener('click', () => { app.tv.flash('btn_next'); step(1); });
   hit.btn_contact?.addEventListener('click', () => app.tv.flash('btn_contact'));
   modeButtons.forEach((b) => {
-    b.addEventListener('click', () => { app.tv.flash('switch_track'); setMode(b.dataset.tvMode); });
+    b.addEventListener('click', () => {
+      if (b.dataset.tvMode === app.mode) return;     // checked before any press or animation
+      app.tv.flash('switch_track');
+      setMode(b.dataset.tvMode);
+    });
     b.addEventListener('keydown', (event) => {
       if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
       event.preventDefault();
-      const nextMode = app.mode === 'game' ? 'cases' : 'game';
+      const nextMode = ['ArrowLeft', 'ArrowUp'].includes(event.key) ? 'game' : 'cases';
+      if (nextMode === app.mode) return;
+      app.tv.flash('switch_track');
       setMode(nextMode);
       modeButtons.find((m) => m.dataset.tvMode === nextMode)?.focus();
     });
   });
-  screenButton?.addEventListener('click', () => screenAction('screen'));
+  screenButton?.addEventListener('click', () => gameInput());
 
-  // Global keys for the game: Space / Enter, only while the TV is on screen and nothing
-  // else (form, menu, a text field or a focused control) owns the keyboard.
+  // Game keys: Space / Arrow Up (Enter also retries). Only while the TV is in GAME mode, on
+  // screen, and nothing else owns the keyboard. The page never scrolls from these keys.
   document.addEventListener('keydown', (event) => {
     if (app.mode !== 'game' || !app.heroVisible) return;
     if (document.body.classList.contains('form-open') || document.body.classList.contains('menu-open')) return;
     const target = event.target;
     if (target instanceof Element && target.closest('input, textarea, select, [contenteditable], a, button')) return;
-    const isSpace = event.code === 'Space' || event.key === ' ';
-    const isEnter = event.key === 'Enter';
-    if (!isSpace && !isEnter) return;
-    if (app.state === 'GAME_INTRO' || app.state === 'GAME_RUNNING' || app.state === 'GAME_OVER' || app.state === 'GAME_COUNTDOWN') {
-      event.preventDefault();
-    }
-    if (event.repeat && app.state !== 'GAME_RUNNING') return;
-    if (app.state === 'GAME_INTRO') startCountdown();
-    else if (app.state === 'GAME_RUNNING' && isSpace) app.runner?.jump();
-    else if (app.state === 'GAME_OVER' && performance.now() - app.overAt > 450) startCountdown();
+    const jumpKey = event.code === 'Space' || event.key === ' ' || event.key === 'ArrowUp';
+    const enter = event.key === 'Enter';
+    if (!jumpKey && !enter) return;
+    event.preventDefault();
+    if (event.repeat) return;
+    if (enter && app.state !== 'GAME_OVER' && app.state !== 'GAME_INTRO') return;
+    gameInput();
   });
 }
 
@@ -606,14 +552,14 @@ async function init() {
       stage,
       reducedMotion,
       isMobile: () => MOBILE_QUERY.matches,
-      onAction: (name, uv) => {
+      onAction: (name, uv, segment) => {
         if (name === 'btn_prev') step(-1);
         else if (name === 'btn_next') step(1);
-        else if (name === 'switch_track') setMode(app.mode === 'game' ? 'cases' : 'game');
+        else if (name === 'switch_track') setMode(segment);
         else if (name === 'btn_contact') openContact();
         else if (name === 'screen') {
           const action = canvasAction(uv);
-          if (action && app.state !== 'GAME_RUNNING') screenAction(action);
+          if (action && app.state !== 'GAME_RUNNING' && app.state !== 'GAME_INTRO') screenAction(action);
         }
       },
       onHover: (name, uv) => {
@@ -625,10 +571,10 @@ async function init() {
         app.screen.setHover(action);
         return action;
       },
-      onScreenDown: (uv) => {
-        // Jump fires on press, not release, so it feels immediate on touch screens.
-        if (app.state === 'GAME_RUNNING') {
-          app.runner?.jump();
+      onScreenDown: () => {
+        // Jump and start fire on press, not release, so they feel immediate on touch screens.
+        if (app.state === 'GAME_RUNNING' || app.state === 'GAME_INTRO') {
+          gameInput();
           return true;
         }
         return false;
@@ -655,8 +601,9 @@ async function init() {
     await app.tv.load({
       modelUrl: `assets/models/mlk-tv.glb?v=${ASSET_VERSION}`,
       hdrUrl: 'assets/hdri/wooden_studio_17_1k.hdr',
+      bodyTextureUrl: 'assets/models/tv-body-texture.webp',
+      podiumTextureUrl: 'assets/models/tv-podium-texture.webp',
       screenTexture,
-      gameUniforms: { texture: null, mix: app.gameMix },
     });
   } catch (error) {
     showFallback(error);
@@ -671,16 +618,10 @@ async function init() {
   // Single loop: screen animation, game step, HUD and texture upload.
   app.tv.onTick((dt) => {
     let busy = false;
-    if (app.runner && app.state?.startsWith('GAME')) {
+    // The runner only steps while running; on the other game screens it is a still frame.
+    if (app.runner && app.state === 'GAME_RUNNING') {
       app.runner.update(dt);
-      app.runner.render();
-      busy = true;
-      if (app.state === 'GAME_RUNNING') updateHud();
-    }
-    const mix = app.gameMix;
-    if (Math.abs(mix.value - app.gameMixTarget) > 0.002) {
-      mix.value += (app.gameMixTarget - mix.value) * Math.min(1, dt * 6);
-      busy = true;
+      app.screen.dirty = true;
     }
     if (app.screen.update(dt)) {
       screenTexture.needsUpdate = true;
@@ -723,6 +664,7 @@ async function init() {
 }
 
 function restoreState() {
+  app.screen.instant = true;
   if (app.mode === 'game') go('GAME_INTRO');
   else if (app.index >= 0 && app.cases) go('CASES_SELECTED');
   else go('CASES_INTRO');

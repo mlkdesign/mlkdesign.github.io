@@ -1,19 +1,22 @@
-// MLK.STUDIO TV — 3D scene: the Blender-built GLB, PBR materials with procedural micro detail,
-// Poly Haven HDRI reflections, physical buttons (raycast), the dot-matrix screen and cursor
-// parallax. One requestAnimationFrame loop drives the TV, the screen and the game.
+// MLK.STUDIO TV — 3D scene: the Blender-built GLB, PBR materials (supplied bronze and podium
+// textures plus procedural micro detail), studio reflections built around the Poly Haven HDRI,
+// mechanical buttons (raycast), the CRT screen and cursor parallax. One requestAnimationFrame
+// loop drives the TV, the screen and the game.
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 
 const INTERACTIVE = ['btn_prev', 'btn_next', 'switch_track', 'switch_knob', 'btn_contact', 'screen'];
-const BODY_HEIGHT = 1.18;          // feet + body, model units
-const FRONT_Z = 0.29;              // front plane used for framing
+const BODY_HEIGHT = 1.19;          // feet + body, model units (body width = 1)
+const FRONT_Z = 0.39;              // front plane used for framing
 const SCREEN_SIZE = 0.66;
-const SCREEN_CENTER_Y = 0.06 + 0.21 + 0.42;
-const KNOB_TRAVEL = 0.1535;
-const MAX_TILT_X = THREE.MathUtils.degToRad(3);
-const MAX_TILT_Y = THREE.MathUtils.degToRad(5);
+const KNOB_TRAVEL = 0.147;
+const MAX_TILT_X = THREE.MathUtils.degToRad(5);
+const MAX_TILT_Y = THREE.MathUtils.degToRad(8);
+const PRESS_DEPTH = 0.005;         // ~2 mm on a 40 cm wide set
+const PRESS_MS = 75;
+const RELEASE_MS = 120;
 export const SCREEN_CURVE = 0.085; // must match the shader
 
 // ---------------------------------------------------------------------------
@@ -167,10 +170,61 @@ function drawLabel(canvas, text, { color, size, tracking = 0.16, weight = 300 })
   g.restore();
 }
 
+// Studio reflections: the Poly Haven HDRI as a dimmed dome plus soft boxes placed where the
+// reference shows highlights (top corners of the glass, soft warm strips on the sides). It is
+// pre-filtered once into an environment map; the page background is never touched.
+function buildStudioEnvironment(renderer, hdr, { glass = false } = {}) {
+  const scene = new THREE.Scene();
+  const disposables = [];
+  if (hdr) {
+    hdr.mapping = THREE.UVMapping;
+    const domeGeo = new THREE.SphereGeometry(30, 48, 24);
+    const domeMat = new THREE.MeshBasicMaterial({ map: hdr, side: THREE.BackSide, color: new THREE.Color(0.3, 0.28, 0.26) });
+    const dome = new THREE.Mesh(domeGeo, domeMat);
+    dome.rotation.y = 2.1;   // keeps the HDRI soft box off the axis behind the camera
+    scene.add(dome);
+    disposables.push(domeGeo, domeMat);
+  }
+  // Behind the camera: a black flag for the glass (its middle stays dark for the text), a broad
+  // warm fill for the metal (front faces get the soft bronze sheen of the reference).
+  const flagGeo = new THREE.PlaneGeometry(glass ? 7 : 9, glass ? 5 : 6);
+  const flagMat = new THREE.MeshBasicMaterial({
+    color: glass ? new THREE.Color(0x000000) : new THREE.Color(0xffd9bb).multiplyScalar(0.75),
+    side: THREE.DoubleSide,
+  });
+  const flag = new THREE.Mesh(flagGeo, flagMat);
+  flag.position.set(0, 0.6, 7);
+  scene.add(flag);
+  disposables.push(flagGeo, flagMat);
+  const panel = (w, h, color, strength, x, y, z) => {
+    const geo = new THREE.PlaneGeometry(w, h);
+    const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(strength), side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(x, y, z);
+    mesh.lookAt(0, 0.6, 0);
+    scene.add(mesh);
+    disposables.push(geo, mat);
+  };
+  panel(3.0, 1.5, 0xfff1e4, 6.0, -2.6, 3.6, 3.4);   // key soft box, upper left front
+  panel(2.2, 1.1, 0xffe8d2, 3.6, 2.8, 3.4, 3.0);    // fill soft box, upper right front
+  panel(1.1, 4.2, 0xffb27a, 1.3, -4.4, 1.3, -0.6);  // warm side strip, left
+  panel(0.9, 3.2, 0xffa468, 0.8, 4.4, 1.7, -1.2);   // warm side strip, right
+  panel(7, 0.7, 0xfff6ee, 0.55, 0, 5.4, 0.6);       // overhead
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const env = pmrem.fromScene(scene, 0.015).texture;
+  pmrem.dispose();
+  disposables.forEach((d) => d.dispose());
+  return env;
+}
+
+const easeOutQuad = (t) => 1 - (1 - t) * (1 - t);
+const easeOutCubic = (t) => 1 - (1 - t) ** 3;
+
 export class TVController {
   constructor({ canvas, stage, reducedMotion = false, isMobile = () => false, onAction, onHover, onScreenDown }) {
     this.canvas = canvas;
     this.stage = stage;
+    this.hero = stage.closest('.hero') || stage;
     this.reducedMotion = reducedMotion;
     this.isMobile = isMobile;
     this.onAction = onAction || (() => {});
@@ -183,7 +237,7 @@ export class TVController {
     this.renderer.setClearColor(0x000000, 0);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.12;
+    this.renderer.toneMappingExposure = 1.3;
 
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(18, 1, 0.1, 60);
@@ -193,37 +247,52 @@ export class TVController {
     this.parts = {};
     this.press = {};
     this.knob = { x: 0, v: 0, target: 0 };
+    this.mode = 'cases';
     this.hovered = null;
+    this.down = null;
     this.active = true;
     this.needsRender = true;
     this.lastRender = 0;
+    this.lastFrame = 0;
     this.labels = {};
 
-    const key = new THREE.DirectionalLight(0xffe4cc, 1.25);
+    // Direct lights add the soft warm edge highlights; reflections come from the studio env.
+    const key = new THREE.DirectionalLight(0xffe9d6, 1.1);
     key.position.set(-3, 4, 5);
-    const rimL = new THREE.DirectionalLight(0xff7a2a, 1.5);
-    rimL.position.set(-5, 1.6, -2.5);
-    const rimR = new THREE.DirectionalLight(0xff8a3a, 1.1);
-    rimR.position.set(5, 2.6, -1.8);
-    const top = new THREE.DirectionalLight(0xfff1e6, 0.5);
-    top.position.set(0.5, 6, 1);
-    const glow = new THREE.PointLight(0xff7a30, 0.9, 3.2, 1.6);
-    glow.position.set(0.9, 1.25, 1.1);
-    this.scene.add(key, rimL, rimR, top, glow);
+    const rimL = new THREE.DirectionalLight(0xffa25e, 0.9);
+    rimL.position.set(-5, 1.8, -2.2);
+    const rimR = new THREE.DirectionalLight(0xffb27a, 0.55);
+    rimR.position.set(5, 2.8, -1.6);
+    const top = new THREE.DirectionalLight(0xfff3ea, 0.45);
+    top.position.set(0.5, 6, 1.5);
+    this.scene.add(key, rimL, rimR, top);
 
     this.bindPointer();
   }
 
-  async load({ modelUrl, hdrUrl, screenTexture, gameUniforms }) {
-    const pmrem = new THREE.PMREMGenerator(this.renderer);
-    const hdrPromise = new RGBELoader().loadAsync(hdrUrl).then((hdr) => {
-      // HDRI only for lighting and reflections: the page background stays the site's own shader.
-      const env = pmrem.fromEquirectangular(hdr).texture;
-      hdr.dispose();
-      pmrem.dispose();
-      this.scene.environment = env;
+  async load({ modelUrl, hdrUrl, bodyTextureUrl, podiumTextureUrl, screenTexture }) {
+    const texLoader = new THREE.TextureLoader();
+    const loadTex = (url) => (url ? texLoader.loadAsync(url).then((t) => {
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.anisotropy = 8;
+      return t;
+    }).catch(() => null) : Promise.resolve(null));
+    const texturesPromise = Promise.all([loadTex(bodyTextureUrl), loadTex(podiumTextureUrl)]);
+
+    const envPromise = new RGBELoader().loadAsync(hdrUrl).catch((error) => {
+      console.warn('TV HDRI failed, studio panels only.', error);
+      return null;
+    }).then((hdr) => {
+      this.scene.environment = buildStudioEnvironment(this.renderer, hdr);
+      this.glassEnvironment = buildStudioEnvironment(this.renderer, hdr, { glass: true });
+      if (this.screenMaterial) {
+        this.screenMaterial.envMap = this.glassEnvironment;
+        this.screenMaterial.needsUpdate = true;
+      }
+      hdr?.dispose();
       this.needsRender = true;
-    }).catch((error) => console.warn('TV HDRI failed, using lights only.', error));
+    });
 
     const gltf = await new GLTFLoader().loadAsync(modelUrl);
     this.model = gltf.scene;
@@ -231,43 +300,51 @@ export class TVController {
     this.root = this.model.getObjectByName('tv_root');
     this.podium = this.model.getObjectByName('podium');
 
+    const [bodyTex, podiumTex] = await texturesPromise;
     const maps = makeMetalMaps(this.isMobile() ? 256 : 512);
     const tune = {
-      tv_body: { color: '#9a7462', metalness: 0.86, roughness: 0.42, env: 1.0, maps: true, repeat: 1 },
-      tv_frame: { color: '#dcb8a3', metalness: 0.88, roughness: 0.34, env: 1.05, maps: true, repeat: 1 },
-      tv_tunnel: { color: '#4a3326', metalness: 0.6, roughness: 0.5, env: 0.55 },
-      tv_tray: { color: '#2e231d', metalness: 0.7, roughness: 0.55, env: 0.6, maps: true, repeat: 2 },
-      tv_button: { color: '#4b3b32', metalness: 0.55, roughness: 0.44, env: 0.7 },
-      tv_switch_track: { color: '#3b2e27', metalness: 0.6, roughness: 0.48, env: 0.6 },
-      tv_switch_knob: { color: '#a08c7f', metalness: 0.75, roughness: 0.38, env: 0.8 },
-      tv_contact: { color: '#ff6410', metalness: 0.0, roughness: 0.32, env: 0.45, emissive: '#ff4a00', emissiveIntensity: 0.3 },
-      tv_icon: { color: '#efe4d6', metalness: 0.0, roughness: 0.5, env: 0.4 },
-      tv_rubber: { color: '#1c1512', metalness: 0.0, roughness: 0.7, env: 0.4 },
-      tv_screw: { color: '#b48e70', metalness: 1.0, roughness: 0.3, env: 0.9 },
+      tv_body: { color: bodyTex ? '#ffffff' : '#463024', map: bodyTex, repeat: 0.55, metalness: 0.75, roughness: 0.38, env: 1.0, normal: 0.04 },
+      tv_frame: { color: '#b7886a', metalness: 0.65, roughness: 0.32, env: 1.25, normal: 0.03 },
+      tv_tunnel: { color: '#5c3f2f', metalness: 0.6, roughness: 0.4, env: 0.9 },
+      tv_tray: { color: '#332720', metalness: 0.4, roughness: 0.45, env: 0.85, normal: 0.03 },
+      tv_well: { color: '#0b0807', metalness: 0.0, roughness: 0.85, env: 0.25 },
+      tv_button: { color: '#3b2d25', metalness: 0.45, roughness: 0.4, env: 0.95 },
+      tv_switch_track: { color: '#2b211c', metalness: 0.4, roughness: 0.45, env: 0.85 },
+      tv_switch_knob: { color: '#8e7a6c', metalness: 0.55, roughness: 0.36, env: 1.0 },
+      tv_contact: { color: '#ff6500', metalness: 0.0, roughness: 0.25, env: 0.6, emissive: '#ff5a00', emissiveIntensity: 0.35 },
+      tv_icon: { color: '#f2e8dc', metalness: 0.0, roughness: 0.5, env: 0.5, emissive: '#f2e8dc', emissiveIntensity: 0.18 },
+      tv_rubber: { color: '#1a1411', metalness: 0.0, roughness: 0.7, env: 0.4 },
+      tv_screw: { color: '#a8866c', metalness: 0.9, roughness: 0.32, env: 0.9 },
       tv_vent: { color: '#0b0806', metalness: 0.2, roughness: 0.8, env: 0.2 },
-      tv_podium: { color: '#1b1613', metalness: 0.6, roughness: 0.6, env: 0.32, maps: true, repeat: 1.5 },
+      tv_podium: { color: podiumTex ? '#ffffff' : '#211b18', map: podiumTex, repeat: 0.5, metalness: 0.55, roughness: 0.5, env: 0.55, normal: 0.03 },
     };
     const seen = new Set();
     this.model.traverse((obj) => {
       if (!obj.isMesh) return;
       const mat = obj.material;
       const t = tune[mat.name];
-      if (t && !seen.has(mat)) {
-        seen.add(mat);
-        mat.color.set(t.color);
-        mat.metalness = t.metalness;
-        mat.roughness = t.roughness;
-        mat.envMapIntensity = t.env;
-        if (t.emissive) {
-          mat.emissive.set(t.emissive);
-          mat.emissiveIntensity = t.emissiveIntensity;
-        }
-        if (t.maps) {
-          mat.roughnessMap = maps.roughness;
-          mat.normalMap = maps.normal;
-          mat.normalScale.set(0.05, 0.05);
-        }
+      if (!t || seen.has(mat)) return;
+      seen.add(mat);
+      mat.color.set(t.color);
+      mat.metalness = t.metalness;
+      mat.roughness = t.roughness;
+      mat.envMapIntensity = t.env;
+      if (t.map) {
+        const map = t.map.clone();
+        map.repeat.set(t.repeat, t.repeat);
+        map.needsUpdate = true;
+        mat.map = map;
       }
+      if (t.emissive) {
+        mat.emissive.set(t.emissive);
+        mat.emissiveIntensity = t.emissiveIntensity;
+      }
+      if (t.normal) {
+        mat.roughnessMap = maps.roughness;
+        mat.normalMap = maps.normal;
+        mat.normalScale.set(t.normal, t.normal);
+      }
+      mat.needsUpdate = true;
     });
 
     // Interactive parts get their own material copies so hover/press only light that part.
@@ -277,47 +354,48 @@ export class TVController {
       this.parts[name] = obj;
       obj.userData.baseZ = obj.position.z;
       obj.traverse((m) => {
-        if (m.isMesh) {
-          m.material = m.material.clone();
-          m.userData.part = name;
-          if (!m.material.emissive) return;
-          m.userData.baseEmissive = m.material.emissive.clone();
-          m.userData.baseEmissiveIntensity = m.material.emissiveIntensity;
-        }
+        if (!m.isMesh) return;
+        m.material = m.material.clone();
+        m.userData.part = name;
+        m.userData.baseColor = m.material.color.clone();
+        m.userData.baseEnv = m.material.envMapIntensity;
+        m.userData.baseEmissiveIntensity = m.material.emissiveIntensity;
       });
-      this.press[name] = { z: 0, target: 0, hover: 0, hoverTarget: 0 };
+      this.press[name] = { v: 0, from: 0, to: 0, t: 1, dur: 1, hover: 0, hoverTarget: 0 };
     });
+    const track = new THREE.Box3().setFromObject(this.parts.switch_track);
+    this.trackCenterX = (track.min.x + track.max.x) / 2;
 
-    this.setupScreen(screenTexture, gameUniforms);
+    this.setupScreen(screenTexture);
     this.addShadow();
     this.addLabels();
     this.layout();
 
-    await Promise.race([hdrPromise, new Promise((r) => setTimeout(r, 1500))]);
+    await Promise.race([envPromise, new Promise((r) => setTimeout(r, 1500))]);
     this.needsRender = true;
     return this;
   }
 
-  setupScreen(screenTexture, gameUniforms) {
+  setupScreen(screenTexture) {
     const screen = this.parts.screen;
     const mesh = screen.isMesh ? screen : screen.children.find((c) => c.isMesh);
     screenTexture.colorSpace = THREE.SRGBColorSpace;
     screenTexture.anisotropy = 4;
     // glTF UVs have v = 0 at the top of the glass, which matches canvas rows directly.
     screenTexture.flipY = false;
-    const mat = new THREE.MeshStandardMaterial({
-      color: 0x030202,
-      roughness: 0.16,
+    const mat = new THREE.MeshPhysicalMaterial({
+      color: 0x090807,
+      roughness: 0.18,
       metalness: 0,
+      ior: 1.45,
+      clearcoat: 0.6,
+      clearcoatRoughness: 0.08,
       emissive: 0xffffff,
-      emissiveIntensity: 1.55,
+      emissiveIntensity: 1.5,
       emissiveMap: screenTexture,
-      envMapIntensity: 0.42,
+      envMapIntensity: 0.75,
     });
     this.screenUniforms = {
-      uGame: { value: gameUniforms.texture },
-      uGameMix: gameUniforms.mix,
-      uDots: { value: 128 },
       uLines: { value: 110 },
       uTime: { value: 0 },
       uFlicker: { value: 1 },
@@ -326,9 +404,6 @@ export class TVController {
       Object.assign(shader.uniforms, this.screenUniforms);
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>
-uniform sampler2D uGame;
-uniform float uGameMix;
-uniform float uDots;
 uniform float uLines;
 uniform float uTime;
 uniform float uFlicker;`)
@@ -338,26 +413,17 @@ uniform float uFlicker;`)
   float r2 = dot(cc, cc);
   vec2 cuv = 0.5 + cc * (1.0 + ${SCREEN_CURVE.toFixed(3)} * r2 * 4.0);
   float inside = step(0.0, cuv.x) * step(cuv.x, 1.0) * step(0.0, cuv.y) * step(cuv.y, 1.0);
-  vec3 ui = texture2D(emissiveMap, cuv).rgb;
-  vec3 col = ui;
-  if (uGameMix > 0.001) {
-    vec2 g = cuv * uDots;
-    vec2 cell = floor(g) + 0.5;
-    vec3 gs = texture2D(uGame, vec2(cell.x, uDots - cell.y) / uDots).rgb;
-    float lum = clamp(dot(gs, vec3(0.299, 0.587, 0.114)), 0.0, 1.6);
-    float d = length(fract(g) - 0.5);
-    float dotMask = smoothstep(0.52, 0.16, d);
-    vec3 amber = vec3(1.0, 0.64, 0.30) * lum + vec3(0.25, 0.18, 0.08) * lum * lum;
-    col += amber * dotMask * uGameMix;
-  }
+  vec3 col = texture2D(emissiveMap, cuv).rgb;
   float scan = 0.8 + 0.2 * sin(cuv.y * 3.14159265 * uLines * 2.0);
   float vig = 1.0 - smoothstep(0.3, 0.74, length(cc));
   float grain = fract(sin(dot(floor(vEmissiveMapUv * 420.0) + floor(uTime * 24.0), vec2(12.9898, 78.233))) * 43758.5453);
   col *= inside * scan * (0.6 + 0.4 * vig) * uFlicker;
-  col += vec3(0.018, 0.008, 0.003) * inside * vig * (0.7 + 0.3 * grain);
+  col += vec3(0.016, 0.007, 0.003) * inside * vig * (0.7 + 0.3 * grain);
   totalEmissiveRadiance *= col;
 #endif`);
     };
+    if (this.glassEnvironment) mat.envMap = this.glassEnvironment;
+    this.screenMaterial = mat;
     mesh.material = mat;
     mesh.userData.part = 'screen';
     this.screenMesh = mesh;
@@ -367,7 +433,7 @@ uniform float uFlicker;`)
   addShadow() {
     const tex = makeShadowTexture();
     const plane = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.34, 0.86),
+      new THREE.PlaneGeometry(1.2, 1.0),
       new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0.9, toneMapped: false }),
     );
     plane.rotation.x = -Math.PI / 2;
@@ -376,10 +442,10 @@ uniform float uFlicker;`)
     this.model.add(plane);
   }
 
-  // Text on the physical controls as small decals that press with their button.
+  // Text on the physical controls: decals parented to their button, so they press with it.
   addLabels() {
+    const bbox = (name) => new THREE.Box3().setFromObject(this.parts[name]);
     const make = (key, parentName, x, y, w, h, z) => {
-      const parent = this.parts[parentName];
       const canvas = document.createElement('canvas');
       canvas.width = 512;
       canvas.height = Math.round((512 * h) / w);
@@ -393,34 +459,34 @@ uniform float uFlicker;`)
       mesh.position.set(x, y, z);
       mesh.renderOrder = 2;
       mesh.userData.part = parentName;
-      parent.add(mesh);
+      mesh.userData.label = true;
+      this.parts[parentName].add(mesh);
       this.labels[key] = { canvas, tex, mesh };
     };
-    const bbox = (name) => new THREE.Box3().setFromObject(this.parts[name]);
     const track = bbox('switch_track');
+    const knob = bbox('switch_knob');
     const contact = bbox('btn_contact');
     const cy = (track.min.y + track.max.y) / 2;
-    const tcx = (track.min.x + track.max.x) / 2;
     const half = (track.max.x - track.min.x) / 2;
-    make('game', 'switch_track', tcx - half / 2, cy, half, 0.06, 0.2988);
-    make('cases', 'switch_track', tcx + half / 2, cy, half, 0.06, 0.2988);
+    make('game', 'switch_track', this.trackCenterX - half / 2, cy, half, 0.062, knob.max.z + 0.0009);
+    make('cases', 'switch_track', this.trackCenterX + half / 2, cy, half, 0.062, knob.max.z + 0.0009);
     make('contact', 'btn_contact', (contact.min.x + contact.max.x) / 2, (contact.min.y + contact.max.y) / 2,
-      contact.max.x - contact.min.x, 0.06, contact.max.z + 0.0006);
+      contact.max.x - contact.min.x, 0.062, contact.max.z + 0.0006);
   }
 
   setLabels({ game, cases, contact, mode }) {
-    const on = '#f6eee4';
-    const off = 'rgba(232, 220, 208, 0.62)';
-    const size = 92;
     if (!this.labels.game) return;
-    drawLabel(this.labels.game.canvas, game, { color: mode === 'game' ? on : off, size, tracking: 0.2 });
-    drawLabel(this.labels.cases.canvas, cases, { color: mode === 'cases' ? on : off, size, tracking: 0.2 });
-    drawLabel(this.labels.contact.canvas, contact, { color: '#fff8ef', size: 98, tracking: 0.16, weight: 300 });
+    const on = '#f7efe6';
+    const off = 'rgba(226, 214, 202, 0.58)';
+    drawLabel(this.labels.game.canvas, game, { color: mode === 'game' ? on : off, size: 88, tracking: 0.2, weight: 300 });
+    drawLabel(this.labels.cases.canvas, cases, { color: mode === 'cases' ? on : off, size: 88, tracking: 0.2, weight: 300 });
+    drawLabel(this.labels.contact.canvas, contact, { color: '#ffffff', size: 92, tracking: 0.16, weight: 300 });
     Object.values(this.labels).forEach((l) => { l.tex.needsUpdate = true; });
     this.needsRender = true;
   }
 
   setMode(mode, instant = false) {
+    this.mode = mode;
     this.knob.target = mode === 'game' ? -KNOB_TRAVEL : 0;
     if (instant || this.reducedMotion) {
       this.knob.x = this.knob.target;
@@ -430,12 +496,31 @@ uniform float uFlicker;`)
     this.needsRender = true;
   }
 
-  flash(name) {
+  // -------------------------------------------------------------------------
+  // Mechanical press: timed tween of a real geometry offset (press 75 ms, release 120 ms).
+  // -------------------------------------------------------------------------
+  tweenPress(name, to) {
     const p = this.press[name];
-    if (!p) return;
-    p.target = 1;
-    setTimeout(() => { p.target = 0; this.needsRender = true; }, 140);
+    if (!p || p.to === to && p.t < 1) return;
+    p.from = p.v;
+    p.to = to;
+    p.t = 0;
+    p.dur = to > p.v ? PRESS_MS : RELEASE_MS;
+    if (this.reducedMotion) p.t = 1;
     this.needsRender = true;
+  }
+
+  // Keyboard / mirror-control activation: the same physical press and release.
+  flash(name) {
+    if (!this.press[name]) return;
+    this.tweenPress(name, 1);
+    setTimeout(() => this.tweenPress(name, 0), PRESS_MS + 30);
+  }
+
+  segmentAt(point) {
+    if (!this.root) return null;
+    const local = this.root.worldToLocal(point.clone());
+    return local.x < this.trackCenterX ? 'game' : 'cases';
   }
 
   // -------------------------------------------------------------------------
@@ -456,7 +541,7 @@ uniform float uFlicker;`)
     let ay;
     if (mobile) {
       ay = h * 0.9;
-      ppu = Math.min(w * 0.88, (ay - 24) / BODY_HEIGHT);
+      ppu = Math.min(w * 0.86, (ay - 24) / BODY_HEIGHT);
       ax = w / 2;
     } else {
       const vw = window.innerWidth;
@@ -477,7 +562,6 @@ uniform float uFlicker;`)
     const shiftY = ay - (h / 2 + camY * ppu);
     this.camera.setViewOffset(w, h, -shiftX, -shiftY, w, h);
     this.camera.updateProjectionMatrix();
-    this.stageRect = rect;
     this.tvCenter = { x: rect.left + ax, y: rect.top + ay - BODY_HEIGHT * ppu * 0.5 };
     // Scanline count follows the on-screen size so the lines never alias.
     if (this.screenUniforms) this.screenUniforms.uLines.value = Math.max(60, (SCREEN_SIZE * ppu) / 3.2);
@@ -488,94 +572,128 @@ uniform float uFlicker;`)
   // -------------------------------------------------------------------------
   // Pointer: raycast against named meshes. Screen hits report UV (curvature applied).
   // -------------------------------------------------------------------------
+  pick(event) {
+    const rect = this.canvas.getBoundingClientRect();
+    const meshes = [];
+    Object.values(this.parts).forEach((p) => p.traverse((m) => { if (m.isMesh && !m.userData.label) meshes.push(m); }));
+    const cast = (dx, dy) => {
+      this.pointer.set(((event.clientX + dx - rect.left) / rect.width) * 2 - 1, -((event.clientY + dy - rect.top) / rect.height) * 2 + 1);
+      this.raycaster.setFromCamera(this.pointer, this.camera);
+      return this.raycaster.intersectObjects(meshes, false)[0] || null;
+    };
+    let hit = cast(0, 0);
+    if (!hit && event.pointerType === 'touch') {
+      // Fingers are wider than the controls: try a small ring of nearby rays.
+      const r = 14;
+      for (const [dx, dy] of [[0, -r], [0, r], [-r, 0], [r, 0], [-r, -r], [r, -r], [-r, r], [r, r]]) {
+        hit = cast(dx, dy);
+        if (hit && hit.object.userData.part !== 'screen') break;
+        hit = null;
+      }
+    }
+    if (!hit) return null;
+    let name = hit.object.userData.part;
+    if (name === 'switch_knob') name = 'switch_track';
+    const result = { name };
+    if (name === 'switch_track') result.segment = this.segmentAt(hit.point);
+    if (name === 'screen' && hit.uv) result.uv = this.curveUV(hit.uv);
+    return result;
+  }
+
+  // The selected segment is not a control: no hover, no press, no action.
+  isInert(hit) {
+    return hit && hit.name === 'switch_track' && hit.segment === this.mode;
+  }
+
   bindPointer() {
     const canvas = this.canvas;
-    const pick = (event) => {
-      const rect = canvas.getBoundingClientRect();
-      this.pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
-      this.raycaster.setFromCamera(this.pointer, this.camera);
-      const meshes = [];
-      Object.values(this.parts).forEach((p) => p.traverse((m) => { if (m.isMesh && !m.material.transparent) meshes.push(m); }));
-      let hit = this.raycaster.intersectObjects(meshes, false)[0];
-      if (!hit && event.pointerType === 'touch') {
-        // Fingers are wider than the controls: try a small ring of nearby rays.
-        const r = 14;
-        for (const [dx, dy] of [[0, -r], [0, r], [-r, 0], [r, 0], [-r, -r], [r, -r], [-r, r], [r, r]]) {
-          this.pointer.set(((event.clientX + dx - rect.left) / rect.width) * 2 - 1, -((event.clientY + dy - rect.top) / rect.height) * 2 + 1);
-          this.raycaster.setFromCamera(this.pointer, this.camera);
-          hit = this.raycaster.intersectObjects(meshes, false)[0];
-          if (hit && hit.object.userData.part !== 'screen') break;
-          hit = null;
-        }
-      }
-      if (!hit) return null;
-      let name = hit.object.userData.part;
-      if (name === 'switch_knob') name = 'switch_track';
-      const result = { name };
-      if (name === 'screen' && hit.uv) result.uv = this.curveUV(hit.uv);
-      return result;
-    };
-    this.pick = pick;
 
     canvas.addEventListener('pointermove', (event) => {
+      if (!this.model) return;
+      if (this.down) {
+        // Holding: leaving the pressed control releases it without firing.
+        const hit = this.pick(event);
+        const same = hit && hit.name === this.down.name && !this.isInert(hit)
+          && (this.down.name !== 'switch_track' || hit.segment === this.down.segment);
+        if (!same && !this.down.cancelled && this.down.name !== 'screen') {
+          this.down.cancelled = true;
+          this.tweenPress(this.down.name, 0);
+        }
+        return;
+      }
       if (event.pointerType !== 'mouse') return;
-      const hit = this.model ? pick(event) : null;
-      const action = hit ? this.onHover(hit.name, hit.uv) : null;
-      const interactive = Boolean(hit && (hit.name !== 'screen' || action));
-      this.setHovered(hit && hit.name !== 'screen' ? hit.name : null);
+      const hit = this.pick(event);
+      const inert = this.isInert(hit);
+      const action = hit && hit.name === 'screen' ? this.onHover('screen', hit.uv) : this.onHover(null);
+      const interactive = Boolean(hit && !inert && (hit.name !== 'screen' || action));
+      this.setHovered(hit && !inert && hit.name !== 'screen' ? hit.name : null);
       canvas.style.cursor = interactive ? 'pointer' : '';
       document.body.classList.toggle('is-interactive', interactive);
     });
+
     canvas.addEventListener('pointerleave', () => {
+      if (this.down) return;
       this.setHovered(null);
       this.onHover(null);
       canvas.style.cursor = '';
       document.body.classList.remove('is-interactive');
     });
-    let down = null;
+
     canvas.addEventListener('pointerdown', (event) => {
-      if (!this.model || (event.button !== undefined && event.button !== 0)) return;
-      const hit = pick(event);
-      if (!hit) return;
-      down = { ...hit, x: event.clientX, y: event.clientY, t: performance.now() };
+      if (!this.model || this.down || (event.button !== undefined && event.button !== 0)) return;
+      const hit = this.pick(event);
+      if (!hit || this.isInert(hit)) return;
+      this.down = { ...hit, id: event.pointerId, x: event.clientX, y: event.clientY };
+      try { canvas.setPointerCapture(event.pointerId); } catch { /* synthetic events */ }
       if (hit.name === 'screen') {
-        if (this.onScreenDown(hit.uv, event.pointerType)) down.consumed = true;
+        if (this.onScreenDown(hit.uv, event.pointerType)) this.down.consumed = true;
       } else {
-        this.press[hit.name].target = 1;
-        this.needsRender = true;
+        this.tweenPress(hit.name, 1);
       }
     });
-    const release = (event) => {
-      if (!down) return;
-      const start = down;
-      down = null;
-      Object.values(this.press).forEach((p) => { p.target = 0; });
-      this.needsRender = true;
-      if (!event || event.type === 'pointercancel' || start.consumed) return;
-      const moved = Math.hypot(event.clientX - start.x, event.clientY - start.y);
-      if (moved > 12) return;
-      const hit = pick(event);
-      if (hit && hit.name === start.name) this.onAction(hit.name, hit.uv, event.pointerType);
-    };
-    canvas.addEventListener('pointerup', release);
-    canvas.addEventListener('pointercancel', release);
 
-    // Parallax follows the cursor anywhere on the page.
+    const finish = (event, fire) => {
+      const start = this.down;
+      if (!start || (event && event.pointerId !== undefined && start.id !== undefined && event.pointerId !== start.id)) return;
+      this.down = null;
+      try { canvas.releasePointerCapture(start.id); } catch { /* already released */ }
+      if (start.name !== 'screen') this.tweenPress(start.name, 0);
+      if (!fire || start.cancelled || start.consumed) return;
+      if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 14 && start.name === 'screen') return;
+      const hit = this.pick(event);
+      if (!hit || hit.name !== start.name || this.isInert(hit)) return;
+      if (start.name === 'switch_track' && hit.segment !== start.segment) return;
+      this.onAction(start.name, hit.uv, hit.segment);
+    };
+    canvas.addEventListener('pointerup', (event) => finish(event, true));
+    canvas.addEventListener('pointercancel', (event) => finish(event, false));
+    canvas.addEventListener('lostpointercapture', (event) => {
+      if (this.down && this.down.id === event.pointerId) finish(event, false);
+    });
+    window.addEventListener('blur', () => finish(null, false));
+
+    // Parallax: the TV looks towards the cursor while it is over the hero, then settles back.
     window.addEventListener('pointermove', (event) => {
       if (event.pointerType !== 'mouse' || this.isMobile() || this.reducedMotion || !this.tvCenter) return;
+      const hero = this.hero.getBoundingClientRect();
+      const inside = event.clientX >= hero.left && event.clientX <= hero.right
+        && event.clientY >= hero.top && event.clientY <= hero.bottom;
+      if (!inside) {
+        this.tilt.tx = 0;
+        this.tilt.ty = 0;
+        return;
+      }
       const nx = THREE.MathUtils.clamp((event.clientX - this.tvCenter.x) / (window.innerWidth * 0.5), -1, 1);
       const ny = THREE.MathUtils.clamp((event.clientY - this.tvCenter.y) / (window.innerHeight * 0.5), -1, 1);
       this.tilt.ty = nx * MAX_TILT_Y;
       this.tilt.tx = ny * MAX_TILT_X;
     }, { passive: true });
-    document.documentElement.addEventListener('pointerleave', () => {
+    const settle = () => {
       this.tilt.tx = 0;
       this.tilt.ty = 0;
-    });
-    window.addEventListener('blur', () => {
-      this.tilt.tx = 0;
-      this.tilt.ty = 0;
-    });
+    };
+    document.documentElement.addEventListener('pointerleave', settle);
+    window.addEventListener('blur', settle);
   }
 
   curveUV(uv) {
@@ -640,6 +758,23 @@ uniform float uFlicker;`)
     this.frame = 0;
   }
 
+  applyPress(name, p) {
+    const obj = this.parts[name];
+    if (!obj || name === 'screen') return;
+    obj.position.z = obj.userData.baseZ - p.v * PRESS_DEPTH;
+    if (name === 'switch_track' && this.parts.switch_knob) {
+      this.parts.switch_knob.position.z = this.parts.switch_knob.userData.baseZ - p.v * PRESS_DEPTH;
+    }
+    const isContact = name === 'btn_contact';
+    obj.traverse((m) => {
+      if (!m.isMesh || m.userData.label || !m.userData.baseColor) return;
+      // Pressed: the top bevel catches less light and the part sits deeper in its shadow.
+      m.material.color.copy(m.userData.baseColor).multiplyScalar(1 - 0.2 * p.v + (isContact ? 0.06 : 0.1) * p.hover);
+      m.material.envMapIntensity = m.userData.baseEnv * (1 + 0.18 * p.hover - 0.35 * p.v);
+      if (isContact) m.material.emissiveIntensity = m.userData.baseEmissiveIntensity * (1 + 0.45 * p.hover - 0.4 * p.v);
+    });
+  }
+
   loop(now) {
     this.frame = 0;
     if (!this.active || document.hidden) return;
@@ -660,8 +795,8 @@ uniform float uFlicker;`)
     if (busy) this.needsRender = true;
 
     if (this.model) {
-      // Tilt with inertia (critically damped towards the cursor target).
-      const k = 1 - Math.exp(-dt * 4.2);
+      // Tilt: exponential smoothing on delta time (frame-rate independent), heavy feel.
+      const k = 1 - Math.exp(-dt * 3.4);
       const t = this.tilt;
       const prevX = t.x;
       const prevY = t.y;
@@ -673,40 +808,27 @@ uniform float uFlicker;`)
         this.hitZonesDirty = true;
       }
 
-      // Buttons: press depth and hover light.
       for (const [name, p] of Object.entries(this.press)) {
-        const kp = 1 - Math.exp(-dt * 28);
-        const kh = 1 - Math.exp(-dt * 12);
-        const z0 = p.z;
+        let changed = false;
+        if (p.t < 1) {
+          p.t = Math.min(1, p.t + (dt * 1000) / p.dur);
+          const e = p.to > p.from ? easeOutQuad(p.t) : easeOutCubic(p.t);
+          p.v = p.from + (p.to - p.from) * e;
+          changed = true;
+        }
         const h0 = p.hover;
-        p.z += (p.target - p.z) * kp;
-        p.hover += (p.hoverTarget - p.hover) * kh;
-        if (Math.abs(p.z - z0) > 1e-4 || Math.abs(p.hover - h0) > 1e-3) {
-          const obj = this.parts[name];
-          if (name !== 'screen') {
-            const depth = name === 'switch_track' ? 0.003 : 0.0065;
-            obj.position.z = obj.userData.baseZ - p.z * depth;
-            if (name === 'switch_track' && this.parts.switch_knob) {
-              this.parts.switch_knob.position.z = this.parts.switch_knob.userData.baseZ - p.z * depth;
-            }
-            obj.traverse((m) => {
-              if (!m.isMesh || !m.userData.baseEmissive || m.material.transparent) return;
-              const isContact = name === 'btn_contact';
-              m.material.emissive.copy(m.userData.baseEmissive);
-              if (!isContact) m.material.emissive.lerp(new THREE.Color(0x3a2416), p.hover * 0.55);
-              m.material.emissiveIntensity = (m.userData.baseEmissiveIntensity || 1) * (isContact ? 1 + p.hover * 0.6 - p.z * 0.35 : 1);
-            });
-          }
+        p.hover += (p.hoverTarget - p.hover) * (1 - Math.exp(-dt * 14));
+        if (Math.abs(p.hover - h0) > 1e-3) changed = true;
+        if (changed) {
+          this.applyPress(name, p);
           this.needsRender = true;
         }
       }
 
-      // Segmented control: a slightly under-damped spring gives the plate a physical feel.
+      // Segmented control plate: near-critically damped spring, no visible bounce.
       const kn = this.knob;
-      const stiffness = 260;
-      const damping = 24;
       const prevKnob = kn.x;
-      kn.v += ((kn.target - kn.x) * stiffness - kn.v * damping) * dt;
+      kn.v += ((kn.target - kn.x) * 300 - kn.v * 32) * dt;
       kn.x += kn.v * dt;
       if (Math.abs(kn.x - kn.target) < 1e-5 && Math.abs(kn.v) < 1e-4) {
         kn.x = kn.target;

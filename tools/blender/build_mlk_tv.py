@@ -20,22 +20,25 @@ import bpy
 # ---------------------------------------------------------------------------
 # Dimensions (body width = 1)
 # ---------------------------------------------------------------------------
-W, H, D = 1.0, 1.12, 0.56
-R = 0.085            # front-view corner radius
+W, H, D = 1.0, 1.13, 0.74
+R = 0.11             # front-view corner radius
 FOOT_H = 0.06
 Z0 = FOOT_H          # body bottom
 ZC = Z0 + H / 2      # body centre height
 YF = -D / 2          # front face
 YB = D / 2           # back face
-N = 8                # segments per rounded corner
+N = 10               # segments per rounded corner
 
 SCREEN = 0.66        # visible glass, strictly square
 FRAME = 0.84         # bezel outer size (square)
-FRAME_ZC = Z0 + 0.21 + FRAME / 2
-TRAY_W, TRAY_H = 0.92, 0.14
-TRAY_ZC = Z0 + 0.035 + TRAY_H / 2
-TRAY_FLOOR = YF + 0.016
-BTN_FRONT = YF - 0.02
+FRAME_ZC = Z0 + 0.225 + FRAME / 2
+TRAY_W, TRAY_H = 0.88, 0.14
+TRAY_ZC = Z0 + 0.055 + TRAY_H / 2
+TRAY_FLOOR = YF + 0.018
+BTN_FRONT = YF - 0.022
+BTN_H = 0.086
+BTN_R = 0.024        # one corner radius for every control
+KNOB_TRAVEL = 0.147
 
 
 def srgb(hex_value):
@@ -90,20 +93,21 @@ def material(name, color, metallic, roughness, emission=None, strength=0.0):
     return mat
 
 
-material('tv_body', '#7b4e33', 1.0, 0.36)
-material('tv_frame', '#b08a6c', 1.0, 0.3)
-material('tv_tunnel', '#2a1a12', 0.7, 0.42)
-material('tv_tray', '#2b1f19', 0.75, 0.42)
+material('tv_body', '#463024', 0.75, 0.38)
+material('tv_frame', '#b7886a', 0.65, 0.32)
+material('tv_tunnel', '#6a4a37', 0.7, 0.36)
+material('tv_tray', '#332720', 0.4, 0.45)
+material('tv_well', '#0b0807', 0.0, 0.85)
 material('tv_button', '#3d2e26', 0.55, 0.38)
 material('tv_switch_track', '#2c221d', 0.6, 0.4)
 material('tv_switch_knob', '#8d786a', 0.85, 0.34)
-material('tv_contact', '#ff6b0a', 0.0, 0.32, '#ff5a00', 0.35)
+material('tv_contact', '#ff6500', 0.0, 0.25, '#ff5a00', 0.35)
 material('tv_icon', '#efe4d6', 0.0, 0.5)
 material('tv_rubber', '#1b1411', 0.0, 0.62)
 material('tv_screw', '#9b7c63', 1.0, 0.28)
 material('tv_vent', '#0c0806', 0.2, 0.7)
-material('tv_screen', '#060504', 0.0, 0.1)
-material('tv_podium', '#1a1411', 0.85, 0.5)
+material('tv_screen', '#090807', 0.0, 0.18)
+material('tv_podium', '#211b18', 0.55, 0.5)
 
 
 # ---------------------------------------------------------------------------
@@ -289,49 +293,55 @@ def uv_project(obj, scale=1.0):
 # Body shell: back rim (large radius), seam groove behind the front cap, front bevel.
 # ---------------------------------------------------------------------------
 def build_body():
-    b_front, b_back = 0.026, 0.06
+    b_front, b_back = 0.05, 0.09
     prof = []
-    for i in range(7):
-        t = math.radians(90 * i / 6)
+    for i in range(9):
+        t = math.radians(90 * i / 8)
         prof.append((b_back * (1 - math.sin(t)), YB - b_back * (1 - math.cos(t))))
-    ys = YF + 0.085          # seam between front cap and shell
+    ys = YF + 0.11           # seam between front cap and shell
     prof += [(0.0, ys + 0.005), (0.0045, ys + 0.0025), (0.0045, ys - 0.0025), (0.0, ys - 0.005)]
-    for i in range(7):
-        t = math.radians(90 * i / 6)
+    for i in range(11):
+        t = math.radians(90 * i / 10)
         prof.append((b_front * (1 - math.cos(t)), YF + b_front * (1 - math.sin(t))))
     body = sweep('tv_body_shell', W, H, R, prof, 'tv_body', centre=(0, ZC))
 
     # Screen tunnel opening and control tray recess.
-    cut = rounded_block('cut_screen', FRAME - 0.09, FRAME - 0.09, YF - 0.05, YF + 0.12, 0.06, 0.001,
+    cut = rounded_block('cut_screen', FRAME - 0.09, FRAME - 0.09, YF - 0.05, YF + 0.14, 0.07, 0.001,
                         'tv_body', (0, FRAME_ZC))
     boolean(body, cut)
-    tray_cut = rounded_block('cut_tray', TRAY_W, TRAY_H, YF - 0.05, TRAY_FLOOR, 0.034, 0.001,
+    tray_cut = rounded_block('cut_tray', TRAY_W, TRAY_H, YF - 0.05, TRAY_FLOOR, 0.04, 0.001,
                              'tv_body', (0, TRAY_ZC))
     boolean(body, tray_cut)
     return body
 
 
 def build_frame():
-    """Light bronze bezel: outer wall, rounded front lip, sloping inner wall into the tunnel."""
+    """Light bronze bezel with a pillowed, fully rounded profile that rolls into the tunnel."""
     prof = [(0.0, YF + 0.02), (0.0, YF - 0.002)]
-    prof += arc(0.009, YF - 0.002, 0.009, 180, 270, 4)        # outer front bevel
-    prof += [(0.044, YF - 0.011)]
-    prof += arc(0.044, YF - 0.002, 0.009, 270, 360, 4)       # inner front bevel
-    prof += [(0.058, YF + 0.004), (0.064, YF + 0.016)]
-    frame = sweep('tv_frame', FRAME, FRAME, 0.075, prof, 'tv_frame', centre=(0, FRAME_ZC),
+    prof += arc(0.016, YF - 0.002, 0.016, 180, 270, 7)       # outer roll
+    prof += [(0.036, YF - 0.018)]
+    prof += arc(0.036, YF - 0.002, 0.016, 270, 360, 7)       # inner roll
+    prof += [(0.056, YF + 0.01), (0.062, YF + 0.02)]
+    frame = sweep('tv_frame', FRAME, FRAME, 0.09, prof, 'tv_frame', centre=(0, FRAME_ZC),
                   cap_start=False, cap_end=False)
-    # Darker inner step: the CRT surround that narrows to the glass.
-    inner = FRAME - 2 * 0.064
-    tprof = [(0.0, YF + 0.012), (0.004, YF + 0.022), (0.012, YF + 0.03), (0.022, YF + 0.05),
-             (0.028, YF + 0.064), (0.026, YF + 0.075), (0.05, YF + 0.085)]
-    tunnel = sweep('tv_tunnel', inner, inner, 0.06, tprof, 'tv_tunnel', centre=(0, FRAME_ZC),
+    # Dark CRT surround: a soft curved funnel from the bezel down to the glass.
+    inner = FRAME - 2 * 0.062
+    tprof = [(0.0, YF + 0.012), (0.005, YF + 0.024), (0.011, YF + 0.036), (0.017, YF + 0.047),
+             (0.022, YF + 0.057), (0.025, YF + 0.066), (0.027, YF + 0.076), (0.05, YF + 0.09)]
+    tunnel = sweep('tv_tunnel', inner, inner, 0.075, tprof, 'tv_tunnel', centre=(0, FRAME_ZC),
                    cap_start=False, cap_end=True)
-    return frame, tunnel
+    # Black rubber gasket that holds the glass: depth between bronze and the screen.
+    g = SCREEN + 0.026
+    gprof = [(0.0, YF + 0.074), (0.0, YF + 0.066)] + arc(0.006, YF + 0.066, 0.006, 180, 270, 4)
+    gprof += arc(0.012, YF + 0.066, 0.006, 270, 360, 4) + [(0.018, YF + 0.072)]
+    gasket = sweep('tv_gasket', g, g, 0.083, gprof, 'tv_well', centre=(0, FRAME_ZC),
+                   cap_start=False, cap_end=False)
+    return frame, tunnel, gasket
 
 
 def build_screen():
     """Slightly convex square glass: a dense grid clamped to a rounded square, planar 0..1 UVs."""
-    n, half, r = 48, SCREEN / 2, 0.05
+    n, half, r = 56, SCREEN / 2, 0.07
     bm = bmesh.new()
     grid = []
     for j in range(n + 1):
@@ -347,8 +357,8 @@ def build_screen():
                 x = math.copysign(half - r + cx * k, x)
                 z = math.copysign(half - r + cz * k, z)
             u, v = abs(x) / half, abs(z) / half
-            bulge = 0.022 * (1 - u ** 2.6) * (1 - v ** 2.6)
-            row.append(bm.verts.new((x, YF + 0.062 - bulge, z + FRAME_ZC)))
+            bulge = 0.03 * (1 - u ** 2.4) * (1 - v ** 2.4)
+            row.append(bm.verts.new((x, YF + 0.068 - bulge, z + FRAME_ZC)))
         grid.append(row)
     for j in range(n):
         for i in range(n):
@@ -374,41 +384,65 @@ def build_screen():
     return scr
 
 
+def chevron(name, cx, cz, direction):
+    """Thin '<' or '>' made of two arms, centred exactly on (cx, cz)."""
+    length, thick = 0.028, 0.0056
+    d = length / 2 * math.cos(math.radians(45))
+    apex = cx + direction * d                      # bbox of the chevron is centred on cx
+    arms = []
+    for sign in (1, -1):
+        ax = apex - direction * d
+        az = cz + sign * d
+        arms.append(box(name, (length, 0.004, thick), (ax, BTN_FRONT - 0.0012, az), 'tv_icon',
+                        rot_y=math.radians(-45 * sign * direction)))
+    return arms
+
+
 def build_controls():
     parts = {}
     zc = TRAY_ZC
     floor_plate = rounded_block('tv_tray', TRAY_W - 0.002, TRAY_H - 0.002, TRAY_FLOOR - 0.0005,
-                                TRAY_FLOOR + 0.01, 0.033, 0.002, 'tv_tray', (0, zc))
-    parts['tray'] = floor_plate
+                                TRAY_FLOOR + 0.01, 0.039, 0.002, 'tv_tray', (0, zc))
+    # Rounded lip around the recess, as on the reference panel.
+    lip_prof = [(0.0, YF + 0.006), (0.0, YF - 0.0005)] + arc(0.0045, YF - 0.0005, 0.0045, 180, 270, 4)
+    lip_prof += arc(0.0045, YF - 0.0005, 0.0045, 270, 360, 4) + [(0.009, YF + 0.004), (0.0095, YF + 0.02)]
+    lip = sweep('tray_lip', TRAY_W + 0.012, TRAY_H + 0.012, 0.046, lip_prof, 'tv_frame', centre=(0, zc),
+                cap_start=False, cap_end=False)
+    parts['tray'] = join([floor_plate, lip], 'tv_tray')
 
-    def button(name, x, w, mat, front=BTN_FRONT):
-        return rounded_block(name, w, 0.079, front, TRAY_FLOOR + 0.004, 0.02, 0.0085, mat, (x, zc),
+    def button(name, x, w, mat, front=BTN_FRONT, bevel=0.012):
+        return rounded_block(name, w, BTN_H, front, TRAY_FLOOR + 0.004, BTN_R, bevel, mat, (x, zc),
                              back_bevel=0.002)
 
-    for name, x, direction in (('btn_prev', -0.392, -1), ('btn_next', -0.29, 1)):
-        btn = button(name, x, 0.089, 'tv_button')
-        arms = []
-        for sign in (1, -1):
-            arm = box(name + '_chev', (0.026, 0.006, 0.0068), (x, BTN_FRONT - 0.0018, zc + sign * 0.0085),
-                      'tv_icon', rot_y=math.radians(-45 * sign * direction))
-            for v in arm.data.vertices:
-                v.co.x -= direction * 0.0045
-            arms.append(arm)
-        parts[name] = join([btn] + arms, name)
+    wells = []
 
-    track = rounded_block('switch_track', 0.323, 0.079, YF - 0.009, TRAY_FLOOR + 0.004, 0.021, 0.006,
-                          'tv_switch_track', (-0.025, zc), back_bevel=0.002)
-    # Inner channel the knob slides in.
-    groove = rounded_block('switch_groove', 0.307, 0.064, YF - 0.0095, YF - 0.004, 0.015, 0.002,
-                           'tv_tray', (-0.025, zc))
+    def well(x, w):
+        # Dark socket a touch larger than the control: the contact shadow around it.
+        wells.append(rounded_block('well', w + 0.012, BTN_H + 0.012, TRAY_FLOOR - 0.0016, TRAY_FLOOR + 0.004,
+                                   BTN_R + 0.006, 0.0015, 'tv_well', (x, zc)))
+
+    for name, x, direction in (('btn_prev', -0.375, -1), ('btn_next', -0.277, 1)):
+        btn = button(name, x, 0.088, 'tv_button')
+        parts[name] = join([btn] + chevron(name + '_chev', x, zc, direction), name)
+        well(x, 0.088)
+
+    sx, sw = -0.022, 0.31
+    track = rounded_block('switch_track', sw, BTN_H, YF - 0.01, TRAY_FLOOR + 0.004, BTN_R, 0.008,
+                          'tv_switch_track', (sx, zc), back_bevel=0.002)
+    groove = rounded_block('switch_groove', sw - 0.016, BTN_H - 0.016, YF - 0.0104, YF - 0.004, BTN_R - 0.008,
+                           0.002, 'tv_tray', (sx, zc))
     parts['switch_track'] = join([track, groove], 'switch_track')
-    parts['switch_knob'] = rounded_block('switch_knob', 0.1515, 0.061, YF - 0.0175, YF - 0.006, 0.015,
-                                         0.0055, 'tv_switch_knob', (0.05175, zc), back_bevel=0.001)
-    parts['btn_contact'] = button('btn_contact', 0.316, 0.236, 'tv_contact')
+    well(sx, sw)
+    parts['switch_knob'] = rounded_block('switch_knob', KNOB_TRAVEL, BTN_H - 0.02, YF - 0.0195, YF - 0.006,
+                                         BTN_R - 0.008, 0.0075, 'tv_switch_knob', (sx + KNOB_TRAVEL / 2, zc),
+                                         back_bevel=0.001)
+    parts['btn_contact'] = button('btn_contact', 0.30, 0.226, 'tv_contact')
+    well(0.30, 0.226)
+    parts['wells'] = join(wells, 'tv_wells')
 
     seps = []
-    for x in (-0.215, 0.168):
-        seps.append(rounded_block('sep', 0.0045, 0.082, YF - 0.002, TRAY_FLOOR, 0.002, 0.0012, 'tv_frame',
+    for x in (-0.205, 0.162):
+        seps.append(rounded_block('sep', 0.004, 0.09, YF - 0.0015, TRAY_FLOOR, 0.0018, 0.0012, 'tv_frame',
                                   (x, zc)))
     parts['separators'] = join(seps, 'tv_separators')
     return parts
@@ -436,18 +470,18 @@ def screw(x, y, z, axis):
 def build_side(sign):
     """Raised side cover with real cut-through vent slots and corner screws."""
     x_face = sign * W / 2
-    pw, ph = 0.40, 0.84           # along Y (depth) and Z
-    py, pz = 0.035, Z0 + 0.5
+    pw, ph = 0.54, 0.84           # along Y (depth) and Z
+    py, pz = 0.06, Z0 + 0.5
     thick = 0.007
     plate = rounded_block('side_plate', pw, ph, x_face + sign * thick, x_face - sign * 0.004, 0.028, 0.005,
                           'tv_body', (py, pz), axis='X', back_bevel=0.0)
     slots = 12
     for i in range(slots):
         zc = Z0 + 0.6 + i * 0.024
-        cut = rounded_block('slot_cut', 0.17, 0.011, x_face + sign * 0.03, x_face + sign * 0.0015, 0.0055,
+        cut = rounded_block('slot_cut', 0.22, 0.011, x_face + sign * 0.03, x_face + sign * 0.0015, 0.0055,
                             0.0006, 'tv_body', (py + 0.02, zc), axis='X', n=4)
         boolean(plate, cut)
-    backing = rounded_block('vent_back', 0.18, slots * 0.024 + 0.01, x_face + sign * 0.0016,
+    backing = rounded_block('vent_back', 0.23, slots * 0.024 + 0.01, x_face + sign * 0.0016,
                             x_face - sign * 0.002, 0.006, 0.0005, 'tv_vent', (py + 0.02, Z0 + 0.6 + 0.012 * (slots - 1)),
                             axis='X', n=3)
     screws = []
@@ -485,7 +519,7 @@ def build_back():
 def build_feet():
     feet = []
     for x in (-0.355, 0.355):
-        for y in (-0.17, 0.17):
+        for y in (-0.25, 0.25):
             f = sweep('foot', 0.1, 0.1, 0.05, [(0.004, 0.0), (0.0, 0.004), (0.0, FOOT_H - 0.006),
                                                (0.0035, FOOT_H - 0.0015), (0.008, FOOT_H + 0.01)],
                       'tv_rubber', centre=(x, y), axis='Z', n=6)
@@ -495,12 +529,12 @@ def build_feet():
 
 def build_podium():
     # Rectangular, small radii, very tall so its foot always sits below the page fade.
-    pw, pd, ph = 1.38, 0.98, 3.2
+    pw, pd, ph = 1.2, 1.0, 3.2
     prof = [(0.0, -ph)]
     for i in range(7):
         t = math.radians(90 * i / 6)
-        prof.append((0.022 * (1 - math.cos(t)), -0.022 * (1 - math.sin(t))))
-    pod = sweep('podium', pw, pd, 0.035, prof, 'tv_podium', centre=(0, 0.04), axis='Z', n=6)
+        prof.append((0.03 * (1 - math.cos(t)), -0.03 * (1 - math.sin(t))))
+    pod = sweep('podium', pw, pd, 0.045, prof, 'tv_podium', centre=(0, 0.04), axis='Z', n=6)
     return pod
 
 
@@ -508,7 +542,7 @@ def build_podium():
 # Build
 # ---------------------------------------------------------------------------
 body = build_body()
-frame, tunnel = build_frame()
+frame, tunnel, gasket = build_frame()
 screen_obj = build_screen()
 controls = build_controls()
 side_parts = [build_side(1), build_side(-1)]
@@ -524,7 +558,8 @@ body = join([body] + plates, 'tv_body')
 vents = join(backs + [back_parts[3]], 'tv_vents')
 screws = join(all_screws + [back_parts[2]], 'tv_hardware')
 
-static = [body, frame, tunnel, vents, screws, feet, podium, controls['tray'], controls['separators']]
+static = [body, frame, tunnel, gasket, vents, screws, feet, podium, controls['tray'], controls['separators'],
+          controls['wells']]
 interactive = [screen_obj, controls['btn_prev'], controls['btn_next'], controls['switch_track'],
                controls['switch_knob'], controls['btn_contact']]
 
