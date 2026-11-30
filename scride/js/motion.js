@@ -198,6 +198,11 @@
   gs.ticker.add((time,deltaTime)=>{
     scroll?.raf(time*1000);
     if(introDone)alignEcosystem();
+    // Translate the entire scene, including copy and backdrop, independently of pointer motion.
+    if(introDone && !reduced.matches) {
+      const distance=clamp(window.scrollY,0,hero.offsetHeight/.55);
+      hero.style.transform=`translate3d(0,${(distance*.45).toFixed(2)}px,0)`;
+    } else { hero.style.removeProperty('transform'); }
     if(!introDone||reduced.matches||!fine.matches||document.hidden)return;
     const dt=Math.min(deltaTime/16.667,3), k=1-Math.pow(.94,dt);
     tears.forEach(group=>tearLetters(group,dt));

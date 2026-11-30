@@ -3398,3 +3398,11 @@ html.request-result-open body {
 .work-card__action.social-link { margin:0; padding:8px 0; letter-spacing:.02em; }
 .work-card__link:focus-visible .social-link-line { transform: translateY(-105%); }
 .work-card__link:focus-visible .social-link-line:last-child { transform: translateY(calc(-105% - 5px)); }
+
+/* Mobile social row: retain each accessible link name while showing its icon only. */
+@media (max-width:800px) {
+  .social-links { display:flex; flex-flow:row nowrap; justify-content:space-between; gap:0; }
+  .social-links .social-link { justify-content:center; margin:0; padding:0; min-width:44px; min-height:44px; letter-spacing:normal; }
+  .social-links .social-link-mask { display:none; }
+  .social-links .social-link__icon { width:32px; height:32px; }
+}
