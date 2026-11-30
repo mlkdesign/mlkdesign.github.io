@@ -1764,7 +1764,7 @@ h1 {
   background: transparent;
 }
 
-.work-card--cta::before {
+.work-card__placeholder::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -1792,8 +1792,8 @@ h1 {
   transition: color 0.2s var(--ease), background-position 0.2s var(--ease);
 }
 
-.work-card--cta:hover::before,
-.work-card--cta:focus-within::before {
+.work-card--cta:hover .work-card__placeholder::before,
+.work-card--cta:focus-within .work-card__placeholder::before {
   color: rgba(244, 239, 227, 1);
   background-position:
     left 2.5px top 2.5px, left 2.5px top 2.5px,
@@ -3048,12 +3048,12 @@ a[href]:is(:hover, :focus-visible):not(:active) {
     transform: none !important;
   }
 
-  .work-card--cta::before {
+  .work-card__placeholder::before {
     transition: none;
   }
 
-  .work-card--cta:hover::before,
-  .work-card--cta:focus-within::before {
+  .work-card--cta:hover .work-card__placeholder::before,
+  .work-card--cta:focus-within .work-card__placeholder::before {
     color: rgba(244, 239, 227, 0.45);
     background-position:
       left top, left top,
@@ -3460,7 +3460,8 @@ html.request-result-open body {
 .work-card__action { display:inline-flex; flex:none; align-items:center; gap:8px; min-height:44px; font-size:.7rem; opacity:.6; transition:opacity .3s var(--ease); }
 .work-card__link:hover .work-card__action, .work-card__link:focus-visible .work-card__action { opacity:1; }
 .work-card__link:focus-visible { outline:1px solid var(--text); outline-offset:5px; }
-.work-card--cta { align-self:stretch; min-height:100%; }
+.work-card--cta { display:block; align-self:stretch; min-height:0; }
+.work-card__placeholder { position:relative; background:transparent; }
 .work-card:nth-child(10) { transition-delay:.81s; }
 
 /* Work captions use the same text-roll component as award links. */

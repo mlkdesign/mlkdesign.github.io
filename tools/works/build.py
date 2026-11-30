@@ -36,7 +36,7 @@ def card(row,home):
 
 for name in ['index.html','case.html','pandawin.html','banana-padel.html']:
  f=ROOT/name;text=f.read_text();start=text.index('<div class="works-track">');a,b=span(text,start,'div');old=text[a:b]
- cta=re.search(r'<article class="work-card work-card--cta">.*?</article>',old,re.S)[0]
+ cta='<article class="work-card work-card--cta">\n <a class="work-card__link" href="#" data-open-form>\n  <span class="work-card__media work-card__placeholder"><span class="work-card__cta"><span data-work-en="your project could be here" data-work-uk="тут може бути ваш проєкт">your project could be here</span></span></span>\n  <h3 class="work-card__title" data-work-en="Your Project" data-work-uk="Ваш проєкт">Your Project</h3>\n  <span class="work-card__meta"><span class="work-card__kind" data-work-en="Could be here" data-work-uk="Може бути тут">Could be here</span>\n   <span class="work-card__action social-link"><span class="social-link-mask"><span class="social-link-line" data-work-en="get in touch" data-work-uk="зв’язатися">get in touch</span><span class="social-link-line" data-work-en="get in touch" data-work-uk="зв’язатися" aria-hidden="true">get in touch</span></span><svg class="award-arrow" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="m2 2 6 6-6 6"/></svg></span>\n  </span>\n </a>\n</article>'
  body='\n'.join(card(row,name=='index.html') for row in PROJECTS)+'\n'+cta
  text=text[:a]+'<div class="works-track">\n'+body+'\n</div>'+text[b:]
  # Every menu follows the order of the homepage blocks.
