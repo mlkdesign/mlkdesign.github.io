@@ -120,7 +120,7 @@ const CASE_PROJECTS = {
         "deliveryAdmin": "02 – Administration panel",
         "screensAlt": "Banana Padel app screens: login, tournaments, profiles, results and settings",
         "storeAppleLabel": "Banana Padel on the App Store",
-        "storeAndroidLabel": "Get Banana Padel for Android on the product website",
+        "storeAndroidLabel": "Get Banana Padel on Google Play",
         "deliveryTv": "03 – TV version",
         "deliveryLaunch": "04 – Server setup & App Store / Google Play publication"
       },
@@ -157,7 +157,7 @@ const CASE_PROJECTS = {
         "deliveryAdmin": "02 – Адміністративна панель",
         "screensAlt": "Екрани Banana Padel: вхід, турніри, профілі, результати та налаштування",
         "storeAppleLabel": "Banana Padel в App Store",
-        "storeAndroidLabel": "Завантажити Banana Padel для Android на сайті продукту",
+        "storeAndroidLabel": "Завантажити Banana Padel у Google Play",
         "deliveryTv": "03 – ТВ-версія",
         "deliveryLaunch": "04 – Налаштування серверів і публікація в App Store / Google Play"
       }

@@ -1,0 +1,18 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1440" height="448" viewBox="0 0 1440 448" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="section#contact" clip-path="url(#clip0_0_6)">
+<rect width="1440" height="448" fill="#151515"/>
+<g id="Ellipse 10" opacity="0.4" filter="url(#filter0_f_0_6)">
+<circle cx="456" cy="737" r="350" fill="#1576E1"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_f_0_6" x="-329.685" y="-48.6847" width="1571.37" height="1571.37" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="217.842" result="effect1_foregroundBlur_0_6"/>
+</filter>
+<clipPath id="clip0_0_6">
+<rect width="1440" height="448" fill="white"/>
+</clipPath>
+</defs>
+</svg>

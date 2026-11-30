@@ -17,6 +17,7 @@ The CV PDFs themselves come from tools/cv/build.mjs (the "upwork" and "upwork-uk
 Every rewrite is asserted, so a markup change in the main site fails loudly instead of leaking contacts.
 """
 import re
+import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -211,7 +212,6 @@ def build_case_js():
     label = 'case.js'
     text = re.sub(r"(['\"])assets/", rf"\1{SHARED}assets/", text)
     # Kowalski, Serenity, Azerux, MR.BONE, Storm Traffic and Black Ring demos live in /milka-cv/.
-    text = replace_once(text, '"visitUrl": "scride/"', f'"visitUrl": "{SHARED}scride/"', label)
     text = replace_once(text, "visitUrl: 'Kowalski%20%26%20Partners/'", f"visitUrl: '{SHARED}Kowalski%20%26%20Partners/'", label)
     text = replace_once(text, "visitUrl: 'serenity/'", f"visitUrl: '{SHARED}serenity/'", label)
     text = replace_once(text, "visitUrl: 'azerux/'", f"visitUrl: '{SHARED}azerux/'", label)
@@ -668,6 +668,10 @@ def build_privacy():
 
 def main():
     OUT.mkdir(exist_ok=True)
+    # Publish the complete SCRIDE demo within the Upwork edition, including local assets.
+    shutil.copytree(ROOT / 'scride', OUT / 'scride', dirs_exist_ok=True)
+    demo = OUT / 'scride' / 'index.html'
+    demo.write_text(demo.read_text().replace('https://mlkdesign.github.io/milka-cv/scride/', BASE_URL + 'scride/'))
     outputs = {
         'index.html': build_index(),
         'case.html': build_case('case.html'),
