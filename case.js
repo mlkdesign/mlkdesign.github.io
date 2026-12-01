@@ -553,7 +553,80 @@ const applyCaseLanguage = () => {
     if (activeProject.visitUrl === null) visitLink.remove();
     else visitLink.href = activeProject.visitUrl || activeProject.image;
   });
+  renderCaseChips();
 };
+
+// Tools & skills as chips, styled like the home page service chips but standing in rows.
+// The translated source lines stay in the page (hidden); every language switch rebuilds the chips.
+function renderCaseChips() {
+  document.querySelectorAll('.case-meta dd').forEach((dd) => {
+    dd.querySelector('.case-chips-wrap')?.remove();
+    const sources = Array.from(dd.querySelectorAll(':scope > span'));
+    if (!sources.length) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'case-chips-wrap';
+    sources.forEach((source) => {
+      source.classList.add('case-meta__source');
+      const list = document.createElement('ul');
+      list.className = 'case-chips';
+      source.textContent.split('·').map((item) => item.trim()).filter(Boolean).forEach((item) => {
+        const chip = document.createElement('li');
+        chip.className = 'case-chip';
+        chip.textContent = item;
+        list.append(chip);
+      });
+      wrap.append(list);
+    });
+    dd.append(wrap);
+  });
+}
+
+// Near the cursor a chip glows orange from inside (the closer, the brighter) and steps
+// away from it by up to 12 px.
+if (pointerFine && !prefersReducedMotion) {
+  const CHIP_GLOW_RADIUS = 130;
+  const CHIP_PUSH_RADIUS = 110;
+  const CHIP_PUSH_MAX = 12;
+  let chipFrame = 0;
+  let chipPointer = null;
+  const updateChips = () => {
+    chipFrame = 0;
+    document.querySelectorAll('.case-chip').forEach((chip) => {
+      let glow = 0;
+      let dx = 0;
+      let dy = 0;
+      if (chipPointer) {
+        // Layout position without the current push, so the chip does not chase itself.
+        const rect = chip.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2 - (Number(chip.dataset.px) || 0);
+        const cy = rect.top + rect.height / 2 - (Number(chip.dataset.py) || 0);
+        const vx = cx - chipPointer.x;
+        const vy = cy - chipPointer.y;
+        // Distance to the chip's edge, not its centre, so long chips react along their length.
+        const ex = Math.max(0, Math.abs(vx) - rect.width / 2);
+        const ey = Math.max(0, Math.abs(vy) - rect.height / 2);
+        const distance = Math.hypot(ex, ey);
+        glow = Math.max(0, 1 - distance / CHIP_GLOW_RADIUS) ** 1.5;
+        const push = Math.max(0, 1 - distance / CHIP_PUSH_RADIUS) * CHIP_PUSH_MAX;
+        const length = Math.hypot(vx, vy) || 1;
+        dx = (vx / length) * push;
+        dy = (vy / length) * push;
+      }
+      chip.dataset.px = dx.toFixed(1);
+      chip.dataset.py = dy.toFixed(1);
+      chip.style.transform = dx || dy ? `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)` : '';
+      chip.style.setProperty('--glow', glow.toFixed(2));
+    });
+  };
+  window.addEventListener('pointermove', (event) => {
+    chipPointer = { x: event.clientX, y: event.clientY };
+    if (!chipFrame) chipFrame = requestAnimationFrame(updateChips);
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => {
+    chipPointer = null;
+    if (!chipFrame) chipFrame = requestAnimationFrame(updateChips);
+  });
+}
 
 applyCaseLanguage();
 

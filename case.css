@@ -888,3 +888,55 @@ input[type="reset"]::-moz-focus-inner {
   font-size: 1rem;
   line-height: 1.55;
 }
+
+/* Tools & skills chips (built by case.js from the translated lines), styled like the
+   home page service chips; --glow (0..1) is set by case.js from the cursor distance. */
+.case-meta__source {
+  display: none;
+}
+
+.case-meta:has(.case-chips-wrap) {
+  max-width: 38rem;
+}
+
+.case-chips-wrap {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.case-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.55rem 1.15rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.02);
+  box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.25);
+  color: var(--text);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  white-space: nowrap;
+  transition: transform 0.35s var(--ease);
+}
+
+.case-chip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 22px rgba(255, 106, 0, 0.95), inset 0 0 6px rgba(255, 140, 40, 0.8);
+  opacity: var(--glow, 0);
+  transition: opacity 0.15s linear;
+  pointer-events: none;
+}
