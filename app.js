@@ -2774,9 +2774,16 @@ if (formModal) {
     }
   });
 
-  // Load Turnstile only when the request modal is opened.
+  // Turnstile: the script loads after the modal has finished opening, and the widget is
+  // rendered in execute mode, so no verification runs (and nothing competes with the modal
+  // animation) until the visitor actually sends the form. If Cloudflare needs an interaction
+  // the widget appears in place; otherwise it stays invisible.
   let turnstileId = null;
   let turnstileLoading = null;
+  let tokenWaiters = [];
+  const settleToken = (token) => {
+    tokenWaiters.splice(0).forEach((resolve) => resolve(token));
+  };
   const ensureTurnstile = () => {
     if (turnstileLoading) return turnstileLoading;
     turnstileLoading = new Promise((resolve, reject) => {
@@ -2787,7 +2794,15 @@ if (formModal) {
         try {
           turnstileId = window.turnstile.render('#request-turnstile', {
             sitekey: requestForm.dataset.turnstileSitekey,
-            action: 'project_request', theme: 'auto', size: 'flexible',
+            action: 'project_request',
+            theme: 'auto',
+            size: 'flexible',
+            execution: 'execute',
+            appearance: 'interaction-only',
+            callback: (token) => settleToken(token),
+            'error-callback': () => settleToken(null),
+            'expired-callback': () => settleToken(null),
+            'timeout-callback': () => settleToken(null),
           });
           resolve();
         } catch (error) { script.remove(); turnstileLoading = null; reject(error); }
@@ -2797,10 +2812,25 @@ if (formModal) {
     });
     return turnstileLoading;
   };
+  const getTurnstileToken = async () => {
+    await ensureTurnstile();
+    const existing = window.turnstile?.getResponse(turnstileId);
+    if (existing) return existing;
+    return new Promise((resolve) => {
+      tokenWaiters.push(resolve);
+      const timer = window.setTimeout(() => settleToken(null), 30000);
+      tokenWaiters.push(() => window.clearTimeout(timer));
+      try {
+        window.turnstile.execute(turnstileId);
+      } catch {
+        settleToken(null);
+      }
+    });
+  };
   document.querySelectorAll('[data-open-form]').forEach((trigger) => {
-    trigger.addEventListener('click', () => ensureTurnstile().catch(() => {
-      setRequestStatus(UI_TRANSLATIONS[activeLanguage].formVerification, 'error');
-    }));
+    trigger.addEventListener('click', () => {
+      window.setTimeout(() => ensureTurnstile().catch(() => {}), MODAL_TRANSITION_MS + 150);
+    });
   });
 
   formClose?.addEventListener('click', () => closeFormModal());
@@ -2818,10 +2848,14 @@ if (formModal) {
     }
 
     window.portfolioAnalytics?.track('contact_form_submit');
-    const token = turnstileId !== null && window.turnstile?.getResponse(turnstileId);
+    requestSubmitting = true;
+    setRequestButtonLabel(strings.formSending);
+    const token = await getTurnstileToken().catch(() => null);
+    requestSubmitting = false;
     if (!token) {
+      setRequestButtonLabel(strings.formRequest);
       setRequestStatus(strings.formVerification, 'error');
-      ensureTurnstile().catch(() => {});
+      if (turnstileId !== null) window.turnstile?.reset(turnstileId);
       return;
     }
     const submission = new FormData(requestForm);
