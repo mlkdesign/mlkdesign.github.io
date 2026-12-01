@@ -720,7 +720,7 @@ function setupGridCells() {
     if (current) release(current);
     current = null;
     // Skip the TV column band, the tiles and the rows outside the lined area.
-    if (r < 0 || r > 5 || (c >= -3 && c <= 2) || taken.has(key)) return;
+    if (r < 0 || r > 6 || (c >= -3 && c <= 2) || taken.has(key)) return;
     const cell = document.createElement('div');
     cell.className = 'tvh-cell';
     cell.style.left = `calc(50% + ${c} * var(--tvh-cell))`;

@@ -2803,7 +2803,7 @@ a[href]:is(:hover, :focus-visible):not(:active) {
     grid-row: 3;
     width: 100%;
     max-width: none;
-    margin: -2.5rem 0 0;
+    margin: calc(-2.5rem - 30px) 0 0;
   }
 
   .team-caption__copy {

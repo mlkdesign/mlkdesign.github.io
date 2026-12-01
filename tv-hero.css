@@ -6,9 +6,10 @@
 .tvh {
   --tvh-cell: clamp(56px, 6.5vw, 128px);
   --tvh-grid-top: calc(var(--tvh-cell) * 0.67);
+  --tvh-drop: 100px;              /* TV, podium and headline sit this far below the menu */
   position: relative;
   /* Height follows the grid, so the headline always sits just over the top of the podium. */
-  min-height: calc(var(--tvh-cell) * 9.4);
+  min-height: calc(var(--tvh-cell) * 9.4 + var(--tvh-drop));
   height: auto;
   background: #0b0b0b;
   overflow: hidden;
@@ -50,7 +51,7 @@
 /* The 3D TV: a canvas only as wide as the TV and podium need (7.2 cells), centred. */
 .tvh-stage {
   position: absolute;
-  top: 0;
+  top: var(--tvh-drop);
   bottom: 0;
   left: calc(50% - var(--tvh-cell) * 3.6);
   width: calc(var(--tvh-cell) * 7.2);
@@ -216,7 +217,7 @@
    colour below the TV. The headline may overlap the top of the fade. */
 .tvh-fade {
   position: absolute;
-  top: calc(var(--tvh-cell) * 6.35);
+  top: calc(var(--tvh-cell) * 6.35 + var(--tvh-drop));
   right: 0;
   bottom: 0;
   left: 0;
@@ -240,6 +241,7 @@
 @media (max-width: 800px) {
   .tvh {
     --tvh-mcell: min(calc((100vw - var(--page-inset) * 2) / 4), 96px);
+    --tvh-drop: 0px;
     min-height: 100svh;
   }
 
@@ -306,7 +308,8 @@
   .tvh .overlay {
     position: relative;
     inset: auto;
-    padding-top: 1.5rem;
+    margin-top: -3.5rem;
+    padding-top: 0;
   }
 }
 
