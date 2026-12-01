@@ -213,5 +213,6 @@ button:focus-visible{outline:none;box-shadow:inset 0 0 0 1px currentColor}
 /* Footer reveal: the white footer is pinned to the bottom under the page; the last block
    slides up off it at the end of the scroll. main is opaque, so the footer never shows
    through earlier sections. Enabled only when the footer fits in the window. */
-html.footer-reveal main{position:relative;z-index:1;background:var(--paper)}
-html.footer-reveal .footer{position:sticky;bottom:0;z-index:0}
+html.footer-reveal body{isolation:isolate}
+html.footer-reveal main{position:relative;background:var(--paper)}
+html.footer-reveal .footer{position:sticky;bottom:0;z-index:-1}
