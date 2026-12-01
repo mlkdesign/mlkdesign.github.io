@@ -953,13 +953,27 @@ if (relatedWorks) {
 
 const caseOffer = document.querySelector('.case-offer');
 const caseOfferClose = caseOffer?.querySelector('.case-offer__close');
+// The offer slides in once the visitor has scrolled through 70 % of the case.
+let caseOfferDismissed = false;
 caseReady.then(() => {
-  window.setTimeout(() => {
-    caseOffer?.classList.add('is-visible');
-    caseOffer?.setAttribute('aria-hidden', 'false');
-  }, 3000);
+  if (!caseOffer) return;
+  let frame = 0;
+  const check = () => {
+    frame = 0;
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    if (caseOfferDismissed || scrollable <= 0 || window.scrollY / scrollable < 0.7) return;
+    caseOffer.classList.add('is-visible');
+    caseOffer.setAttribute('aria-hidden', 'false');
+    window.removeEventListener('scroll', onScroll);
+  };
+  const onScroll = () => {
+    if (!frame) frame = requestAnimationFrame(check);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  check();
 });
 caseOfferClose?.addEventListener('click', () => {
+  caseOfferDismissed = true;
   caseOffer.classList.remove('is-visible');
   caseOffer.setAttribute('aria-hidden', 'true');
 });

@@ -209,3 +209,9 @@ button:focus-visible{outline:none;box-shadow:inset 0 0 0 1px currentColor}
 .hero { z-index:0; will-change:transform; }
 .ecosystem { z-index:1; background:var(--paper); box-shadow:0 0 0 100vmax var(--paper); clip-path:inset(0 -100vmax); }
 @media (prefers-reduced-motion:reduce) { .hero { transform:none!important; will-change:auto; } }
+
+/* Footer reveal: the white footer is pinned to the bottom under the page; the last block
+   slides up off it at the end of the scroll. main is opaque, so the footer never shows
+   through earlier sections. Enabled only when the footer fits in the window. */
+html.footer-reveal main{position:relative;z-index:1;background:var(--paper)}
+html.footer-reveal .footer{position:sticky;bottom:0;z-index:0}
