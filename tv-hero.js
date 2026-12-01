@@ -94,12 +94,9 @@ const STRINGS = {
 const SITE = document.querySelector('.hero.tvh')?.dataset.tvSite || 'studio';
 const PERSONAL = {
   en: {
-    brand: 'MLK.DESIGN',
     contact: 'CONTACT ME',
   },
-  uk: {
-    brand: 'MLK.DESIGN',
-  },
+  uk: {},
 };
 const SITE_STRINGS = {
   personal: PERSONAL,
