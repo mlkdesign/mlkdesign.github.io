@@ -146,17 +146,23 @@ function drawLabel(canvas, text, { color, size = 0.5, tracking = 0.12, weight = 
   const g = canvas.getContext('2d');
   g.clearRect(0, 0, canvas.width, canvas.height);
   if (!text) return;
-  const px = Math.round(canvas.height * size);
-  g.font = `${weight} ${px}px ${LABEL_FONT}`;
+  const chars = Array.from(text.toLocaleUpperCase());
+  // A long word (PROJECTS, ПРОЄКТИ) shrinks to fit its button instead of running off it.
+  const measure = (px) => {
+    g.font = `${weight} ${px}px ${LABEL_FONT}`;
+    const spacing = px * tracking;
+    const widths = chars.map((ch) => g.measureText(ch).width);
+    return { px, spacing, widths, total: widths.reduce((a, b) => a + b, 0) + spacing * (chars.length - 1) };
+  };
+  let fit = measure(Math.round(canvas.height * size));
+  const room = canvas.width * 0.84;
+  if (fit.total > room) fit = measure(Math.floor(fit.px * room / fit.total));
+  const { px, spacing, widths, total } = fit;
   g.fillStyle = color;
   g.strokeStyle = color;
   g.lineWidth = px * stroke;
   g.lineJoin = 'round';
   g.textBaseline = 'alphabetic';
-  const chars = Array.from(text.toLocaleUpperCase());
-  const spacing = px * tracking;
-  const widths = chars.map((ch) => g.measureText(ch).width);
-  const total = widths.reduce((a, b) => a + b, 0) + spacing * (chars.length - 1);
   const metrics = g.measureText('H');
   const capHeight = metrics.actualBoundingBoxAscent || px * 0.714;
   let x = (canvas.width - total) / 2;
