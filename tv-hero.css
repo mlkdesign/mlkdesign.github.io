@@ -7,7 +7,8 @@
   --tvh-cell: clamp(56px, 6.5vw, 128px);
   --tvh-grid-top: calc(var(--tvh-cell) * 0.67);
   position: relative;
-  min-height: max(100svh, calc(var(--tvh-cell) * 9.6));
+  /* Height follows the grid, so the headline always sits just over the top of the podium. */
+  min-height: calc(var(--tvh-cell) * 9.4);
   height: auto;
   background: #0b0b0b;
   overflow: hidden;
@@ -211,6 +212,19 @@
   height: 22px;
 }
 
+/* Bottom fade across the whole width: the background and the podium melt into the page
+   colour below the TV. The headline may overlap the top of the fade. */
+.tvh-fade {
+  position: absolute;
+  top: calc(var(--tvh-cell) * 6.35);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 7;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(11, 11, 11, 0) 0, rgba(11, 11, 11, 0.8) calc(var(--tvh-cell) * 1.2), #0b0b0b calc(var(--tvh-cell) * 1.9));
+}
+
 /* Bottom row: the original hero-top (start your project + headline) over the dark base. */
 .tvh .overlay {
   z-index: 8;
@@ -246,12 +260,34 @@
     mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
   }
 
+  /* Mobile order: TV, then headline and "start your project", then the social grid. */
+  .tvh {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tvh-stage {
+    order: 1;
+  }
+
+  .tvh .overlay {
+    order: 2;
+  }
+
+  .tvh-fade {
+    top: calc(56px + env(safe-area-inset-top) + min(132vw, 78svh) * 0.72);
+    bottom: auto;
+    height: calc(min(132vw, 78svh) * 0.28 + 8rem);
+    background: linear-gradient(to bottom, rgba(11, 11, 11, 0) 0%, #0b0b0b 45%);
+  }
+
   .tvh-socials {
+    order: 3;
     position: relative;
     inset: auto;
     width: calc(var(--tvh-mcell) * 4);
     height: calc(var(--tvh-mcell) * 3);
-    margin: 1.5rem auto 0;
+    margin: 2.5rem auto var(--page-inset);
     background-image:
       linear-gradient(to right, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 100%),
       linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 100%);
@@ -270,7 +306,7 @@
   .tvh .overlay {
     position: relative;
     inset: auto;
-    padding-top: 2.5rem;
+    padding-top: 1.5rem;
   }
 }
 

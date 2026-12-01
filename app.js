@@ -1080,7 +1080,7 @@ const createHeroRenderer = () => {
     console.warn('WebGL is unavailable; using the static hero fallback.', error);
     const canvas = document.createElement('canvas');
     canvas.className = 'is-webgl-fallback';
-    canvas.style.backgroundImage = 'url("assets/header-1.png?v=20260716-1")';
+    canvas.style.backgroundImage = 'url("assets/hero-bg.webp?v=20261201")';
     canvas.style.backgroundPosition = 'center bottom';
     canvas.style.backgroundRepeat = 'no-repeat';
     canvas.style.backgroundSize = 'cover';
@@ -1184,7 +1184,7 @@ const material = new THREE.ShaderMaterial({
 scene.add(new THREE.Mesh(geometry, material));
 
 const textureLoader = new THREE.TextureLoader();
-const texturePaths = ['assets/header-1.png?v=20260716-1', 'assets/heightMap.png', 'assets/map-9.jpg'];
+const texturePaths = ['assets/hero-bg.webp?v=20261201', 'assets/heightMap.png', 'assets/map-9.jpg'];
 
 const loadTexture = (path) =>
   new Promise((resolve, reject) => {

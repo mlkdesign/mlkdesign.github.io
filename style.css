@@ -2746,7 +2746,8 @@ a[href]:is(:hover, :focus-visible):not(:active) {
     right: auto;
     left: auto;
     grid-column: 1;
-    grid-row: 2;
+    grid-row: 4;
+    margin-top: 24px;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     grid-auto-rows: auto !important;
@@ -2773,13 +2774,13 @@ a[href]:is(:hover, :focus-visible):not(:active) {
     position: relative;
     inset: auto;
     grid-column: 1;
-    grid-row: 3;
+    grid-row: 2;
     align-self: start;
     justify-self: center;
     width: 200vw;
     height: auto;
     min-height: 0;
-    margin-top: 30px;
+    margin-top: 0;
     aspect-ratio: 1742 / 980;
     overflow: visible;
   }
@@ -2791,15 +2792,18 @@ a[href]:is(:hover, :focus-visible):not(:active) {
     object-position: center;
   }
 
+  /* Mobile order: title, photo, name and credentials, then the role buttons. */
   .team-caption {
-    position: absolute;
+    position: relative;
     right: auto;
-    bottom: 0;
-    left: 0;
+    bottom: auto;
+    left: auto;
     z-index: 4;
+    grid-column: 1;
+    grid-row: 3;
     width: 100%;
     max-width: none;
-    margin: 0;
+    margin: -2.5rem 0 0;
   }
 
   .team-caption__copy {
