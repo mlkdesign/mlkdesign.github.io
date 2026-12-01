@@ -17,7 +17,7 @@ const ASSET_VERSION = '20261201m';
 
 const STRINGS = {
   en: {
-    brand: 'MLK.STUDIO',
+    brand: 'PROJECT',
     loading: 'LOADING',
     ourCases: 'PROJECTS',
     selectProject: 'SELECT A PROJECT',
@@ -52,7 +52,7 @@ const STRINGS = {
     fallback: 'Interactive 3D is unavailable in this browser.',
   },
   uk: {
-    brand: 'MLK.STUDIO',
+    brand: 'ПРОЄКТ',
     loading: 'ЗАВАНТАЖЕННЯ',
     ourCases: 'ПРОЄКТИ',
     selectProject: 'ОБЕРІТЬ ПРОЄКТ',
@@ -185,7 +185,19 @@ const app = {
   timers: [],
   overAt: 0,
   heroVisible: true,
+  autoTimer: 0,
 };
+
+// The projects advance on their own every 3 s; an arrow press restarts the count.
+const AUTO_MS = 3000;
+function scheduleAuto() {
+  clearTimeout(app.autoTimer);
+  app.autoTimer = setTimeout(() => {
+    if (app.state !== 'CASES_SELECTED' || app.mode !== 'cases') return;
+    if (!app.heroVisible || document.hidden || document.body.classList.contains('form-open')) scheduleAuto();
+    else step(1);
+  }, AUTO_MS);
+}
 
 const isGameState = (state) => Boolean(state && state.startsWith('GAME'));
 
@@ -269,8 +281,14 @@ function renderCases() {
   }
 }
 
-function go(next, data = {}) {
+function go(nextState, data = {}) {
+  let next = nextState;
   if (!STATES.includes(next)) throw new Error(`Unknown TV state ${next}`);
+  // There is no "select a project" screen: the list opens on the first project.
+  if (next === 'CASES_INTRO' && app.cases?.length && !app.casesError) {
+    if (app.index < 0) app.index = 0;
+    next = 'CASES_SELECTED';
+  }
   const prev = app.state;
   const s = app.screen;
   clearTimers();
@@ -362,6 +380,8 @@ function go(next, data = {}) {
   }
 
   if (next !== 'CASES_SELECTED' && viewLink) viewLink.hidden = true;
+  if (next === 'CASES_SELECTED') scheduleAuto();
+  else clearTimeout(app.autoTimer);
   syncControls();
   saveState();
 }
@@ -719,7 +739,7 @@ async function init() {
   app.tv.start();
   await waitForPreloader();
   await Promise.race([casesPromise, new Promise((r) => setTimeout(r, 2500))]);
-  if (app.cases && app.index >= app.cases.length) app.index = -1;
+  if (app.cases?.length && (app.index < 0 || app.index >= app.cases.length)) app.index = 0;
 
   // The matrix boot runs on every page load; the last mode and case are restored under it.
   if (reducedMotion) restoreState();
