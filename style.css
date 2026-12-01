@@ -3532,3 +3532,13 @@ html.request-result-open body {
     display: none;
   }
 }
+
+/* One size for the small captions: stats, project cards and awards. */
+.stat-label,
+.work-card__meta,
+.work-card__action,
+.award-kind,
+.award-meta,
+.award-action.social-link {
+  font-size: 0.85rem;
+}
