@@ -3,7 +3,7 @@
 // brightness only; the screen turns each lit pixel into the same amber dot as the text.
 // Physics and speed use delta time; obstacles and clouds are pooled.
 
-import { glyphRows, GRID } from './tv-screen.js?v=20261201e';
+import { glyphRows, GRID } from './tv-screen.js?v=20261201i';
 
 export const SIZE = GRID;             // 160
 const GROUND_Y = 130;                 // top of the ground line

@@ -3491,3 +3491,43 @@ html.request-result-open body {
     font-size: clamp(1.85rem, 8vw, 3.3rem);
   }
 }
+
+/* Soft light that follows the cursor (pointer devices only, created by app.js). */
+.cursor-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9990;
+  width: 560px;
+  height: 560px;
+  margin: -280px 0 0 -280px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 226, 190, 0.09) 0%, rgba(255, 190, 120, 0.045) 32%, rgba(255, 170, 90, 0) 68%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s var(--ease);
+  will-change: transform;
+}
+
+.cursor-glow.is-visible {
+  opacity: 1;
+}
+
+/* Service chips: orange inner glow driven by cursor distance (--glow, 0..1, set by app.js). */
+.tag::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 22px rgba(255, 106, 0, 0.95), inset 0 0 6px rgba(255, 140, 40, 0.8);
+  opacity: var(--glow, 0);
+  transition: opacity 0.15s linear;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor-glow {
+    display: none;
+  }
+}

@@ -265,6 +265,33 @@ export class TVScreen {
     if (this.layers.delete(key)) this.dirty = true;
   }
 
+  // ---- swipe between cases: whole-cell steps, clipped to the interface band ----
+  beginSwipe(keys, dir, band = { x0: 14, x1: 146 }) {
+    const out = [];
+    keys.forEach((key) => {
+      const layer = this.layers.get(key);
+      if (layer) out.push(layer);
+    });
+    this.swipe = { keys, dir: dir >= 0 ? 1 : -1, out, band, t: 0, d: this.reducedMotion ? 0.001 : 0.42 };
+  }
+
+  endSwipe() {
+    const sw = this.swipe;
+    if (!sw) return;
+    sw.in = sw.keys.map((key) => this.layers.get(key)).filter(Boolean);
+    sw.span = sw.band.x1 - sw.band.x0 + 8;
+    this.applySwipe(0);
+    this.dirty = true;
+  }
+
+  applySwipe(p) {
+    const sw = this.swipe;
+    const e = p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2;
+    const shift = Math.round(e * sw.span) * sw.dir;
+    sw.out.forEach((layer) => { layer.ox = -shift; });
+    sw.in.forEach((layer) => { layer.ox = sw.dir * sw.span - shift; });
+  }
+
   clearLayers(except = []) {
     for (const key of Array.from(this.layers.keys())) if (!except.includes(key)) this.layers.delete(key);
     this.dirty = true;
@@ -331,6 +358,16 @@ export class TVScreen {
       }
       changed = true;
     }
+    if (this.swipe && this.swipe.in) {
+      this.swipe.t += dt;
+      const p = Math.min(1, this.swipe.t / this.swipe.d);
+      this.applySwipe(p);
+      if (p >= 1) {
+        this.swipe.in.forEach((layer) => { layer.ox = 0; });
+        this.swipe = null;
+      }
+      changed = true;
+    }
     if (this.game) changed = changed || this.gameLive;
     if (!changed) return false;
     this.draw();
@@ -363,13 +400,19 @@ export class TVScreen {
       }
     }
 
-    for (const layer of this.layers.values()) {
+    // During a swipe the outgoing case name is drawn too; both are clipped to the UI band.
+    const swipeOut = this.swipe?.in ? this.swipe.out : [];
+    const band = this.swipe?.band;
+    for (const layer of [...this.layers.values(), ...swipeOut]) {
       const reveal = layer.phase === 'header' ? headerReveal : mainReveal;
       if (reveal <= 0) continue;
       // Clickable text (VIEW PROJECT, LET'S WORK TOGETHER) rests dimmer and lights up fully on hover.
       const hovered = this.hover && layer.action === this.hover;
       const v = hovered ? 1 : layer.bright;
-      layer.cells.forEach(([x, y], i) => {
+      const ox = layer.ox || 0;
+      layer.cells.forEach(([cx, y], i) => {
+        const x = cx + ox;
+        if (ox && (x < band.x0 || x > band.x1)) return;
         if (layer.thr[i] > reveal || x < 0 || y < 0 || x >= GRID || y >= GRID) return;
         const idx = y * GRID + x;
         if (v > lit[idx]) lit[idx] = v;

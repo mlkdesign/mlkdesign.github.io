@@ -6,14 +6,14 @@
 // transitions, language switch) is the production app.js, untouched.
 
 import * as THREE from 'three';
-import { TVScreen, GRID } from './assets/js/tv-screen.js?v=20261201e';
-import { PixelRunner } from './assets/js/tv-runner.js?v=20261201e';
+import { TVScreen, GRID } from './assets/js/tv-screen.js?v=20261201i';
+import { PixelRunner } from './assets/js/tv-runner.js?v=20261201i';
 
 const MOBILE_QUERY = window.matchMedia('(max-width: 800px)');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarsePointer = window.matchMedia('(hover: none), (pointer: coarse)').matches;
 const STATE_KEY = 'mlk-tv-state';
-const ASSET_VERSION = '20261201e';
+const ASSET_VERSION = '20261201i';
 
 const STRINGS = {
   en: {
@@ -369,7 +369,11 @@ function step(direction) {
   const n = app.cases.length;
   if (app.index < 0) app.index = direction > 0 ? 0 : n - 1;
   else app.index = (app.index + direction + n) % n;
+  // Swipe: the old name slides out of the matrix, the new one slides in; nothing else moves.
+  const swipe = app.state === 'CASES_SELECTED' || app.state === 'CASES_INTRO';
+  if (swipe) app.screen.beginSwipe(['title', 'kind0', 'kind1'], direction);
   go('CASES_SELECTED');
+  if (swipe) app.screen.endSwipe();
 }
 
 // Single-selection segmented control: the active segment never reacts.
@@ -691,9 +695,8 @@ async function init() {
   await Promise.race([casesPromise, new Promise((r) => setTimeout(r, 2500))]);
   if (app.cases && app.index >= app.cases.length) app.index = -1;
 
-  // The matrix boot runs on the first visit of the session only; a language reload or a
-  // return visit restores the screen directly.
-  if (restored || reducedMotion) restoreState();
+  // The matrix boot runs on every page load; the last mode and case are restored under it.
+  if (reducedMotion) restoreState();
   else go('BOOT');
 }
 
@@ -707,6 +710,40 @@ function restoreState() {
 // Hero grid: empty cells light up under the cursor and fade out (as in the Team block).
 // Cells under the TV and the social tiles are skipped.
 // ---------------------------------------------------------------------------
+// The grid cell is a whole number of pixels, so background lines and tiles never drift apart.
+function snapGrid() {
+  const hero = document.querySelector('.hero.tvh');
+  if (!hero) return;
+  if (MOBILE_QUERY.matches) {
+    hero.style.removeProperty('--tvh-cell');
+    hero.style.removeProperty('--tvh-grid-top');
+    return;
+  }
+  const cell = Math.round(Math.min(128, Math.max(56, window.innerWidth * 0.065)));
+  hero.style.setProperty('--tvh-cell', `${cell}px`);
+  hero.style.setProperty('--tvh-grid-top', `${Math.round(cell * 0.67)}px`);
+}
+
+// Scroll parallax: the background (app.js) and the grid with its social tiles drift slower
+// than the page; the TV scrolls with the content.
+const PARALLAX = 0.3;
+let parallaxOffset = 0;
+function setupParallax() {
+  const hero = document.querySelector('.hero.tvh');
+  const layers = [hero?.querySelector('.tvh-grid'), hero?.querySelector('.tvh-socials')].filter(Boolean);
+  if (!layers.length || reducedMotion) return;
+  let frame = 0;
+  const apply = () => {
+    frame = 0;
+    const offset = MOBILE_QUERY.matches ? 0 : Math.min(window.innerHeight, Math.max(0, window.scrollY)) * PARALLAX;
+    if (Math.abs(offset - parallaxOffset) < 0.1) return;
+    parallaxOffset = offset;
+    layers.forEach((el) => { el.style.transform = offset ? `translate3d(0, ${offset.toFixed(1)}px, 0)` : ''; });
+  };
+  window.addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(apply); }, { passive: true });
+  apply();
+}
+
 function setupGridCells() {
   const hero = document.querySelector('.hero.tvh');
   const grid = hero?.querySelector('.tvh-grid');
@@ -730,7 +767,7 @@ function setupGridCells() {
     const size = hero.querySelector('.tvh-tile')?.getBoundingClientRect().width || 100;   // one grid cell
     const top = size * 0.67;
     const c = Math.floor((event.clientX - rect.left - rect.width / 2) / size);
-    const r = Math.floor((event.clientY - rect.top - top) / size);
+    const r = Math.floor((event.clientY - rect.top - parallaxOffset - top) / size);
     const key = `${c},${r}`;
     if (key === current) return;
     if (current) release(current);
@@ -741,7 +778,7 @@ function setupGridCells() {
     cell.className = 'tvh-cell';
     cell.style.left = `calc(50% + ${c} * var(--tvh-cell))`;
     cell.style.top = `calc(var(--tvh-grid-top) + ${r} * var(--tvh-cell))`;
-    grid.after(cell);
+    grid.appendChild(cell);
     requestAnimationFrame(() => cell.classList.add('is-lit'));
     lit.set(key, cell);
     current = key;
@@ -753,5 +790,8 @@ function setupGridCells() {
 }
 
 if (new URLSearchParams(window.location.search).has('tvdebug')) window.__tv = app;
+snapGrid();
+window.addEventListener('resize', snapGrid, { passive: true });
+setupParallax();
 setupGridCells();
 init();
