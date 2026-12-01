@@ -88,6 +88,36 @@ const STRINGS = {
   },
 };
 
+// One script serves several sites; <main class="hero tvh" data-tv-site="…"> picks the wording.
+// personal: Jack Milka's own site (MLK.DESIGN, "my cases"); upwork: the same, but with no
+// contact anywhere: the orange button opens the CV and the game-over screen has no contact link.
+const SITE = document.querySelector('.hero.tvh')?.dataset.tvSite || 'studio';
+const PERSONAL = {
+  en: {
+    brand: 'MLK.DESIGN',
+    ourCases: 'MY CASES',
+    contact: 'CONTACT ME',
+    liveIntro: (t) => `My cases: ${t} projects. Use the arrows to select one.`,
+  },
+  uk: {
+    brand: 'MLK.DESIGN',
+    ourCases: 'МОЇ КЕЙСИ',
+    liveIntro: (t) => `Мої кейси: ${t} проєктів. Оберіть стрілками.`,
+  },
+};
+const SITE_STRINGS = {
+  personal: PERSONAL,
+  upwork: {
+    en: { ...PERSONAL.en, contact: 'VIEW CV' },
+    uk: { ...PERSONAL.uk, contact: 'ВІДКРИТИ CV' },
+  },
+};
+Object.entries(SITE_STRINGS[SITE] || {}).forEach(([code, strings]) => Object.assign(STRINGS[code], strings));
+const CONTACT_ON_SCREEN = SITE !== 'upwork';
+// Model, environment and textures sit next to this script, so a page in another folder
+// (the Upwork edition) loads them from here too.
+const asset = (path) => new URL(path, import.meta.url).href;
+
 const lang = () => (document.documentElement.lang === 'uk' ? 'uk' : 'en');
 const t = (key) => STRINGS[lang()][key];
 const pad = (n, len) => String(n).padStart(len, '0');
@@ -325,7 +355,7 @@ function go(next, data = {}) {
       s.clearLayers();
       s.title('title', t('gameOver'), { x: 20, y: 34, w: 120, h: 22 }, { maxS: 2 });
       s.text('l1', `${t('yourScore')}: ${pad(score, 5)}`, GRID / 2, 66, { align: 'center', bright: 0.95 });
-      s.text('l2', t('workTogether'), GRID / 2, 82, { align: 'center', action: 'contact', underline: true, bright: LINK_DIM });
+      if (CONTACT_ON_SCREEN) s.text('l2', t('workTogether'), GRID / 2, 82, { align: 'center', action: 'contact', underline: true, bright: LINK_DIM });
       s.text('l3', coarsePointer ? t('tapRetry') : t('retry'), GRID / 2, 140, { align: 'center', bright: 0.75, action: 'retry' });
       app.overAt = performance.now();
       announce(STRINGS[lang()].liveOver(score));
@@ -392,7 +422,7 @@ function setMode(nextMode, { restore = true } = {}) {
 }
 
 function openContact() {
-  hit.btn_contact?.click();   // app.js opens the existing .form-modal
+  hit.btn_contact?.click();   // app.js opens the existing .form-modal (Upwork: a link to the CV)
 }
 
 function openProject() {
@@ -631,10 +661,10 @@ async function init() {
 
   try {
     await app.tv.load({
-      modelUrl: `assets/models/mlk-tv.glb?v=${ASSET_VERSION}`,
-      hdrUrl: 'assets/hdri/wooden_studio_17_256.hdr',
-      bodyTextureUrl: 'assets/models/tv-body-texture.webp',
-      podiumTextureUrl: 'assets/models/tv-podium-texture.webp',
+      modelUrl: asset(`assets/models/mlk-tv.glb?v=${ASSET_VERSION}`),
+      hdrUrl: asset('assets/hdri/wooden_studio_17_256.hdr'),
+      bodyTextureUrl: asset('assets/models/tv-body-texture.webp'),
+      podiumTextureUrl: asset('assets/models/tv-podium-texture.webp'),
       screenTexture,
     });
   } catch (error) {
@@ -764,7 +794,7 @@ function setupGridCells() {
   hero.addEventListener('pointermove', (event) => {
     if (MOBILE_QUERY.matches) return;
     const rect = hero.getBoundingClientRect();
-    const size = hero.querySelector('.tvh-tile')?.getBoundingClientRect().width || 100;   // one grid cell
+    const size = parseFloat(hero.style.getPropertyValue('--tvh-cell')) || 100;   // one grid cell (snapGrid)
     const top = size * 0.67;
     const c = Math.floor((event.clientX - rect.left - rect.width / 2) / size);
     const r = Math.floor((event.clientY - rect.top - parallaxOffset - top) / size);
