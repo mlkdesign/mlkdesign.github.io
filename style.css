@@ -1195,7 +1195,8 @@ h1 {
 
 .works {
   /* As before up to 14-inch laptops (about 1700px wide); on bigger monitors it grows to 1.5x by 2200px. */
-  --work-card-width: clamp(260px, max(20vw, 34vw - 238px), 510px);
+  /* Covers 30 % larger than before, never wider than the screen. */
+  --work-card-width: min(clamp(338px, max(26vw, 44.2vw - 309.4px), 663px), calc(100vw - 2 * var(--page-inset) - 24px));
   position: relative;
   z-index: 20;
   display: flex;
@@ -2524,7 +2525,7 @@ a[href]:is(:hover, :focus-visible):not(:active) {
   }
 
   .works {
-    --work-card-width: clamp(260px, 82vw, 350px);
+    --work-card-width: min(455px, calc(100vw - 48px));
   }
 
   .works-bottom {
