@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Shrink heavy images of the site in place (run from the repository root).
 
-- JPG/JPEG and WebP over the threshold are re-encoded (longest side capped) under the same
-  name, so no reference changes.
+- JPG/JPEG and WebP over the threshold are re-encoded (width capped) under the same
+  name, so no reference changes. Only the width is capped: tall case presentations keep
+  their full resolution.
 - PNG over the threshold becomes WebP (alpha kept) and every reference in HTML/CSS/JS/JSON
   files is rewritten to the new name.
 Usage: python3 tools/optimize-images.py [--threshold 300000] [--max-side 2560] [--dry-run]
@@ -15,7 +16,11 @@ import sys
 
 from PIL import Image
 
-SKIP = {'assets/header-1.png'}             # design source, not loaded by the site
+SKIP = {
+    'assets/header-1.png',                 # design source, not loaded by the site
+    'assets/scride/presentation.jpg',      # case presentations, already sized by hand
+    'assets/pandawin/presentation.jpg',
+}
 TEXT_EXT = ('.html', '.css', '.js', '.mjs', '.json', '.webmanifest', '.xml', '.svg')
 
 
@@ -26,7 +31,7 @@ def tracked_files():
 
 def capped(im, max_side):
     w, h = im.size
-    scale = min(1.0, max_side / max(w, h))
+    scale = min(1.0, max_side / w)
     if scale < 1.0:
         im = im.resize((round(w * scale), round(h * scale)), Image.LANCZOS)
     return im
