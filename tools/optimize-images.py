@@ -42,9 +42,29 @@ def main():
     files = tracked_files()
     # A PNG is converted only if its file name is unique in the repository, so rewriting
     # references by name can never touch another file.
-    counts = {}
+    by_name = {}
     for f in files:
-        counts[os.path.basename(f)] = counts.get(os.path.basename(f), 0) + 1
+        by_name.setdefault(os.path.basename(f), []).append(f)
+
+    def safe_to_rename(path):
+        # Unique name, or every file with this name is an identical copy of the same PNG
+        # (e.g. a demo duplicated in two folders), so all of them are converted together.
+        same = by_name[os.path.basename(path)]
+        if len(same) == 1:
+            return True
+        with open(path, 'rb') as fh:
+            data = fh.read()
+        for other in same:
+            with open(other, 'rb') as fh:
+                if fh.read() != data:
+                    return False
+        return True
+    # Decide every PNG up front, before any file is replaced.
+    convertible = {
+        f for f in files
+        if f.lower().endswith('.png') and f not in SKIP and os.path.getsize(f) > args.threshold
+        and safe_to_rename(f)
+    }
     renames = {}
     saved = 0
     for path in files:
@@ -59,7 +79,7 @@ def main():
         im = capped(im, args.max_side)
         if low.endswith('.png'):
             target = path[:-4] + '.webp'
-            if os.path.exists(target) or counts[os.path.basename(path)] > 1:
+            if os.path.exists(target) or path not in convertible:
                 print('skip (name not unique):', path)
                 continue
             has_alpha = im.mode in ('RGBA', 'LA') or (im.mode == 'P' and 'transparency' in im.info)
