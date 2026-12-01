@@ -17,7 +17,7 @@ const ASSET_VERSION = '20261201m';
 
 const STRINGS = {
   en: {
-    brand: 'PROJECT',
+    brand: 'PROJECTS',
     loading: 'LOADING',
     ourCases: 'PROJECTS',
     selectProject: 'SELECT A PROJECT',
@@ -52,7 +52,7 @@ const STRINGS = {
     fallback: 'Interactive 3D is unavailable in this browser.',
   },
   uk: {
-    brand: 'ПРОЄКТ',
+    brand: 'ПРОЄКТИ',
     loading: 'ЗАВАНТАЖЕННЯ',
     ourCases: 'ПРОЄКТИ',
     selectProject: 'ОБЕРІТЬ ПРОЄКТ',
