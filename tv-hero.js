@@ -13,17 +13,17 @@ const MOBILE_QUERY = window.matchMedia('(max-width: 800px)');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarsePointer = window.matchMedia('(hover: none), (pointer: coarse)').matches;
 const STATE_KEY = 'mlk-tv-state';
-const ASSET_VERSION = '20261201i';
+const ASSET_VERSION = '20261201m';
 
 const STRINGS = {
   en: {
     brand: 'MLK.STUDIO',
     loading: 'LOADING',
-    ourCases: 'OUR CASES',
+    ourCases: 'PROJECTS',
     selectProject: 'SELECT A PROJECT',
     viewProject: 'VIEW PROJECT',
     game: 'GAME',
-    cases: 'CASES',
+    cases: 'PROJECTS',
     contact: 'CONTACT US',
     startGame: 'START GAME',
     pressSpace: 'PRESS SPACE',
@@ -37,7 +37,7 @@ const STRINGS = {
     workTogether: "LET'S WORK TOGETHER",
     retry: 'PRESS SPACE TO RETRY',
     tapRetry: 'TAP TO RETRY',
-    casesError: 'CASES UNAVAILABLE',
+    casesError: 'PROJECTS UNAVAILABLE',
     casesErrorSub: 'PLEASE TRY LATER',
     prevLabel: 'Previous project',
     nextLabel: 'Next project',
@@ -46,7 +46,7 @@ const STRINGS = {
     screenJump: 'Jump',
     screenRetry: 'Play again',
     liveCase: (n, i, t) => `Project ${i} of ${t}: ${n}`,
-    liveIntro: (t) => `Our cases: ${t} projects. Use the arrows to select one.`,
+    liveIntro: (t) => `Projects: ${t}. Use the arrows to select one.`,
     liveGame: 'Game mode. Press Space to start.',
     liveOver: (s) => `Game over. Your score: ${s}.`,
     fallback: 'Interactive 3D is unavailable in this browser.',
@@ -54,11 +54,11 @@ const STRINGS = {
   uk: {
     brand: 'MLK.STUDIO',
     loading: 'ЗАВАНТАЖЕННЯ',
-    ourCases: 'НАШІ КЕЙСИ',
+    ourCases: 'ПРОЄКТИ',
     selectProject: 'ОБЕРІТЬ ПРОЄКТ',
     viewProject: 'ВІДКРИТИ ПРОЄКТ',
     game: 'ГРА',
-    cases: 'КЕЙСИ',
+    cases: 'ПРОЄКТИ',
     contact: 'ЗВ’ЯЗАТИСЯ',
     startGame: 'ПОЧАТИ ГРУ',
     pressSpace: 'НАТИСНІТЬ ПРОБІЛ',
@@ -72,7 +72,7 @@ const STRINGS = {
     workTogether: 'ПРАЦЮЙМО РАЗОМ',
     retry: 'ПРОБІЛ — ЩЕ РАЗ',
     tapRetry: 'ТОРКНІТЬСЯ, ЩОБ ПОВТОРИТИ',
-    casesError: 'КЕЙСИ НЕДОСТУПНІ',
+    casesError: 'ПРОЄКТИ НЕДОСТУПНІ',
     casesErrorSub: 'СПРОБУЙТЕ ПІЗНІШЕ',
     prevLabel: 'Попередній проєкт',
     nextLabel: 'Наступний проєкт',
@@ -81,7 +81,7 @@ const STRINGS = {
     screenJump: 'Стрибок',
     screenRetry: 'Грати знову',
     liveCase: (n, i, t) => `Проєкт ${i} з ${t}: ${n}`,
-    liveIntro: (t) => `Наші кейси: ${t} проєктів. Оберіть стрілками.`,
+    liveIntro: (t) => `Проєкти: ${t}. Оберіть стрілками.`,
     liveGame: 'Режим гри. Натисніть пробіл, щоб почати.',
     liveOver: (s) => `Кінець гри. Ваш рахунок: ${s}.`,
     fallback: 'Інтерактивне 3D недоступне в цьому браузері.',
@@ -89,20 +89,16 @@ const STRINGS = {
 };
 
 // One script serves several sites; <main class="hero tvh" data-tv-site="…"> picks the wording.
-// personal: Jack Milka's own site (MLK.DESIGN, "my cases"); upwork: the same, but with no
+// personal: Jack Milka's own site (MLK.DESIGN); upwork: the same, but with no
 // contact anywhere: the orange button opens the CV and the game-over screen has no contact link.
 const SITE = document.querySelector('.hero.tvh')?.dataset.tvSite || 'studio';
 const PERSONAL = {
   en: {
     brand: 'MLK.DESIGN',
-    ourCases: 'MY CASES',
     contact: 'CONTACT ME',
-    liveIntro: (t) => `My cases: ${t} projects. Use the arrows to select one.`,
   },
   uk: {
     brand: 'MLK.DESIGN',
-    ourCases: 'МОЇ КЕЙСИ',
-    liveIntro: (t) => `Мої кейси: ${t} проєктів. Оберіть стрілками.`,
   },
 };
 const SITE_STRINGS = {
