@@ -1,24 +1,28 @@
 // MLK.STUDIO TV — pixel Endless Runner (side view, Chrome-Dino-style mechanics, own art).
-// Drawn on a 128 x 128 canvas with hard pixels; the TV screen scales it up without smoothing
-// and adds the CRT look. Physics and speed use delta time; obstacles and clouds are pooled.
+// Drawn on a GRID x GRID canvas (one pixel = one cell of the display matrix). The canvas holds
+// brightness only; the screen turns each lit pixel into the same amber dot as the text.
+// Physics and speed use delta time; obstacles and clouds are pooled.
 
-import { glyphRows } from './tv-screen.js?v=20261201b';
+import { glyphRows, GRID } from './tv-screen.js?v=20261201c';
 
-export const SIZE = 128;
-const GROUND_Y = 104;                 // top of the ground line
+export const SIZE = GRID;             // 160
+const GROUND_Y = 130;                 // top of the ground line
 const ROBOT_X = Math.round(SIZE * 0.17);
-const GRAVITY = 560;                  // px / s^2
-const JUMP_VELOCITY = 172;            // px / s  -> ~26 px high, ~0.61 s in the air
+const HUD_RIGHT = Math.round(SIZE * 0.88);
+const HUD_Y = 12;                     // same row as the CASES header
+const GRAVITY = 700;                  // px / s^2
+const JUMP_VELOCITY = 215;            // px / s  -> ~33 px high, ~0.61 s in the air
 const AIR_TIME = (2 * JUMP_VELOCITY) / GRAVITY;
-const START_SPEED = 62;               // px / s
-const MAX_SPEED = 150;
-const ACCEL = 1.25;                   // px / s per second
-const SCORE_PER_PX = 0.16;
+const START_SPEED = 78;               // px / s
+const MAX_SPEED = 188;
+const ACCEL = 1.55;                   // px / s per second
+const SCORE_PER_PX = 0.128;
 const HI_KEY = 'mlk-tv-runner-hi';
 
-const C_MAIN = '#ffd6a0';
-const C_DIM = '#c48a58';
-const C_EYE = '#fff6e6';
+// Brightness levels of the shared dot matrix (on / dim / off).
+const C_MAIN = '#ffffff';
+const C_DIM = '#707070';
+const C_EYE = '#ffffff';
 
 const sprite = (rows) => rows.map((r) => r.split(''));
 
@@ -26,11 +30,11 @@ const sprite = (rows) => rows.map((r) => r.split(''));
 const HEAD = [
   '.....#......',
   '....###.....',
-  '..########..',
-  '..#####EE#..',
-  '..#####EE#..',
-  '..########..',
-  '..########..',
+  '..hhhhhhhh..',
+  '..hhhhhEEh..',
+  '..hhhhhEEh..',
+  '..hhhhhhhh..',
+  '..hhhhhhhh..',
   '...######...',
   '..########..',
   '..#######.##',
@@ -99,11 +103,11 @@ export class PixelRunner {
   constructor({ onCrash } = {}) {
     this.canvas = document.createElement('canvas');
     this.canvas.width = this.canvas.height = SIZE;
-    this.ctx = this.canvas.getContext('2d');
+    this.ctx = this.canvas.getContext('2d', { willReadFrequently: true });
     this.ctx.imageSmoothingEnabled = false;
     this.onCrash = onCrash || (() => {});
     this.obstacles = Array.from({ length: 5 }, () => ({ active: false, type: 'chip', x: 0 }));
-    this.clouds = Array.from({ length: 3 }, (_, i) => ({ x: 20 + i * 48, y: 24 + (i % 2) * 8 }));
+    this.clouds = Array.from({ length: 3 }, (_, i) => ({ x: 24 + i * 58, y: 30 + (i % 2) * 9 }));
     try {
       this.hi = Number.parseInt(localStorage.getItem(HI_KEY) || '0', 10) || 0;
     } catch {
@@ -174,7 +178,7 @@ export class PixelRunner {
         c.x -= move * 0.25;
         if (c.x < -16) {
           c.x = SIZE + Math.random() * 40;
-          c.y = 22 + Math.random() * 12;
+          c.y = 28 + Math.random() * 14;
         }
       }
       this.spawn(move);
@@ -267,9 +271,9 @@ export class PixelRunner {
     // HUD: HI 00100 00036
     const hi = `HI ${String(this.hi).padStart(5, '0')}`;
     const cur = String(this.score).padStart(5, '0');
-    const hudX = SIZE - 10 - ((hi.length + 1 + cur.length) * 6 - 1);
-    this.text(hi, hudX, 10, C_DIM);
-    this.text(cur, hudX + (hi.length + 1) * 6, 10, C_MAIN);
+    const hudX = HUD_RIGHT - ((hi.length + 1 + cur.length) * 6 - 1);
+    this.text(hi, hudX, HUD_Y, C_DIM);
+    this.text(cur, hudX + (hi.length + 1) * 6, HUD_Y, C_MAIN);
 
     for (const c of this.clouds) this.blit(CLOUD, c.x, c.y, { '#': C_DIM });
 
@@ -302,7 +306,7 @@ export class PixelRunner {
     else if (!this.grounded) frame = ROBOT.jump;
     else frame = ROBOT[RUN_CYCLE[Math.floor(this.anim) % RUN_CYCLE.length]];
     const top = GROUND_Y - ROBOT_H - Math.round(this.y) + (this.state === 'over' ? 1 : 0);
-    this.blit(frame, ROBOT_X, top, { '#': C_MAIN, E: C_EYE, x: '#3a2416' });
+    this.blit(frame, ROBOT_X, top, { '#': C_MAIN, h: '#8a8a8a', E: C_EYE, x: '#000000' });
     g.globalAlpha = 1;
   }
 }

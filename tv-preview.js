@@ -6,14 +6,14 @@
 // transitions, language switch) is the production app.js, untouched.
 
 import * as THREE from 'three';
-import { TVScreen } from './assets/js/tv-screen.js?v=20261201b';
-import { PixelRunner } from './assets/js/tv-runner.js?v=20261201b';
+import { TVScreen, GRID } from './assets/js/tv-screen.js?v=20261201c';
+import { PixelRunner } from './assets/js/tv-runner.js?v=20261201c';
 
 const MOBILE_QUERY = window.matchMedia('(max-width: 800px)');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarsePointer = window.matchMedia('(hover: none), (pointer: coarse)').matches;
 const STATE_KEY = 'mlk-tv-state';
-const ASSET_VERSION = '20261201b';
+const ASSET_VERSION = '20261201c';
 
 const STRINGS = {
   en: {
@@ -27,7 +27,7 @@ const STRINGS = {
     contact: 'CONTACT US',
     startGame: 'START GAME',
     pressSpace: 'PRESS SPACE',
-    tapToStart: 'TAP THE SCREEN',
+    tapToStart: 'TAP TO START',
     go: 'GO!',
     score: 'SCORE',
     coins: 'COINS',
@@ -62,7 +62,7 @@ const STRINGS = {
     contact: 'ЗВ’ЯЗАТИСЯ',
     startGame: 'ПОЧАТИ ГРУ',
     pressSpace: 'НАТИСНІТЬ ПРОБІЛ',
-    tapToStart: 'ТОРКНІТЬСЯ ЕКРАНА',
+    tapToStart: 'ТОРКНІТЬСЯ',
     go: 'ВПЕРЕД!',
     score: 'РАХУНОК',
     coins: 'МОНЕТИ',
@@ -155,7 +155,6 @@ const app = {
   heroVisible: true,
 };
 
-const S = () => app.screen.size;
 const isGameState = (state) => Boolean(state && state.startsWith('GAME'));
 
 function clearTimers() {
@@ -179,72 +178,85 @@ function announce(text) {
   if (live) live.textContent = text;
 }
 
+// Screen layout on the shared dot matrix (cells of a GRID x GRID lattice). One interface band
+// from 12 % to 88 % of the glass: the logo starts at its left edge, the counter ends at its
+// right edge, and the corner marks sit exactly on those two verticals.
+const UI = {
+  left: Math.round(GRID * 0.12),       // 19
+  right: Math.round(GRID * 0.88),      // 141
+  headerY: 12,
+  marks: { x0: Math.round(GRID * 0.12), x1: Math.round(GRID * 0.88), y0: 27, y1: 117 },
+  title: { x: 25, y: 33, w: 110, h: 78 },
+  footerY: 124,
+  game: { x: 20, y: 50, w: 120, h: 56 },
+};
+
 function header(right) {
   const s = app.screen;
-  s.text('hdrL', t('brand'), S() * 0.075, S() * 0.07, { align: 'left', alpha: 0.9 });
-  s.text('hdrR', right, S() * 0.925, S() * 0.07, { align: 'right', alpha: 0.9 });
+  s.text('hdrL', t('brand'), UI.left, UI.headerY, { align: 'left', bright: 0.9, phase: 'header' });
+  s.text('hdrR', right, UI.right, UI.headerY, { align: 'right', bright: 0.9, phase: 'header' });
 }
 
-const CASE_TITLE_BOX = () => ({ cx: S() / 2, cy: S() * 0.47, w: S() * 0.68, h: S() * 0.3 });
-const GAME_TITLE_BOX = () => ({ cx: S() / 2, cy: S() * 0.5, w: S() * 0.7, h: S() * 0.2 });
+function renderCases() {
+  const s = app.screen;
+  const total = app.cases ? pad(app.cases.length, 2) : '--';
+  s.clearLayers();
+  s.corners('marks', UI.marks);
+  if (app.casesError) {
+    header('-- / --');
+    s.title('title', t('casesError'), UI.title, { maxS: 2 });
+    s.text('sub', t('casesErrorSub'), GRID / 2, UI.footerY, { align: 'center', bright: 0.8 });
+    return;
+  }
+  if (app.index >= 0 && app.cases) {
+    const item = app.cases[app.index];
+    header(`${pad(app.index + 1, 2)} / ${total}`);
+    s.title('title', item.name, UI.title, { maxS: 3, action: 'view' });
+    s.text('sub', t('viewProject'), GRID / 2, UI.footerY, { align: 'center', action: 'view', underline: true });
+  } else {
+    header(`-- / ${total}`);
+    s.title('title', t('ourCases'), UI.title, { maxS: 3 });
+    s.text('sub', t('selectProject'), GRID / 2, UI.footerY, { align: 'center', bright: 0.9 });
+  }
+}
 
 function go(next, data = {}) {
   if (!STATES.includes(next)) throw new Error(`Unknown TV state ${next}`);
   const prev = app.state;
   const s = app.screen;
   clearTimers();
-  // The power-on sequence animates once; every later change of text is immediate.
-  if (prev && prev !== 'BOOT') s.instant = true;
   if (isGameState(prev) && !isGameState(next)) stopGame();
   app.state = next;
   stage.dataset.tvState = next.toLowerCase();
-  const total = app.cases ? pad(app.cases.length, 2) : '--';
+  s.gameLive = false;
 
   switch (next) {
     case 'BOOT': {
-      s.clearLayers();
-      s.setTitle('', { instant: true });
-      s.startNoise(0.55);
-      later(420, () => {
-        s.setTitle(t('brand'), { box: { cx: S() / 2, cy: S() * 0.43, w: S() * 0.7, h: S() * 0.12 }, maxCell: S() / 64, duration: 0.4 });
-        let dots = 0;
-        const tick = () => {
-          s.text('sub', `${t('loading')}${'.'.repeat(dots)}`.padEnd(t('loading').length + 3, ' '), S() / 2, S() * 0.6, { alpha: 0.85, instant: true });
-          dots = (dots + 1) % 4;
-          app.timers.push(setTimeout(tick, 160));
-        };
-        tick();
-      });
-      later(1000, () => {
+      // First power-on only: the matrix wakes up over the real interface underneath.
+      if (app.mode === 'game') {
+        ensureGame().reset();
+        s.setGame(app.runner.canvas, 1);
+        s.clearLayers();
+        s.title('title', coarsePointer ? t('tapToStart') : t('pressSpace'), UI.game, { maxS: 3, action: 'start' });
+      } else {
+        renderCases();
+      }
+      s.startBoot(1.5);
+      later(1500, () => {
         const proceed = () => (app.mode === 'game' ? go('GAME_INTRO') : (app.index >= 0 && app.cases ? go('CASES_SELECTED') : go('CASES_INTRO')));
         if (app.cases || app.casesError) proceed();
         else app.pending = proceed;
       });
       break;
     }
-    case 'CASES_INTRO': {
+    case 'CASES_INTRO':
       app.index = -1;
-      ['l1', 'l2', 'l3'].forEach((k) => s.clearLayer(k));
-      if (app.casesError) {
-        header('-- / --');
-        s.setTitle(t('casesError'), { box: CASE_TITLE_BOX(), maxCell: S() / 52 });
-        s.text('sub', t('casesErrorSub'), S() / 2, S() * 0.79, { alpha: 0.8 });
-      } else {
-        header(`-- / ${total}`);
-        s.setTitle(t('ourCases'), { box: CASE_TITLE_BOX() });
-        s.text('sub', t('selectProject'), S() / 2, S() * 0.79, { alpha: 0.9 });
-        announce(STRINGS[lang()].liveIntro(app.cases.length));
-      }
-      s.corners(true);
+      renderCases();
+      if (app.cases) announce(STRINGS[lang()].liveIntro(app.cases.length));
       break;
-    }
     case 'CASES_SELECTED': {
       const item = app.cases[app.index];
-      ['l1', 'l2', 'l3'].forEach((k) => s.clearLayer(k));
-      header(`${pad(app.index + 1, 2)} / ${total}`);
-      s.setTitle(item.name, { box: CASE_TITLE_BOX() });
-      s.text('sub', t('viewProject'), S() / 2, S() * 0.79, { alpha: 0.95, action: 'view', underline: true });
-      s.corners(true);
+      renderCases();
       if (viewLink) {
         viewLink.href = item.url;
         viewLink.hidden = false;
@@ -257,10 +269,10 @@ function go(next, data = {}) {
       const runner = ensureGame();
       runner.reset();
       runner.dim = 1;
+      runner.draw();
       s.setGame(runner.canvas, 1);
       s.clearLayers();
-      s.setTitle(t('startGame'), { box: GAME_TITLE_BOX(), maxCell: S() / 40 });
-      s.text('sub', coarsePointer ? t('tapToStart') : t('pressSpace'), S() / 2, S() * 0.875, { alpha: 0.95, action: 'start' });
+      s.title('title', coarsePointer ? t('tapToStart') : t('pressSpace'), UI.game, { maxS: 3, action: 'start' });
       announce(t('liveGame'));
       break;
     }
@@ -268,33 +280,30 @@ function go(next, data = {}) {
       const runner = ensureGame();
       runner.reset();
       runner.dim = 1;
+      runner.draw();
       s.setGame(runner.canvas, 1);
       s.clearLayers();
-      const steps = ['3', '2', '1', t('go')];
-      steps.forEach((label, i) => {
-        later(i * 560, () => {
-          s.setTitle(label, { box: GAME_TITLE_BOX(), maxCell: S() / 28, instant: true });
-          s.popTitle(0.32);
-        });
+      ['3', '2', '1', t('go')].forEach((label, i, all) => {
+        later(i * 560, () => s.title('title', label, UI.game, { maxS: label.length > 1 ? 3 : 5 }));
+        if (i === all.length - 1) later(all.length * 560 - 160, () => go('GAME_RUNNING'));
       });
-      later(steps.length * 560 - 160, () => go('GAME_RUNNING'));
       break;
     }
-    case 'GAME_RUNNING': {
-      s.setTitle('', { instant: true });
+    case 'GAME_RUNNING':
       s.clearLayers();
+      s.gameLive = true;
       app.runner.start();
       break;
-    }
     case 'GAME_OVER': {
       const score = data.score ?? app.runner?.score ?? 0;
-      app.runner.dim = 0.32;
+      app.runner.dim = 0.3;
       app.runner.draw();
       s.setGame(app.runner.canvas, 1);
-      s.setTitle(t('gameOver'), { box: { cx: S() / 2, cy: S() * 0.3, w: S() * 0.7, h: S() * 0.16 }, maxCell: S() / 44 });
-      s.text('l1', `${t('yourScore')}: ${pad(score, 5)}`, S() / 2, S() * 0.45, { alpha: 0.95 });
-      s.text('l2', t('workTogether'), S() / 2, S() * 0.57, { alpha: 1, action: 'contact', underline: true, scale: 1.08 });
-      s.text('l3', coarsePointer ? t('tapRetry') : t('retry'), S() / 2, S() * 0.875, { alpha: 0.75, action: 'retry' });
+      s.clearLayers();
+      s.title('title', t('gameOver'), { x: 20, y: 34, w: 120, h: 22 }, { maxS: 2 });
+      s.text('l1', `${t('yourScore')}: ${pad(score, 5)}`, GRID / 2, 66, { align: 'center', bright: 0.95 });
+      s.text('l2', t('workTogether'), GRID / 2, 82, { align: 'center', action: 'contact', underline: true });
+      s.text('l3', coarsePointer ? t('tapRetry') : t('retry'), GRID / 2, 140, { align: 'center', bright: 0.75, action: 'retry' });
       app.overAt = performance.now();
       announce(STRINGS[lang()].liveOver(score));
       break;
@@ -388,13 +397,7 @@ function screenAction(kind) {
 
 function canvasAction(uv) {
   if (!uv) return null;
-  const x = uv.x * S();
-  const y = uv.y * S();
-  const action = app.screen.hitTest(x, y);
-  if (app.state === 'CASES_SELECTED' && !action && app.screen.titleRect) {
-    const r = app.screen.titleRect;
-    if (x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h) return 'view';
-  }
+  const action = app.screen.hitTest(uv.x, uv.y);
   if (app.state === 'GAME_INTRO' || app.state === 'GAME_RUNNING') return 'screen';
   if (app.state === 'GAME_OVER') return action || 'retry';
   return action;
@@ -543,7 +546,7 @@ async function init() {
     return;
   }
 
-  app.screen = new TVScreen({ size: MOBILE_QUERY.matches ? 768 : 1024, reducedMotion });
+  app.screen = new TVScreen({ size: MOBILE_QUERY.matches ? 640 : 960, reducedMotion });
   const screenTexture = new THREE.CanvasTexture(app.screen.canvas);
 
   try {
@@ -611,7 +614,14 @@ async function init() {
   }
 
   app.tv.setMode(app.mode, true);
+  // Button labels use the site's Noto Sans; wait for it so no fallback font is painted.
+  try {
+    await document.fonts.load('300 64px "Noto Sans"');
+  } catch {
+    // The label still draws; it is redrawn when the font arrives.
+  }
   refreshLabels();
+  document.fonts?.addEventListener?.('loadingdone', () => refreshLabels());
   bindControls();
   stage.classList.add('is-ready');
 
@@ -619,10 +629,7 @@ async function init() {
   app.tv.onTick((dt) => {
     let busy = false;
     // The runner only steps while running; on the other game screens it is a still frame.
-    if (app.runner && app.state === 'GAME_RUNNING') {
-      app.runner.update(dt);
-      app.screen.dirty = true;
-    }
+    if (app.runner && app.state === 'GAME_RUNNING') app.runner.update(dt);
     if (app.screen.update(dt)) {
       screenTexture.needsUpdate = true;
       busy = true;
@@ -652,19 +659,13 @@ async function init() {
   await Promise.race([casesPromise, new Promise((r) => setTimeout(r, 2500))]);
   if (app.cases && app.index >= app.cases.length) app.index = -1;
 
-  if (restored && !reducedMotion) {
-    // Coming back from a language switch: a short power-on, not the full boot.
-    app.screen.startNoise(0.25);
-    setTimeout(() => restoreState(), 260);
-  } else if (reducedMotion) {
-    restoreState();
-  } else {
-    go('BOOT');
-  }
+  // The matrix boot runs on the first visit of the session only; a language reload or a
+  // return visit restores the screen directly.
+  if (restored || reducedMotion) restoreState();
+  else go('BOOT');
 }
 
 function restoreState() {
-  app.screen.instant = true;
   if (app.mode === 'game') go('GAME_INTRO');
   else if (app.index >= 0 && app.cases) go('CASES_SELECTED');
   else go('CASES_INTRO');

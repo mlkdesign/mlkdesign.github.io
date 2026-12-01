@@ -8,12 +8,12 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 
 const INTERACTIVE = ['btn_prev', 'btn_next', 'switch_track', 'switch_knob', 'btn_contact', 'screen'];
-const BODY_HEIGHT = 1.19;          // feet + body, model units (body width = 1)
-const FRONT_Z = 0.39;              // front plane used for framing
-const SCREEN_SIZE = 0.66;
-const KNOB_TRAVEL = 0.147;
-const MAX_TILT_X = THREE.MathUtils.degToRad(5);
-const MAX_TILT_Y = THREE.MathUtils.degToRad(8);
+const BODY_HEIGHT = 1.148;         // feet + body, model units (body width = 1)
+const FRONT_Z = 0.37;              // front plane used for framing
+const SCREEN_SIZE = 0.68;
+const KNOB_TRAVEL = 0.162;
+const MAX_TILT_X = THREE.MathUtils.degToRad(6);
+const MAX_TILT_Y = THREE.MathUtils.degToRad(10);
 const PRESS_DEPTH = 0.005;         // ~2 mm on a 40 cm wide set
 const PRESS_MS = 75;
 const RELEASE_MS = 120;
@@ -137,37 +137,59 @@ function makeShadowTexture() {
   return tex;
 }
 
-// Label decals drawn in the site font with tracking, so they localise without a new model.
-function drawLabel(canvas, text, { color, size, tracking = 0.16, weight = 300 }) {
+// Label decals in the site's Noto Sans (assets/fonts/NotoSans-300.woff2), drawn at high
+// resolution with tracking. A thin stroke of the same colour gives the slightly heavier
+// look of the reference without switching to another font.
+const LABEL_FONT = '"Noto Sans"';
+function drawLabel(canvas, text, { color, size = 0.5, tracking = 0.12, weight = 300, stroke = 0.055 }) {
   const g = canvas.getContext('2d');
   g.clearRect(0, 0, canvas.width, canvas.height);
   if (!text) return;
-  const font = `${weight} ${size}px "Noto Sans", "Helvetica Neue", Arial, sans-serif`;
-  g.font = font;
+  const px = Math.round(canvas.height * size);
+  g.font = `${weight} ${px}px ${LABEL_FONT}`;
   g.fillStyle = color;
   g.strokeStyle = color;
-  g.lineWidth = size * 0.045;
-  g.textBaseline = 'middle';
+  g.lineWidth = px * stroke;
+  g.lineJoin = 'round';
+  g.textBaseline = 'alphabetic';
   const chars = Array.from(text.toLocaleUpperCase());
-  const spacing = size * tracking;
+  const spacing = px * tracking;
   const widths = chars.map((ch) => g.measureText(ch).width);
-  let total = widths.reduce((a, b) => a + b, 0) + spacing * (chars.length - 1);
-  let scale = 1;
-  const maxW = canvas.width * 0.86;
-  if (total > maxW) {
-    scale = maxW / total;
-    total = maxW;
-  }
-  g.save();
-  g.translate(canvas.width / 2 - total / 2, canvas.height / 2 + size * 0.04);
-  g.scale(scale, 1);
-  let x = 0;
+  const total = widths.reduce((a, b) => a + b, 0) + spacing * (chars.length - 1);
+  const metrics = g.measureText('H');
+  const capHeight = metrics.actualBoundingBoxAscent || px * 0.714;
+  let x = (canvas.width - total) / 2;
+  const y = (canvas.height + capHeight) / 2;
   chars.forEach((ch, i) => {
-    g.fillText(ch, x, 0);
-    g.strokeText(ch, x, 0);
+    g.fillText(ch, x, y);
+    g.strokeText(ch, x, y);
     x += widths[i] + spacing;
   });
-  g.restore();
+}
+
+// Soft contact shadow for a control: a blurred rounded rectangle.
+function makeContactShadow(aspect) {
+  const h = 64;
+  const w = Math.round(h * aspect);
+  const c = document.createElement('canvas');
+  c.width = w + 48;
+  c.height = h + 48;
+  const g = c.getContext('2d');
+  g.filter = 'blur(9px)';
+  g.fillStyle = 'rgba(0, 0, 0, 1)';
+  const r = 14;
+  const x = 24;
+  const y = 28;
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.fill();
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return { tex, scaleX: c.width / w, scaleY: c.height / h };
 }
 
 // Studio reflections: the Poly Haven HDRI as a dimmed dome plus soft boxes placed where the
@@ -311,12 +333,12 @@ export class TVController {
       tv_button: { color: '#3b2d25', metalness: 0.45, roughness: 0.4, env: 0.95 },
       tv_switch_track: { color: '#2b211c', metalness: 0.4, roughness: 0.45, env: 0.85 },
       tv_switch_knob: { color: '#8e7a6c', metalness: 0.55, roughness: 0.36, env: 1.0 },
-      tv_contact: { color: '#ff6500', metalness: 0.0, roughness: 0.25, env: 0.6, emissive: '#ff5a00', emissiveIntensity: 0.35 },
+      tv_contact: { color: '#ff6a00', metalness: 0.0, roughness: 0.25, env: 0.3, emissive: '#ff7000', emissiveIntensity: 0.78, exact: true },
       tv_icon: { color: '#f2e8dc', metalness: 0.0, roughness: 0.5, env: 0.5, emissive: '#f2e8dc', emissiveIntensity: 0.18 },
       tv_rubber: { color: '#1a1411', metalness: 0.0, roughness: 0.7, env: 0.4 },
       tv_screw: { color: '#a8866c', metalness: 0.9, roughness: 0.32, env: 0.9 },
       tv_vent: { color: '#0b0806', metalness: 0.2, roughness: 0.8, env: 0.2 },
-      tv_podium: { color: podiumTex ? '#ffffff' : '#211b18', map: podiumTex, repeat: 0.5, metalness: 0.55, roughness: 0.5, env: 0.55, normal: 0.03 },
+      tv_podium: { color: podiumTex ? '#ffffff' : '#211b18', map: podiumTex, repeat: 0.5, metalness: 0.5, roughness: 0.58, env: 0.5, normal: 0.03 },
     };
     const seen = new Set();
     this.model.traverse((obj) => {
@@ -339,6 +361,8 @@ export class TVController {
         mat.emissive.set(t.emissive);
         mat.emissiveIntensity = t.emissiveIntensity;
       }
+      // The CTA keeps its exact brand orange: film tone mapping would desaturate it.
+      if (t.exact) mat.toneMapped = false;
       if (t.normal) {
         mat.roughnessMap = maps.roughness;
         mat.normalMap = maps.normal;
@@ -369,6 +393,7 @@ export class TVController {
     this.setupScreen(screenTexture);
     this.addShadow();
     this.addLabels();
+    this.addControlShadows();
     this.layout();
 
     await Promise.race([envPromise, new Promise((r) => setTimeout(r, 1500))]);
@@ -380,7 +405,9 @@ export class TVController {
     const screen = this.parts.screen;
     const mesh = screen.isMesh ? screen : screen.children.find((c) => c.isMesh);
     screenTexture.colorSpace = THREE.SRGBColorSpace;
-    screenTexture.anisotropy = 4;
+    screenTexture.anisotropy = 8;
+    screenTexture.generateMipmaps = false;   // keep every dot crisp: no mip blur
+    screenTexture.minFilter = THREE.LinearFilter;
     // glTF UVs have v = 0 at the top of the glass, which matches canvas rows directly.
     screenTexture.flipY = false;
     const mat = new THREE.MeshPhysicalMaterial({
@@ -447,11 +474,11 @@ uniform float uFlicker;`)
     const bbox = (name) => new THREE.Box3().setFromObject(this.parts[name]);
     const make = (key, parentName, x, y, w, h, z) => {
       const canvas = document.createElement('canvas');
-      canvas.width = 512;
-      canvas.height = Math.round((512 * h) / w);
+      canvas.height = 192;
+      canvas.width = Math.round((192 * w) / h);
       const tex = new THREE.CanvasTexture(canvas);
       tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = 4;
+      tex.anisotropy = 8;
       const mesh = new THREE.Mesh(
         new THREE.PlaneGeometry(w, h),
         new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }),
@@ -468,19 +495,37 @@ uniform float uFlicker;`)
     const contact = bbox('btn_contact');
     const cy = (track.min.y + track.max.y) / 2;
     const half = (track.max.x - track.min.x) / 2;
-    make('game', 'switch_track', this.trackCenterX - half / 2, cy, half, 0.062, knob.max.z + 0.0009);
-    make('cases', 'switch_track', this.trackCenterX + half / 2, cy, half, 0.062, knob.max.z + 0.0009);
+    const h = (track.max.y - track.min.y) * 0.8;
+    make('game', 'switch_track', this.trackCenterX - half / 2, cy, half, h, knob.max.z + 0.0009);
+    make('cases', 'switch_track', this.trackCenterX + half / 2, cy, half, h, knob.max.z + 0.0009);
     make('contact', 'btn_contact', (contact.min.x + contact.max.x) / 2, (contact.min.y + contact.max.y) / 2,
-      contact.max.x - contact.min.x, 0.062, contact.max.z + 0.0006);
+      contact.max.x - contact.min.x, h, contact.max.z + 0.0006);
+  }
+
+  // Contact shadows on the panel floor, darker while a control is pressed.
+  addControlShadows() {
+    this.shadows = {};
+    ['btn_prev', 'btn_next', 'switch_track', 'btn_contact'].forEach((name) => {
+      const box = new THREE.Box3().setFromObject(this.parts[name]);
+      const w = box.max.x - box.min.x;
+      const h = box.max.y - box.min.y;
+      const { tex, scaleX, scaleY } = makeContactShadow(w / h);
+      const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0.55, toneMapped: false });
+      const plane = new THREE.Mesh(new THREE.PlaneGeometry(w * scaleX, h * scaleY), mat);
+      plane.position.set((box.min.x + box.max.x) / 2, (box.min.y + box.max.y) / 2 - 0.004, box.min.z + 0.0015);
+      plane.renderOrder = 1;
+      this.root.add(plane);
+      this.shadows[name] = mat;
+    });
   }
 
   setLabels({ game, cases, contact, mode }) {
     if (!this.labels.game) return;
-    const on = '#f7efe6';
-    const off = 'rgba(226, 214, 202, 0.58)';
-    drawLabel(this.labels.game.canvas, game, { color: mode === 'game' ? on : off, size: 88, tracking: 0.2, weight: 300 });
-    drawLabel(this.labels.cases.canvas, cases, { color: mode === 'cases' ? on : off, size: 88, tracking: 0.2, weight: 300 });
-    drawLabel(this.labels.contact.canvas, contact, { color: '#ffffff', size: 92, tracking: 0.16, weight: 300 });
+    const on = '#f4ece2';
+    const off = 'rgba(222, 210, 198, 0.6)';
+    drawLabel(this.labels.game.canvas, game, { color: mode === 'game' ? on : off });
+    drawLabel(this.labels.cases.canvas, cases, { color: mode === 'cases' ? on : off });
+    drawLabel(this.labels.contact.canvas, contact, { color: '#ffffff', size: 0.44, tracking: 0.13, stroke: 0.075 });
     Object.values(this.labels).forEach((l) => { l.tex.needsUpdate = true; });
     this.needsRender = true;
   }
@@ -675,6 +720,7 @@ uniform float uFlicker;`)
     // Parallax: the TV looks towards the cursor while it is over the hero, then settles back.
     window.addEventListener('pointermove', (event) => {
       if (event.pointerType !== 'mouse' || this.isMobile() || this.reducedMotion || !this.tvCenter) return;
+      if (this.down) return;            // hold the angle while a control is pressed
       const hero = this.hero.getBoundingClientRect();
       const inside = event.clientX >= hero.left && event.clientX <= hero.right
         && event.clientY >= hero.top && event.clientY <= hero.bottom;
@@ -766,6 +812,8 @@ uniform float uFlicker;`)
       this.parts.switch_knob.position.z = this.parts.switch_knob.userData.baseZ - p.v * PRESS_DEPTH;
     }
     const isContact = name === 'btn_contact';
+    const shadow = this.shadows?.[name];
+    if (shadow) shadow.opacity = 0.55 + 0.3 * p.v;
     obj.traverse((m) => {
       if (!m.isMesh || m.userData.label || !m.userData.baseColor) return;
       // Pressed: the top bevel catches less light and the part sits deeper in its shadow.
