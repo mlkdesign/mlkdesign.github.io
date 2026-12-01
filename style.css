@@ -769,8 +769,7 @@ h1 {
   transition: none;
 }
 
-.hero h1 .char.is-scrambling,
-.team-title .char.is-scrambling {
+[data-reveal] .char.is-scrambling {
   inline-size: var(--scramble-char-width);
   text-align: center;
 }

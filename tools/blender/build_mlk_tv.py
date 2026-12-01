@@ -43,7 +43,7 @@ GLASS_EDGE = YF + 0.062
 # Control panel: a recessed dark surface, no outline.
 TRAY_W, TRAY_H = 0.90, 0.147
 TRAY_ZC = Z0 + 0.047 + TRAY_H / 2
-TRAY_FLOOR = YF + 0.016
+TRAY_FLOOR = YF + 0.03          # deeper recess: the panel reads as sunk into the shell
 BTN_H = 0.079
 BTN_R = 0.016        # one corner radius for every control (reference ~14 px)
 BTN_BEVEL = 0.004    # small, mechanical bevel
@@ -106,7 +106,7 @@ def material(name, color, metallic, roughness, emission=None, strength=0.0):
 material('tv_body', '#463024', 0.75, 0.38)
 material('tv_frame', '#b7886a', 0.65, 0.32)
 material('tv_tunnel', '#6a4a37', 0.7, 0.36)
-material('tv_tray', '#332720', 0.4, 0.45)
+material('tv_tray', '#1c1410', 0.35, 0.5)
 material('tv_well', '#0b0807', 0.0, 0.85)
 material('tv_button', '#3d2e26', 0.55, 0.38)
 material('tv_switch_track', '#2c221d', 0.6, 0.4)
@@ -451,11 +451,6 @@ def build_controls():
                                          (sx + KNOB_TRAVEL / 2 - 0.003, zc), back_bevel=0.001)
     parts['btn_contact'] = button('btn_contact', 0.315, 0.247, 'tv_contact')
 
-    seps = []
-    for x in (-0.214, 0.165):
-        seps.append(rounded_block('sep', 0.003, 0.088, TRAY_FLOOR - 0.0015, TRAY_FLOOR, 0.0014, 0.0008, 'tv_frame',
-                                  (x, zc)))
-    parts['separators'] = join(seps, 'tv_separators')
     return parts
 
 
@@ -541,7 +536,7 @@ body = join([body, back_parts[0]], 'tv_body')
 vents = join([back_parts[1], back_parts[3], glass_back], 'tv_vents')
 screws = join(back_parts[4] + [back_parts[2]], 'tv_hardware')
 
-static = [body, frame, vents, screws, feet, podium, controls['tray'], controls['separators']]
+static = [body, frame, vents, screws, feet, podium, controls['tray']]
 interactive = [screen_obj, controls['btn_prev'], controls['btn_next'], controls['switch_track'],
                controls['switch_knob'], controls['btn_contact']]
 
@@ -583,6 +578,7 @@ def export(path):
         export_lights=False,
         export_texcoords=True,
         export_normals=True,
+        export_meshopt_compression_enable=True,   # decoded in three.js by MeshoptDecoder
     )
     print('exported', path, os.path.getsize(path), 'bytes')
 

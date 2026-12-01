@@ -770,6 +770,45 @@ document.querySelectorAll('[data-reveal]').forEach((element) => {
   }
 });
 
+// Reveal headings shuffle their letters under the cursor, as on the home page.
+const scrambleCharacters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&$@/\\<>*';
+const activeScrambles = new Map();
+const stopScramble = (char) => {
+  const timers = activeScrambles.get(char);
+  if (timers) {
+    clearInterval(timers.intervalId);
+    clearTimeout(timers.timeoutId);
+    activeScrambles.delete(char);
+  }
+  if (char.dataset.original !== undefined) char.textContent = char.dataset.original;
+  char.classList.remove('is-scrambling');
+  char.style.removeProperty('--scramble-char-width');
+};
+const startScramble = (char) => {
+  if (prefersReducedMotion || !char.textContent || /^\s+$/.test(char.textContent)) return;
+  if (char.dataset.original === undefined) char.dataset.original = char.textContent;
+  stopScramble(char);
+  char.style.setProperty('--scramble-char-width', `${char.getBoundingClientRect().width}px`);
+  char.classList.add('is-scrambling');
+  const lower = /^[a-zа-яіїєґ]$/.test(char.dataset.original);
+  const update = () => {
+    const next = scrambleCharacters[Math.floor(Math.random() * scrambleCharacters.length)];
+    char.textContent = lower ? next.toLowerCase() : next;
+  };
+  update();
+  activeScrambles.set(char, { intervalId: setInterval(update, 45), timeoutId: setTimeout(() => stopScramble(char), 600) });
+};
+if (pointerFine) {
+  document.querySelectorAll('h1[data-reveal], h2[data-reveal]').forEach((title) => {
+    title.addEventListener('mouseover', (event) => {
+      if (event.target instanceof HTMLElement && event.target.classList.contains('char')) startScramble(event.target);
+    });
+    title.addEventListener('mouseout', (event) => {
+      if (event.target instanceof HTMLElement && event.target.classList.contains('char')) stopScramble(event.target);
+    });
+  });
+}
+
 const createPageTransition = () => {
   const transition = document.createElement('div');
   transition.className = 'page-transition';

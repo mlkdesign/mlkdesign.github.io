@@ -1055,7 +1055,8 @@ const setupScramble = (title) => {
   });
 };
 
-document.querySelectorAll('.hero h1[data-reveal], .team-title[data-reveal]').forEach(setupScramble);
+// Every reveal heading on the page shuffles its letters under the cursor.
+document.querySelectorAll('h1[data-reveal], h2[data-reveal]').forEach(setupScramble);
 
 scrambleMotionQuery.addEventListener('change', (event) => {
   if (!event.matches) return;
@@ -1228,9 +1229,11 @@ let desktopScrollActive = false;
 
 let lastHeroFrameTime = 0;
 
+const heroCoveredByForm = () => document.body.classList.contains('form-open');
+
 const renderLoop = (now) => {
   heroRenderFrame = 0;
-  if (!webglReady || !heroInView || desktopScrollActive) return;
+  if (!webglReady || !heroInView || desktopScrollActive || heroCoveredByForm()) return;
 
   smoothedMouse.x += (targetMouse.x - smoothedMouse.x) * 0.06;
   smoothedMouse.y += (targetMouse.y - smoothedMouse.y) * 0.06;
@@ -1257,6 +1260,11 @@ const startHeroRender = () => {
     heroRenderFrame = requestAnimationFrame(renderLoop);
   }
 };
+
+// Resume the background as soon as the request form closes.
+new MutationObserver(() => {
+  if (!heroCoveredByForm()) startHeroRender();
+}).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
 new IntersectionObserver(([entry]) => {
   heroInView = entry.isIntersecting;
@@ -2932,9 +2940,16 @@ if (formModal) {
     }
   });
 
-  // Load Turnstile only when the request modal is opened.
+  // Turnstile: the script loads after the modal has finished opening, and the widget is
+  // rendered in execute mode, so no verification runs (and nothing competes with the modal
+  // animation) until the visitor actually sends the form. If Cloudflare needs an interaction
+  // the widget appears in place; otherwise it stays invisible.
   let turnstileId = null;
   let turnstileLoading = null;
+  let tokenWaiters = [];
+  const settleToken = (token) => {
+    tokenWaiters.splice(0).forEach((resolve) => resolve(token));
+  };
   const ensureTurnstile = () => {
     if (turnstileLoading) return turnstileLoading;
     turnstileLoading = new Promise((resolve, reject) => {
@@ -2945,7 +2960,15 @@ if (formModal) {
         try {
           turnstileId = window.turnstile.render('#request-turnstile', {
             sitekey: requestForm.dataset.turnstileSitekey,
-            action: 'project_request', theme: 'auto', size: 'flexible',
+            action: 'project_request',
+            theme: 'auto',
+            size: 'flexible',
+            execution: 'execute',
+            appearance: 'interaction-only',
+            callback: (token) => settleToken(token),
+            'error-callback': () => settleToken(null),
+            'expired-callback': () => settleToken(null),
+            'timeout-callback': () => settleToken(null),
           });
           resolve();
         } catch (error) { script.remove(); turnstileLoading = null; reject(error); }
@@ -2955,10 +2978,25 @@ if (formModal) {
     });
     return turnstileLoading;
   };
+  const getTurnstileToken = async () => {
+    await ensureTurnstile();
+    const existing = window.turnstile?.getResponse(turnstileId);
+    if (existing) return existing;
+    return new Promise((resolve) => {
+      tokenWaiters.push(resolve);
+      const timer = window.setTimeout(() => settleToken(null), 30000);
+      tokenWaiters.push(() => window.clearTimeout(timer));
+      try {
+        window.turnstile.execute(turnstileId);
+      } catch {
+        settleToken(null);
+      }
+    });
+  };
   document.querySelectorAll('[data-open-form]').forEach((trigger) => {
-    trigger.addEventListener('click', () => ensureTurnstile().catch(() => {
-      setRequestStatus(UI_TRANSLATIONS[activeLanguage].formVerification, 'error');
-    }));
+    trigger.addEventListener('click', () => {
+      window.setTimeout(() => ensureTurnstile().catch(() => {}), MODAL_TRANSITION_MS + 150);
+    });
   });
 
   formClose?.addEventListener('click', () => closeFormModal());
@@ -2975,10 +3013,14 @@ if (formModal) {
       return;
     }
 
-    const token = turnstileId !== null && window.turnstile?.getResponse(turnstileId);
+    requestSubmitting = true;
+    setRequestButtonLabel(strings.formSending);
+    const token = await getTurnstileToken().catch(() => null);
+    requestSubmitting = false;
     if (!token) {
+      setRequestButtonLabel(strings.formRequest);
       setRequestStatus(strings.formVerification, 'error');
-      ensureTurnstile().catch(() => {});
+      if (turnstileId !== null) window.turnstile?.reset(turnstileId);
       return;
     }
     const submission = new FormData(requestForm);

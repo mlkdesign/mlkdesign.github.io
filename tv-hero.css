@@ -1,0 +1,282 @@
+/* MLK.STUDIO — first screen with the interactive 3D TV. Scoped to .tvh.
+   Composition (desktop): the TV stands in the centre on its podium; social tiles sit on the
+   page grid to its left and right; "start your project" and the headline run along the
+   bottom (the original hero-top). One grid cell = --tvh-cell. */
+
+.tvh {
+  --tvh-cell: clamp(56px, 6.5vw, 128px);
+  --tvh-grid-top: calc(var(--tvh-cell) * 0.67);
+  position: relative;
+  min-height: max(100svh, calc(var(--tvh-cell) * 9.6));
+  height: auto;
+  background: #0b0b0b;
+  overflow: hidden;
+}
+
+/* Page grid: thin lines like the Team block, one line through the centre of the page. */
+.tvh-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 100%),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 100%);
+  background-size: var(--tvh-cell) var(--tvh-cell);
+  background-position:
+    calc(50% + var(--tvh-cell) / 2) var(--tvh-grid-top),
+    calc(50% + var(--tvh-cell) / 2) var(--tvh-grid-top);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 62%, transparent 84%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 62%, transparent 84%);
+}
+
+/* Empty cells light up under the cursor and fade out slowly, as in the Team block. */
+.tvh-cell {
+  position: absolute;
+  width: var(--tvh-cell);
+  height: var(--tvh-cell);
+  background: rgba(255, 255, 255, 0.05);
+  opacity: 0;
+  transition: opacity 1s var(--ease);
+  pointer-events: none;
+}
+
+.tvh-cell.is-lit {
+  opacity: 1;
+  transition-duration: 0.15s;
+}
+
+/* The 3D TV: a canvas only as wide as the TV and podium need (7.2 cells), centred. */
+.tvh-stage {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - var(--tvh-cell) * 3.6);
+  width: calc(var(--tvh-cell) * 7.2);
+  z-index: 4;
+}
+
+.tvh-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  opacity: 0;
+  transition: opacity 0.9s var(--ease);
+  /* The podium dissolves into the page background below the TV: its foot is never visible. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--tvh-cell) * 6.75), transparent calc(var(--tvh-cell) * 7.9));
+  mask-image: linear-gradient(to bottom, #000 calc(var(--tvh-cell) * 6.75), transparent calc(var(--tvh-cell) * 7.9));
+}
+
+.tvh-stage.is-ready .tvh-canvas {
+  opacity: 1;
+}
+
+/* Keyboard mirrors of the physical controls: invisible, placed over the 3D parts, visible
+   only as a focus ring. Pointer input goes to the canvas (raycasting). */
+.tvh-controls {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.tvh-hit {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: transparent;
+  font-size: 1px;
+  overflow: hidden;
+}
+
+.tvh-hit--switch button {
+  flex: 1 1 50%;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: transparent;
+  font-size: 1px;
+}
+
+/* style.css removes outlines with !important, so the keyboard ring is a box-shadow. */
+.tvh-hit:focus-visible,
+.tvh-hit--switch button:focus-visible {
+  box-shadow: 0 0 0 2px #0b0b0b, 0 0 0 4px #ff7a1a;
+}
+
+.tvh-hit--screen:focus-visible,
+.tvh-hit--view:focus-visible {
+  box-shadow: inset 0 0 0 2px #ff7a1a;
+}
+
+.tvh-hit[hidden] {
+  display: none;
+}
+
+.tvh-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.tvh-fallback {
+  display: none;
+}
+
+.tvh-stage.is-fallback .tvh-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: calc(var(--tvh-cell) * 0.6);
+}
+
+.tvh-fallback img {
+  width: 100%;
+  height: auto;
+}
+
+.tvh-fallback-note {
+  margin: 0.5rem 0 0;
+  color: rgba(244, 239, 227, 0.6);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+}
+
+.tvh-stage.is-fallback .tvh-controls,
+.tvh-stage.is-fallback .tvh-canvas {
+  display: none;
+}
+
+/* Social tiles on the grid: three to the left of the TV, three to the right. Light squares
+   like the Team roles; only the hovered tile turns orange. */
+.tvh-socials {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.tvh .tvh-tile {
+  position: absolute;
+  top: calc(var(--tvh-grid-top) + var(--r) * var(--tvh-cell));
+  left: calc(50% + var(--c) * var(--tvh-cell));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  width: var(--tvh-cell);
+  height: var(--tvh-cell);
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  font-size: 0.78rem;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  opacity: 1;
+  pointer-events: auto;
+  transition: background-color 0.35s var(--ease), color 0.35s var(--ease);
+}
+
+.tvh .tvh-tile:hover,
+.tvh .tvh-tile:focus-visible {
+  background: var(--accent);
+  color: #fff;
+  transition-duration: 0.15s;
+}
+
+.tvh .tvh-tile:focus-visible {
+  box-shadow: 0 0 0 2px #0b0b0b, 0 0 0 4px #ff7a1a;
+}
+
+.tvh-tile__icon {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+
+/* Bottom row: the original hero-top (start your project + headline) over the dark base. */
+.tvh .overlay {
+  z-index: 8;
+}
+
+@media (min-width: 801px) and (max-width: 1100px) {
+  .tvh .tvh-tile__label {
+    display: none;
+  }
+}
+
+/* Mobile: TV first, then the tiles on a small grid, then the bottom row; the page scrolls. */
+@media (max-width: 800px) {
+  .tvh {
+    --tvh-mcell: min(calc((100vw - var(--page-inset) * 2) / 4), 96px);
+    min-height: 100svh;
+  }
+
+  .tvh-grid {
+    display: none;
+  }
+
+  .tvh-stage {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: min(132vw, 78svh);
+    margin-top: calc(56px + env(safe-area-inset-top));
+  }
+
+  .tvh-canvas {
+    -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
+  }
+
+  .tvh-socials {
+    position: relative;
+    inset: auto;
+    width: calc(var(--tvh-mcell) * 4);
+    height: calc(var(--tvh-mcell) * 3);
+    margin: 1.5rem auto 0;
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 100%),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 100%);
+    background-size: var(--tvh-mcell) var(--tvh-mcell);
+    box-shadow: inset -1px -1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .tvh .tvh-tile {
+    top: calc(var(--mr) * var(--tvh-mcell));
+    left: calc(var(--mc) * var(--tvh-mcell));
+    width: var(--tvh-mcell);
+    height: var(--tvh-mcell);
+    font-size: 0.72rem;
+  }
+
+  .tvh .overlay {
+    position: relative;
+    inset: auto;
+    padding-top: 2.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tvh-canvas,
+  .tvh-cell {
+    transition: none;
+  }
+}

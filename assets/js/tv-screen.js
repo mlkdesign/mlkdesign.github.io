@@ -366,8 +366,9 @@ export class TVScreen {
     for (const layer of this.layers.values()) {
       const reveal = layer.phase === 'header' ? headerReveal : mainReveal;
       if (reveal <= 0) continue;
+      // Clickable text (VIEW PROJECT, LET'S WORK TOGETHER) rests dimmer and lights up fully on hover.
       const hovered = this.hover && layer.action === this.hover;
-      const v = Math.min(1, layer.bright * (hovered ? 1.3 : 1));
+      const v = hovered ? 1 : layer.bright;
       layer.cells.forEach(([x, y], i) => {
         if (layer.thr[i] > reveal || x < 0 || y < 0 || x >= GRID || y >= GRID) return;
         const idx = y * GRID + x;

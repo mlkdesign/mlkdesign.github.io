@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const INTERACTIVE = ['btn_prev', 'btn_next', 'switch_track', 'switch_knob', 'btn_contact', 'screen'];
 const BODY_HEIGHT = 1.148;         // feet + body, model units (body width = 1)
@@ -316,11 +317,13 @@ export class TVController {
       this.needsRender = true;
     });
 
-    const gltf = await new GLTFLoader().loadAsync(modelUrl);
+    const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(modelUrl);
     this.model = gltf.scene;
     this.scene.add(this.model);
     this.root = this.model.getObjectByName('tv_root');
     this.podium = this.model.getObjectByName('podium');
+    // The TV and its podium tilt together as one object.
+    if (this.podium) this.root.attach(this.podium);
 
     const [bodyTex, podiumTex] = await texturesPromise;
     const maps = makeMetalMaps(this.isMobile() ? 256 : 512);
@@ -328,7 +331,7 @@ export class TVController {
       tv_body: { color: bodyTex ? '#ffffff' : '#463024', map: bodyTex, repeat: 0.55, metalness: 0.75, roughness: 0.38, env: 1.0, normal: 0.04 },
       tv_frame: { color: '#b7886a', metalness: 0.65, roughness: 0.32, env: 1.25, normal: 0.03 },
       tv_tunnel: { color: '#5c3f2f', metalness: 0.6, roughness: 0.4, env: 0.9 },
-      tv_tray: { color: '#332720', metalness: 0.4, roughness: 0.45, env: 0.85, normal: 0.03 },
+      tv_tray: { color: '#1a120e', metalness: 0.35, roughness: 0.5, env: 0.55, normal: 0.03 },
       tv_well: { color: '#0b0807', metalness: 0.0, roughness: 0.85, env: 0.25 },
       tv_button: { color: '#3b2d25', metalness: 0.45, roughness: 0.4, env: 0.95 },
       tv_switch_track: { color: '#2b211c', metalness: 0.4, roughness: 0.45, env: 0.85 },
@@ -466,7 +469,7 @@ uniform float uFlicker;`)
     plane.rotation.x = -Math.PI / 2;
     plane.position.set(0, 0.0015, 0);
     plane.renderOrder = 1;
-    this.model.add(plane);
+    this.root.add(plane);
   }
 
   // Text on the physical controls: decals parented to their button, so they press with it.
@@ -589,10 +592,12 @@ uniform float uFlicker;`)
       ppu = Math.min(w * 0.86, (ay - 24) / BODY_HEIGHT);
       ax = w / 2;
     } else {
-      const vw = window.innerWidth;
-      ay = h * 0.815;
-      ppu = Math.min(h * 0.53, vw * 0.32, (ay - 120) / BODY_HEIGHT);
-      ax = Math.max(vw * 0.3, ppu * 0.72 + 24) - rect.left;
+      // Desktop: the stage is 7.2 grid cells wide and centred; the TV body is 4.9 cells wide
+      // and the podium top sits 6.5 cells below the top of the hero (reference composition).
+      const cell = w / 7.2;
+      ppu = cell * 4.9;
+      ax = w / 2;
+      ay = cell * 6.5;
     }
     this.ppu = ppu;
     const fov = 18;

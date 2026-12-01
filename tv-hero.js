@@ -1,4 +1,4 @@
-// MLK.STUDIO — Interactive 3D TV hero (test page only: tv-preview.html).
+// MLK.STUDIO — Interactive 3D TV hero (first screen of index.html).
 // Wires the 3D TV (assets/js/tv-controller.js), the dot-matrix screen (tv-screen.js) and the
 // runner game (tv-runner.js) to the page: a single state machine, live portfolio data read
 // from the published index.html, localisation, keyboard and touch input, and fallbacks.
@@ -6,14 +6,14 @@
 // transitions, language switch) is the production app.js, untouched.
 
 import * as THREE from 'three';
-import { TVScreen, GRID } from './assets/js/tv-screen.js?v=20261201c';
-import { PixelRunner } from './assets/js/tv-runner.js?v=20261201c';
+import { TVScreen, GRID } from './assets/js/tv-screen.js?v=20261201e';
+import { PixelRunner } from './assets/js/tv-runner.js?v=20261201e';
 
 const MOBILE_QUERY = window.matchMedia('(max-width: 800px)');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarsePointer = window.matchMedia('(hover: none), (pointer: coarse)').matches;
 const STATE_KEY = 'mlk-tv-state';
-const ASSET_VERSION = '20261201c';
+const ASSET_VERSION = '20261201e';
 
 const STRINGS = {
   en: {
@@ -115,9 +115,14 @@ const screenButton = controls?.querySelector('[data-tv-action="screen"]');
 // portfolio automatically (names, links, order and count are never duplicated here).
 // ---------------------------------------------------------------------------
 async function loadCases() {
-  const response = await fetch(`index.html?tv=${Date.now()}`, { credentials: 'same-origin', cache: 'no-store' });
-  if (!response.ok) throw new Error(`index.html ${response.status}`);
-  const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+  // The portfolio cards live on this same page; read them directly (no extra request).
+  // Another page embedding the TV falls back to the published index.html.
+  let doc = document;
+  if (!document.querySelector('.works .work-card[data-case-key]')) {
+    const response = await fetch('index.html', { credentials: 'same-origin', cache: 'no-cache' });
+    if (!response.ok) throw new Error(`index.html ${response.status}`);
+    doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+  }
   const cards = Array.from(doc.querySelectorAll('.works .work-card[data-case-key]'));
   const seen = new Set();
   const list = cards.flatMap((card) => {
@@ -179,17 +184,19 @@ function announce(text) {
 }
 
 // Screen layout on the shared dot matrix (cells of a GRID x GRID lattice). One interface band
-// from 12 % to 88 % of the glass: the logo starts at its left edge, the counter ends at its
-// right edge, and the corner marks sit exactly on those two verticals.
+// from 9 % to 91 % of the glass: the logo starts at its left edge, the counter ends at its
+// right edge, and the corner marks sit exactly on those two verticals. VIEW PROJECT sits
+// halfway between the lower marks and the bottom of the glass.
 const UI = {
-  left: Math.round(GRID * 0.12),       // 19
-  right: Math.round(GRID * 0.88),      // 141
-  headerY: 12,
-  marks: { x0: Math.round(GRID * 0.12), x1: Math.round(GRID * 0.88), y0: 27, y1: 117 },
-  title: { x: 25, y: 33, w: 110, h: 78 },
-  footerY: 124,
-  game: { x: 20, y: 50, w: 120, h: 56 },
+  left: 14,
+  right: 146,
+  headerY: 13,
+  marks: { x0: 14, x1: 146, y0: 28, y1: 110 },
+  title: { x: 20, y: 34, w: 120, h: 70 },
+  footerY: 132,                         // 7-row text centred on y = 135 = (110 + 160) / 2
+  game: { x: 16, y: 50, w: 128, h: 56 },
 };
+const LINK_DIM = 0.68;                  // clickable screen text brightens to 1 on hover
 
 function header(right) {
   const s = app.screen;
@@ -211,8 +218,8 @@ function renderCases() {
   if (app.index >= 0 && app.cases) {
     const item = app.cases[app.index];
     header(`${pad(app.index + 1, 2)} / ${total}`);
-    s.title('title', item.name, UI.title, { maxS: 3, action: 'view' });
-    s.text('sub', t('viewProject'), GRID / 2, UI.footerY, { align: 'center', action: 'view', underline: true });
+    s.title('title', item.name, UI.title, { maxS: 3 });
+    s.text('sub', t('viewProject'), GRID / 2, UI.footerY, { align: 'center', action: 'view', underline: true, bright: LINK_DIM });
   } else {
     header(`-- / ${total}`);
     s.title('title', t('ourCases'), UI.title, { maxS: 3 });
@@ -302,7 +309,7 @@ function go(next, data = {}) {
       s.clearLayers();
       s.title('title', t('gameOver'), { x: 20, y: 34, w: 120, h: 22 }, { maxS: 2 });
       s.text('l1', `${t('yourScore')}: ${pad(score, 5)}`, GRID / 2, 66, { align: 'center', bright: 0.95 });
-      s.text('l2', t('workTogether'), GRID / 2, 82, { align: 'center', action: 'contact', underline: true });
+      s.text('l2', t('workTogether'), GRID / 2, 82, { align: 'center', action: 'contact', underline: true, bright: LINK_DIM });
       s.text('l3', coarsePointer ? t('tapRetry') : t('retry'), GRID / 2, 140, { align: 'center', bright: 0.75, action: 'retry' });
       app.overAt = performance.now();
       announce(STRINGS[lang()].liveOver(score));
@@ -516,6 +523,8 @@ function waitForPreloader() {
 function showFallback(reason) {
   console.warn('TV hero fallback:', reason);
   stage?.classList.add('is-fallback');
+  const still = stage?.querySelector('.tvh-fallback img[data-src]');
+  if (still) still.src = still.dataset.src;     // the still image loads only when it is needed
   const note = stage?.querySelector('.tvh-fallback-note');
   if (note) note.textContent = t('fallback');
 }
@@ -603,7 +612,7 @@ async function init() {
   try {
     await app.tv.load({
       modelUrl: `assets/models/mlk-tv.glb?v=${ASSET_VERSION}`,
-      hdrUrl: 'assets/hdri/wooden_studio_17_1k.hdr',
+      hdrUrl: 'assets/hdri/wooden_studio_17_256.hdr',
       bodyTextureUrl: 'assets/models/tv-body-texture.webp',
       podiumTextureUrl: 'assets/models/tv-podium-texture.webp',
       screenTexture,
@@ -646,9 +655,16 @@ async function init() {
   window.addEventListener('resize', relayout, { passive: true });
   MOBILE_QUERY.addEventListener('change', relayout);
 
+  // Rendering pauses while the request form covers the page, so the form stays smooth.
+  const formOpen = () => document.body.classList.contains('form-open');
+  let stageInView = true;
+  new MutationObserver(() => app.tv.setActive(stageInView && !formOpen()))
+    .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
   new IntersectionObserver(([entry]) => {
+    stageInView = entry.isIntersecting;
     app.heroVisible = entry.isIntersecting && entry.intersectionRatio > 0.15;
-    app.tv.setActive(entry.isIntersecting);
+    app.tv.setActive(entry.isIntersecting && !formOpen());
   }, { threshold: [0, 0.15, 0.5] }).observe(stage);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) app.tv.start();
@@ -671,5 +687,55 @@ function restoreState() {
   else go('CASES_INTRO');
 }
 
+// ---------------------------------------------------------------------------
+// Hero grid: empty cells light up under the cursor and fade out (as in the Team block).
+// Cells under the TV and the social tiles are skipped.
+// ---------------------------------------------------------------------------
+function setupGridCells() {
+  const hero = document.querySelector('.hero.tvh');
+  const grid = hero?.querySelector('.tvh-grid');
+  if (!hero || !grid || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const lit = new Map();
+  let current = null;
+  const taken = new Set(Array.from(hero.querySelectorAll('.tvh-tile')).map((tile) => {
+    const style = tile.style;
+    return `${style.getPropertyValue('--c').trim()},${style.getPropertyValue('--r').trim()}`;
+  }));
+  const release = (key) => {
+    const cell = lit.get(key);
+    if (!cell) return;
+    cell.classList.remove('is-lit');
+    lit.delete(key);
+    setTimeout(() => cell.remove(), 1100);
+  };
+  hero.addEventListener('pointermove', (event) => {
+    if (MOBILE_QUERY.matches) return;
+    const rect = hero.getBoundingClientRect();
+    const size = hero.querySelector('.tvh-tile')?.getBoundingClientRect().width || 100;   // one grid cell
+    const top = size * 0.67;
+    const c = Math.floor((event.clientX - rect.left - rect.width / 2) / size);
+    const r = Math.floor((event.clientY - rect.top - top) / size);
+    const key = `${c},${r}`;
+    if (key === current) return;
+    if (current) release(current);
+    current = null;
+    // Skip the TV column band, the tiles and the rows outside the lined area.
+    if (r < 0 || r > 5 || (c >= -3 && c <= 2) || taken.has(key)) return;
+    const cell = document.createElement('div');
+    cell.className = 'tvh-cell';
+    cell.style.left = `calc(50% + ${c} * var(--tvh-cell))`;
+    cell.style.top = `calc(var(--tvh-grid-top) + ${r} * var(--tvh-cell))`;
+    grid.after(cell);
+    requestAnimationFrame(() => cell.classList.add('is-lit'));
+    lit.set(key, cell);
+    current = key;
+  }, { passive: true });
+  hero.addEventListener('pointerleave', () => {
+    if (current) release(current);
+    current = null;
+  });
+}
+
 if (new URLSearchParams(window.location.search).has('tvdebug')) window.__tv = app;
+setupGridCells();
 init();
