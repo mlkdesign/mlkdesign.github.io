@@ -30,7 +30,12 @@
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Jack Milka", "jobTitle": "UI/UX & Digital Product Designer"}</script>
 
     <link rel="preload" href="../milka-cv/assets/fonts/NotoSans-300.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="../milka-cv/style.css?v=20261130-social-icons" />
+    <link rel="stylesheet" href="../milka-cv/style.css?v=20261201k" />
+    <link rel="stylesheet" href="../milka-cv/tv-hero.css?v=20261201k" />
+    <!-- One three.js build for app.js and the TV hero (same URL = same module instance). -->
+    <script type="importmap">{"imports": {"three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+    <link rel="modulepreload" href="https://unpkg.com/three@0.160.0/build/three.module.js" crossorigin />
+    <link rel="preload" href="../milka-cv/assets/models/mlk-tv.glb?v=20261201i" as="fetch" type="model/gltf-binary" crossorigin />
     <style>a.case-start { text-decoration: none; } .case-info__copy.has-sequence:not(.is-sequence-visible) > a.case-start { opacity: 0; }</style>
     <script type="text/javascript">
       (function(c,l,a,r,i,t,y){
@@ -165,7 +170,28 @@
     </aside>
 
     <div class="page-surface">
-    <main class="hero" id="top">
+    <main class="hero tvh" id="top" data-tv-site="upwork">
+      <div class="tvh-grid" aria-hidden="true"></div>
+      <div class="tvh-stage" data-tv-state="loading">
+        <canvas class="tvh-canvas" aria-hidden="true"></canvas>
+        <div class="tvh-fallback" aria-hidden="true">
+          <img data-src="../milka-cv/assets/models/mlk-tv-fallback.webp" alt="" width="900" height="1100" decoding="async" />
+          <p class="tvh-fallback-note"></p>
+        </div>
+        <div class="tvh-controls" role="group" aria-label="MLK.DESIGN TV">
+          <button class="tvh-hit" type="button" data-tv-action="prev" aria-label="Previous project"></button>
+          <button class="tvh-hit" type="button" data-tv-action="next" aria-label="Next project"></button>
+          <div class="tvh-hit tvh-hit--switch" role="radiogroup" aria-label="Screen mode">
+            <button type="button" role="radio" data-tv-mode="game" aria-checked="false" tabindex="-1">GAME</button>
+            <button type="button" role="radio" data-tv-mode="cases" aria-checked="true">CASES</button>
+          </div>
+          <a class="tvh-hit" href="Jack-Milka-CV.pdf?v=20261122-contacts" target="_blank" rel="noopener" data-tv-action="contact" data-hero-cv><span>VIEW CV</span></a>
+          <a class="tvh-hit tvh-hit--view" href="#works" data-case-link data-tv-view hidden>VIEW PROJECT</a>
+          <button class="tvh-hit tvh-hit--screen" type="button" data-tv-action="screen" hidden></button>
+        </div>
+        <p class="tvh-live" data-tv-live aria-live="polite"></p>
+      </div>
+      <div class="tvh-fade" aria-hidden="true"></div>
       <div class="overlay">
         <div class="hero-content">
           <div class="hero-top">
@@ -180,7 +206,6 @@
             </div>
             <h1 data-shuffle data-reveal data-reveal-on="load">I turn complex ideas into intuitive digital experiences that feel effortless.</h1>
           </div>
-          <div class="divider" data-fade></div>
         </div>
       </div>
     </main>
@@ -652,7 +677,8 @@
 
 
     <script src="../milka-cv/analytics.js?v=20261028-ga4"></script>
-    <script type="module" src="app.js?v=20261201-turnstile"></script>
+    <script type="module" src="app.js?v=20261201k"></script>
+    <script type="module" src="../milka-cv/tv-hero.js?v=20261201k"></script>
     <script src="../milka-cv/work-cards.js?v=20261130-work-cards" defer></script>
   </body>
 </html>

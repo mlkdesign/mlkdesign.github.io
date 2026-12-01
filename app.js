@@ -64,6 +64,11 @@ const cursorDot = document.querySelector('.cursor-dot');
 const cursorEllipse = document.querySelector('.cursor-ellipse');
 
 if (pointerFine && cursorDot && cursorEllipse) {
+  // A large, soft light under the cursor (not bright), trailing it with the ring.
+  const cursorGlow = document.createElement('div');
+  cursorGlow.className = 'cursor-glow';
+  cursorGlow.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(cursorGlow);
   const ellipseTarget = { x: 0, y: 0 };
   const ellipseCurrent = { x: 0, y: 0 };
   let cursorFrame = 0;
@@ -73,6 +78,7 @@ if (pointerFine && cursorDot && cursorEllipse) {
     ellipseCurrent.y += (ellipseTarget.y - ellipseCurrent.y) * 0.12;
     cursorEllipse.style.left = `${ellipseCurrent.x}px`;
     cursorEllipse.style.top = `${ellipseCurrent.y}px`;
+    cursorGlow.style.transform = `translate3d(${ellipseCurrent.x.toFixed(1)}px, ${ellipseCurrent.y.toFixed(1)}px, 0)`;
 
     const stillMoving = Math.abs(ellipseTarget.x - ellipseCurrent.x) > 0.05
       || Math.abs(ellipseTarget.y - ellipseCurrent.y) > 0.05;
@@ -85,7 +91,9 @@ if (pointerFine && cursorDot && cursorEllipse) {
     cursorDot.style.left = `${event.clientX}px`;
     cursorDot.style.top = `${event.clientY}px`;
     if (!cursorFrame) cursorFrame = requestAnimationFrame(animateCursor);
+    cursorGlow.classList.add('is-visible');
   });
+  document.documentElement.addEventListener('pointerleave', () => cursorGlow.classList.remove('is-visible'));
 
   document.querySelectorAll('a, button, input, textarea, select').forEach((el) => {
     el.addEventListener('mouseenter', () => {
@@ -1175,7 +1183,7 @@ const createHeroRenderer = () => {
     console.warn('WebGL is unavailable; using the static hero fallback.', error);
     const canvas = document.createElement('canvas');
     canvas.className = 'is-webgl-fallback';
-    canvas.style.backgroundImage = 'url("assets/header-1.png?v=20260716-1")';
+    canvas.style.backgroundImage = 'url("assets/hero-bg.webp?v=20261201")';
     canvas.style.backgroundPosition = 'center bottom';
     canvas.style.backgroundRepeat = 'no-repeat';
     canvas.style.backgroundSize = 'cover';
@@ -1279,7 +1287,7 @@ const material = new THREE.ShaderMaterial({
 scene.add(new THREE.Mesh(geometry, material));
 
 const textureLoader = new THREE.TextureLoader();
-const texturePaths = ['assets/header-1.png?v=20260716-1', 'assets/heightMap.png', 'assets/map-9.jpg'];
+const texturePaths = ['assets/hero-bg.webp?v=20261201', 'assets/heightMap.png', 'assets/map-9.jpg'];
 
 const loadTexture = (path) =>
   new Promise((resolve, reject) => {
@@ -1324,9 +1332,11 @@ let desktopScrollActive = false;
 
 let lastHeroFrameTime = 0;
 
+const heroCoveredByForm = () => document.body.classList.contains('form-open');
+
 const renderLoop = (now) => {
   heroRenderFrame = 0;
-  if (!webglReady || !heroInView || desktopScrollActive) return;
+  if (!webglReady || !heroInView || desktopScrollActive || heroCoveredByForm()) return;
 
   smoothedMouse.x += (targetMouse.x - smoothedMouse.x) * 0.06;
   smoothedMouse.y += (targetMouse.y - smoothedMouse.y) * 0.06;
@@ -1353,6 +1363,11 @@ const startHeroRender = () => {
     heroRenderFrame = requestAnimationFrame(renderLoop);
   }
 };
+
+// Resume the background as soon as the request form closes.
+new MutationObserver(() => {
+  if (!heroCoveredByForm()) startHeroRender();
+}).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
 new IntersectionObserver(([entry]) => {
   heroInView = entry.isIntersecting;
@@ -1474,12 +1489,29 @@ if (serviceTagContainers.length) {
       }
     };
 
+    // Inner glow turns orange as the cursor approaches a chip: the closer, the brighter.
+    const TAG_GLOW_RADIUS = 240;
+    const updateTagGlow = (state) => {
+      state.records.forEach((record) => {
+        if (!record.spawned) return;
+        let glow = 0;
+        if (state.pointer.active) {
+          const distance = Math.hypot(record.body.position.x - state.pointer.x, record.body.position.y - state.pointer.y);
+          glow = Math.max(0, 1 - distance / TAG_GLOW_RADIUS) ** 1.5;
+        }
+        if (Math.abs(glow - (record.glow || 0)) < 0.02 && !(glow === 0 && record.glow)) return;
+        record.glow = glow;
+        record.element.style.setProperty('--glow', glow.toFixed(2));
+      });
+    };
+
     const renderTagState = (state) => {
       state.records.forEach((record) => {
         if (!record.spawned) return;
         enforceTagCeiling(state, record);
         renderTagRecord(record);
       });
+      updateTagGlow(state);
     };
 
     const repelTagsFromPointer = (state) => {
@@ -1703,6 +1735,7 @@ if (serviceTagContainers.length) {
         const updateTagPointerPosition = (event) => {
           state.pointer.x = event.clientX - state.pointer.left;
           state.pointer.y = event.clientY - state.pointer.top;
+          updateTagGlow(state);
           activateTagPhysics(state);
         };
 
@@ -1716,6 +1749,7 @@ if (serviceTagContainers.length) {
         state.container.addEventListener('pointermove', updateTagPointerPosition, { passive: true });
         state.container.addEventListener('pointerleave', () => {
           state.pointer.active = false;
+          updateTagGlow(state);
         });
       }
     });
