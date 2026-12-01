@@ -2549,19 +2549,23 @@ const scrollToPageHash = (hash) => {
   if (!target) return;
 
   const isPageTop = target.id === 'top';
+  // A section may name the element to land on (e.g. the Projects heading, 100px under the menu).
+  const focus = target.querySelector('[data-anchor-focus]');
+  const landing = focus || target;
+  const gap = focus ? Number(focus.dataset.anchorFocus) || 0 : 15;
   const headerOffset = isPageTop
     ? 0
-    : -((anchorHeader?.getBoundingClientRect().height || 0) + 15);
+    : -((anchorHeader?.getBoundingClientRect().height || 0) + gap);
 
   if (lenis) {
-    lenis.scrollTo(target, {
+    lenis.scrollTo(landing, {
       offset: headerOffset,
       duration: 1.2,
     });
   } else {
     const targetTop = isPageTop
       ? 0
-      : window.scrollY + target.getBoundingClientRect().top + headerOffset;
+      : window.scrollY + landing.getBoundingClientRect().top + headerOffset;
     window.scrollTo({
       top: Math.max(0, targetTop),
       behavior: prefersReducedMotion ? 'auto' : 'smooth',
