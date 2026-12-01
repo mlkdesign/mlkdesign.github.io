@@ -59,7 +59,7 @@ forceThemeColor();
 
 const CASE_PROJECTS = {
   "scride": {
-    "image": "../milka-cv/assets/scride/presentation.webp",
+    "image": "../milka-cv/assets/scride/presentation.jpg?v=20261201",
     "pageUrl": "case-scride.html",
     "visitUrl": "scride/",
     "copy": {
@@ -562,18 +562,18 @@ function renderCaseChips() {
     if (!sources.length) return;
     const wrap = document.createElement('div');
     wrap.className = 'case-chips-wrap';
+    const list = document.createElement('ul');
+    list.className = 'case-chips';
     sources.forEach((source) => {
       source.classList.add('case-meta__source');
-      const list = document.createElement('ul');
-      list.className = 'case-chips';
       source.textContent.split('·').map((item) => item.trim()).filter(Boolean).forEach((item) => {
         const chip = document.createElement('li');
         chip.className = 'case-chip';
         chip.textContent = item;
         list.append(chip);
       });
-      wrap.append(list);
     });
+    wrap.append(list);
     dd.append(wrap);
   });
 }
