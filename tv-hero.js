@@ -135,7 +135,8 @@ async function loadCases() {
     const url = new URL(href, new URL('index.html', window.location.href)).href;
     if (seen.has(url)) return [];
     seen.add(url);
-    return [{ key: card.dataset.caseKey, name, url }];
+    const kind = card.querySelector('.work-card__kind');
+    return [{ key: card.dataset.caseKey, name, url, kindEn: kind?.dataset.workEn || kind?.textContent.trim() || '', kindUk: kind?.dataset.workUk || '' }];
   });
   if (!list.length) throw new Error('No published cases');
   return list;
@@ -193,6 +194,7 @@ const UI = {
   headerY: 13,
   marks: { x0: 14, x1: 146, y0: 28, y1: 110 },
   title: { x: 20, y: 34, w: 120, h: 70 },
+  kindTitle: { x: 20, y: 42, w: 120, h: 48 },   // case name leaves room for its type below
   footerY: 132,                         // 7-row text centred on y = 135 = (110 + 160) / 2
   game: { x: 16, y: 50, w: 128, h: 56 },
 };
@@ -218,7 +220,21 @@ function renderCases() {
   if (app.index >= 0 && app.cases) {
     const item = app.cases[app.index];
     header(`${pad(app.index + 1, 2)} / ${total}`);
-    s.title('title', item.name, UI.title, { maxS: 3 });
+    s.title('title', item.name, UI.kindTitle, { maxS: 3 });
+    // What the project is (Landing page, iOS & Android app...) under its name, wrapped to fit.
+    const kind = (lang() === 'uk' && item.kindUk) || item.kindEn;
+    if (kind && s.titleRect) {
+      const maxChars = Math.floor((UI.right - UI.left + 1) / 6);
+      const lines = [];
+      kind.split(/\s+/).forEach((word) => {
+        const last = lines[lines.length - 1];
+        if (last && (`${last} ${word}`).length <= maxChars) lines[lines.length - 1] = `${last} ${word}`;
+        else lines.push(word);
+      });
+      lines.slice(0, 2).forEach((line, i) => {
+        s.text(`kind${i}`, line, GRID / 2, s.titleRect.y + s.titleRect.h + 6 + i * 10, { align: 'center', bright: 0.6 });
+      });
+    }
     s.text('sub', t('viewProject'), GRID / 2, UI.footerY, { align: 'center', action: 'view', underline: true, bright: LINK_DIM });
   } else {
     header(`-- / ${total}`);

@@ -3479,3 +3479,15 @@ html.request-result-open body {
   .social-links .social-link-mask { display:none; }
   .social-links .social-link__icon { width:32px; height:32px; }
 }
+
+/* Mobile: every section heading uses the same size as the main headline. */
+@media (max-width: 800px) {
+  .about-title,
+  .stats-title,
+  .works-title,
+  .team-title,
+  .awards-title,
+  .contact-cta__title {
+    font-size: clamp(1.85rem, 8vw, 3.3rem);
+  }
+}
