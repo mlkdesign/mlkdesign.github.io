@@ -5,8 +5,8 @@
 // asleep after 10 s without input.
 
 import * as THREE from 'three';
-import { Robot } from './robot.js?v=20261202n4';
-import { buildEnvironment } from './scene.js?v=20261202n4';
+import { Robot } from './robot.js?v=20261202q1';
+import { buildEnvironment } from './scene.js?v=20261202q1';
 
 const host = document.querySelector('.footer-robot');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -42,6 +42,7 @@ function start() {
     wander: false,
   });
   robot.setZone({ x0: 0, x1: 0, z0: 0, z1: 0 }, { x: 0, z: 0 });
+  robot.onEmotion = (name) => sound.play(name);
   scene.add(robot.group);
 
   // Framing: the head and the top of the body; the body is cut by the bottom edge.

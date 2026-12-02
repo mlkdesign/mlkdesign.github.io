@@ -6,14 +6,15 @@
 // transitions, language switch) is the production app.js, untouched.
 
 import * as THREE from 'three';
-import { PixelDisplay, projectView, messageView, gameView } from './assets/js/hero/pixel-display.js?v=20261202n4';
-import { ColorRunner } from './assets/js/hero/pixel-runner.js?v=20261202n4';
+import { PixelDisplay, projectView, messageView, gameView } from './assets/js/hero/pixel-display.js?v=20261202q1';
+import { ColorRunner } from './assets/js/hero/pixel-runner.js?v=20261202q1';
+import { sound } from './assets/js/hero/sound.js?v=20261202q1';
 
 const MOBILE_QUERY = window.matchMedia('(max-width: 800px)');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarsePointer = window.matchMedia('(hover: none), (pointer: coarse)').matches;
 const STATE_KEY = 'mlk-tv-state';
-const ASSET_VERSION = '20261202n4';
+const ASSET_VERSION = '20261202q1';
 
 const STRINGS = {
   en: {
@@ -43,6 +44,8 @@ const STRINGS = {
     prevLabel: 'Previous project',
     nextLabel: 'Next project',
     modeLabel: 'Screen mode',
+    soundOn: 'Sound on',
+    soundOff: 'Sound off',
     screenStart: 'Start game',
     screenJump: 'Jump',
     screenRetry: 'Play again',
@@ -79,6 +82,8 @@ const STRINGS = {
     prevLabel: 'Попередній проєкт',
     nextLabel: 'Наступний проєкт',
     modeLabel: 'Режим екрана',
+    soundOn: 'Звук увімкнено',
+    soundOff: 'Звук вимкнено',
     screenStart: 'Почати гру',
     screenJump: 'Стрибок',
     screenRetry: 'Грати знову',
@@ -132,6 +137,7 @@ const hit = {
   btn_next: controls?.querySelector('[data-tv-action="next"]'),
   switch_track: controls?.querySelector('.tvh-hit--switch'),
   btn_contact: controls?.querySelector('[data-tv-action="contact"]'),
+  btn_sound: controls?.querySelector('[data-tv-action="sound"]'),
   screen: controls?.querySelector('.tvh-hit--screen'),
 };
 const modeButtons = Array.from(controls?.querySelectorAll('[data-tv-mode]') || []);
@@ -277,6 +283,7 @@ function go(nextState, data = {}) {
         renderCases();
       }
       app.screen.boot(0.8);
+      sound.play('boot');
       later(800, () => {
         const proceed = () => (app.mode === 'game' ? go('GAME_INTRO') : (app.index >= 0 && app.cases ? go('CASES_SELECTED') : go('CASES_INTRO')));
         if (app.cases || app.casesError) proceed();
@@ -311,7 +318,10 @@ function go(nextState, data = {}) {
       const overlay = { type: 'count', text: '3' };
       showGame(overlay);
       ['3', '2', '1', t('go')].forEach((label, i, all) => {
-        later(i * 520, () => { overlay.text = label; });
+        later(i * 520, () => {
+          overlay.text = label;
+          sound.play(i === all.length - 1 ? 'go' : 'beep');
+        });
         if (i === all.length - 1) later(all.length * 520 - 160, () => go('GAME_RUNNING'));
       });
       break;
@@ -357,11 +367,16 @@ function ensureGame() {
     app.runner = new ColorRunner({
       onCrash: (score, record) => {
         if (app.state !== 'GAME_RUNNING') return;
+        sound.play('crash');
+        later(reducedMotion ? 60 : 420, () => sound.play('lose'));
         app.tv?.robot?.gameEvent('crash');
         if (record) later(reducedMotion ? 60 : 900, () => app.tv?.robot?.gameEvent('record'));
         later(reducedMotion ? 60 : 380, () => go('GAME_OVER', { score, record }));
       },
-      onEvent: (name) => app.tv?.robot?.gameEvent(name),
+      onEvent: (name) => {
+        if (name === 'jump' || name === 'coin') sound.play(name);
+        app.tv?.robot?.gameEvent(name);
+      },
     });
   }
   return app.runner;
@@ -381,6 +396,7 @@ function step(direction) {
   if (app.index < 0) app.index = direction > 0 ? 0 : n - 1;
   else app.index = (app.index + direction + n) % n;
   // A short pixel dissolve between projects.
+  sound.play('blip');
   go('CASES_SELECTED', { transition: app.state === 'CASES_SELECTED' || app.state === 'CASES_INTRO' });
 }
 
@@ -397,6 +413,22 @@ function setMode(nextMode, { restore = true } = {}) {
     else go('CASES_INTRO');
   }
   return true;
+}
+
+// The monitor's sound toggle (off by default, remembered between visits).
+function toggleSound() {
+  const on = !sound.on;
+  if (!on) sound.play('toggle');
+  sound.setOn(on);
+  if (on) sound.play('toggle');
+  app.tv?.setSound(on);
+  syncSoundLabel();
+}
+
+function syncSoundLabel() {
+  if (!hit.btn_sound) return;
+  hit.btn_sound.setAttribute('aria-pressed', String(sound.on));
+  hit.btn_sound.setAttribute('aria-label', sound.on ? t('soundOn') : t('soundOff'));
 }
 
 function openContact() {
@@ -490,6 +522,7 @@ function bindControls() {
   hit.btn_prev?.addEventListener('click', () => { app.tv.flash('btn_prev'); step(-1); });
   hit.btn_next?.addEventListener('click', () => { app.tv.flash('btn_next'); step(1); });
   hit.btn_contact?.addEventListener('click', () => app.tv.flash('btn_contact'));
+  hit.btn_sound?.addEventListener('click', () => toggleSound());
   modeButtons.forEach((b) => {
     b.addEventListener('click', () => {
       if (b.dataset.tvMode === app.mode) return;     // checked before any press or animation
@@ -593,7 +626,8 @@ async function init() {
       reducedMotion,
       isMobile: () => MOBILE_QUERY.matches,
       onAction: (name, uv, segment) => {
-        if (name === 'btn_prev') step(-1);
+        if (name === 'btn_sound') toggleSound();
+        else if (name === 'btn_prev') step(-1);
         else if (name === 'btn_next') step(1);
         else if (name === 'switch_track') setMode(segment);
         else if (name === 'btn_contact') openContact();
@@ -648,6 +682,8 @@ async function init() {
   }
 
   app.tv.setMode(app.mode, true);
+  app.tv.setSound(sound.on, true);
+  syncSoundLabel();
   // Button labels use the site's Noto Sans; wait for it so no fallback font is painted.
   try {
     await document.fonts.load('300 64px "Noto Sans"');

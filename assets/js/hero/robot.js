@@ -504,6 +504,11 @@ export class Robot {
     // Gliding: the body slides on the desk without any vertical motion.
     this.body.position.y = breathe * 0.5 + (emotion === 'excited' ? Math.max(0, Math.sin(since * 14)) * 0.008 : 0);
 
+    // Each new emotion gets its little sound (the scene decides whether sound is on).
+    if (emotion !== this.lastEmotion) {
+      if (this.lastEmotion !== undefined && emotion !== 'neutral' && emotion !== 'sleepy') this.onEmotion?.(emotion);
+      this.lastEmotion = emotion;
+    }
     this.updateEyes(dt, emotion, now);
   }
 
