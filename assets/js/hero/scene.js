@@ -14,8 +14,8 @@ import * as THREE from 'three';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { Robot } from './robot.js?v=20261202a';
-import { Diffuser } from './diffuser.js?v=20261202a';
+import { Robot } from './robot.js?v=20261202h9';
+import { Diffuser } from './diffuser.js?v=20261202h9';
 
 // ---- monoblock dimensions (model units; the body is 1 wide) -----------------
 const BODY_W = 1.86;                  // two hero-grid cells wider than the 1.3 draft

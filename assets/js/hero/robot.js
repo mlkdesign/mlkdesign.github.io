@@ -84,7 +84,7 @@ export class Robot {
     this.roll = new Spring(0, 40, 11);
     this.recoil = new Spring(0, 90, 14);
     this.bodyYaw = new Spring(0, 18, 8);
-    this.lean = new Spring(0, 30, 6);         // body lean from acceleration (inertia)
+    this.lean = new Spring(0, 20, 9);         // slight lean while gliding, no bounce
     this.eye = { w: 17, h: 34, gx: 0, gy: 0, open: 1 };
     this.shape = 'pill';
     this.mode = 'awake';                       // awake | sleepy | sleeping
@@ -427,7 +427,6 @@ export class Robot {
     this.headPivot.position.z = this.recoil.v * 0.012;
 
     // ---- rolling on the desk (arrive steering = soft start, inertia stop) ----
-    const prevVel = this.vel.clone();
     if (moveTarget) {
       const to = moveTarget.clone().sub(this.pos);
       const dist = to.length();
@@ -441,8 +440,9 @@ export class Robot {
     this.pos.x = THREE.MathUtils.clamp(this.pos.x, this.zone.x0, this.zone.x1);
     this.pos.y = THREE.MathUtils.clamp(this.pos.y, this.zone.z0, this.zone.z1);
     this.group.position.set(this.pos.x, 0, this.pos.y);
-    const accel = (this.vel.x - prevVel.x) / Math.max(dt, 1e-3);
-    this.lean.target = THREE.MathUtils.clamp(-accel * 0.9, -0.08, 0.08);
+    // A gentle lean into the direction of travel, from the smoothed velocity (not the noisy
+    // per-frame acceleration, which made it rock and look like hopping).
+    this.lean.target = THREE.MathUtils.clamp(-this.vel.x * 0.35, -0.035, 0.035);
     this.lean.step(dt);
     this.bodyYaw.target = moveTarget ? THREE.MathUtils.clamp(this.vel.x * 3, -0.35, 0.35) : 0;
     this.bodyYaw.step(dt);
@@ -452,10 +452,8 @@ export class Robot {
     if (emotion === 'laughing') shake = Math.sin(since * 22) * 0.025;
     const breathe = this.reducedMotion ? 0 : Math.sin(this.time * 1.6) * 0.004;
     this.body.rotation.set(0, this.bodyYaw.v, this.lean.v + shake);
-    // Rolling: a faint hum of the wheels while it moves.
-    const speed = this.vel.length();
-    const hum = speed > 0.005 && !this.reducedMotion ? Math.sin(this.time * 70) * 0.0012 * Math.min(1, speed / 0.05) : 0;
-    this.body.position.y = breathe * 0.5 + hum + (emotion === 'excited' ? Math.max(0, Math.sin(since * 14)) * 0.008 : 0);
+    // Gliding: the body slides on the desk without any vertical motion.
+    this.body.position.y = breathe * 0.5 + (emotion === 'excited' ? Math.max(0, Math.sin(since * 14)) * 0.008 : 0);
 
     this.updateEyes(dt, emotion, now);
   }
