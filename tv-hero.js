@@ -6,15 +6,15 @@
 // transitions, language switch) is the production app.js, untouched.
 
 import * as THREE from 'three';
-import { PixelDisplay, projectView, messageView, gameView } from './assets/js/hero/pixel-display.js?v=20261202q1';
-import { ColorRunner } from './assets/js/hero/pixel-runner.js?v=20261202q1';
-import { sound } from './assets/js/hero/sound.js?v=20261202q1';
+import { PixelDisplay, projectView, messageView, gameView } from './assets/js/hero/pixel-display.js?v=20261202q3';
+import { ColorRunner } from './assets/js/hero/pixel-runner.js?v=20261202q3';
+import { sound } from './assets/js/hero/sound.js?v=20261202q3';
 
 const MOBILE_QUERY = window.matchMedia('(max-width: 800px)');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarsePointer = window.matchMedia('(hover: none), (pointer: coarse)').matches;
 const STATE_KEY = 'mlk-tv-state';
-const ASSET_VERSION = '20261202q1';
+const ASSET_VERSION = '20261202q3';
 
 const STRINGS = {
   en: {
@@ -415,7 +415,7 @@ function setMode(nextMode, { restore = true } = {}) {
   return true;
 }
 
-// The monitor's sound toggle (off by default, remembered between visits).
+// The monitor's sound switch: every visit starts silent.
 function toggleSound() {
   const on = !sound.on;
   if (!on) sound.play('toggle');
