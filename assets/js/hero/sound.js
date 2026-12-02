@@ -1,18 +1,13 @@
 // MLK.STUDIO hero — sound effects, synthesised with Web Audio (no files, no melodies):
 // mechanical clicks of the monitor, game blips, and the robot's little voice for its emotions.
-// Off by default; the monitor's toggle turns it on and the choice is remembered. Phones have
-// no monitor (and no toggle), so nothing plays there.
+// Every visit starts silent; the monitor's switch turns sound on for that visit only. Phones have
+// no monitor (and no switch), so nothing plays there.
 
-const KEY = 'mlk-sound';
 const MOBILE = window.matchMedia('(max-width: 800px)');
 
 class SoundFX {
   constructor() {
-    try {
-      this.on = localStorage.getItem(KEY) === 'on';
-    } catch {
-      this.on = false;
-    }
+    this.on = false;
     this.ctx = null;
     this.last = {};
     this.listeners = new Set();
@@ -29,11 +24,6 @@ class SoundFX {
   // Called from a click, so the audio context may start.
   setOn(on) {
     this.on = on;
-    try {
-      localStorage.setItem(KEY, on ? 'on' : 'off');
-    } catch {
-      // Storage blocked: the choice lasts for this visit.
-    }
     if (on) this.ensure();
     this.listeners.forEach((fn) => fn(on));
   }

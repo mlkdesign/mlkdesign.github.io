@@ -14,9 +14,9 @@ import * as THREE from 'three';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { Robot } from './robot.js?v=20261202q1';
-import { Diffuser } from './diffuser.js?v=20261202q1';
-import { sound } from './sound.js?v=20261202q1';
+import { Robot } from './robot.js?v=20261202q3';
+import { Diffuser } from './diffuser.js?v=20261202q3';
+import { sound } from './sound.js?v=20261202q3';
 
 // ---- monoblock dimensions (model units; the body is 1 wide) -----------------
 // Phones (<= 800 px) show no monitor: only the robot in the middle with the vase behind it.
@@ -598,7 +598,7 @@ export class HeroScene {
     const slots = [];
     {
       const room = GLASS_W - 2 * outer - 5 * BTN_GAP;
-      const ratios = [0.42, 0.42, 0.42, 0.62, 0.62, 0.8];
+      const ratios = [0.62, 0.42, 0.42, 0.62, 0.62, 0.8];
       const unit = room / ratios.reduce((a, b) => a + b, 0);
       let x = -GLASS_W / 2 + outer;
       ratios.forEach((k) => {
@@ -709,66 +709,119 @@ export class HeroScene {
   // ---------------------------------------------------------------------------
   // Labels, modes, presses
   // ---------------------------------------------------------------------------
-  // Sound toggle: a metal lever on the leftmost key, up = sound on, down = off, with a small
-  // speaker icon beside it. The key itself does not press; the lever flips.
+  // Sound switch on the leftmost key: a recessed track and a dark knob with a grip of dots that
+  // slides across it. On: the knob sits left and the track shows orange with a speaker and ON;
+  // off: the knob sits right and the track is dark with a muted speaker and OFF.
   buildSoundToggle(w, face) {
     const base = this.parts.btn_sound;
-    const bezel = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.021, 0.006, 28), this.materials.darkPlastic);
-    bezel.rotation.x = Math.PI / 2;
-    bezel.position.set(w * 0.18, 0, face + 0.002);
-    bezel.userData.part = 'btn_sound';
-    base.add(bezel);
-    this.lever = new THREE.Group();
-    this.lever.position.set(w * 0.18, 0, face + 0.004);
-    base.add(this.lever);
-    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.0075, 0.0095, 0.05, 16), this.materials.aluminium);
-    stem.rotation.x = Math.PI / 2;
-    stem.position.z = 0.025;
-    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.012, 20, 12), this.materials.aluminium);
-    knob.position.z = 0.051;
-    [stem, knob].forEach((m) => {
-      m.castShadow = true;
-      m.userData.part = 'btn_sound';
-      this.lever.add(m);
-    });
+    const tw = w - 0.03;
+    const th = BTN_H - 0.03;
     const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 128;
+    canvas.width = 512;
+    canvas.height = Math.round((512 * th) / tw);
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
-    const icon = new THREE.Mesh(new THREE.PlaneGeometry(0.066, 0.066), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }));
-    icon.position.set(-w * 0.2, 0, face);
-    icon.userData.part = 'btn_sound';
-    icon.userData.label = true;
-    base.add(icon);
-    this.soundIcon = { canvas, tex };
-    this.leverAngle = { v: 0.6, target: 0.6 };
-    this.lever.rotation.x = 0.6;
+    tex.anisotropy = 8;
+    const track = new THREE.Mesh(flatRounded(tw, th, BTN_R * 0.8), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+    track.position.z = face;
+    track.userData.part = 'btn_sound';
+    track.userData.label = true;
+    base.add(track);
+    this.soundTrack = { canvas, tex, tw, th };
+
+    // Knob: a dark key cap covering about half of the track, with a 5 x 3 grip of dots.
+    const kw = tw * 0.56;
+    const kh = th - 0.012;
+    const knob = new THREE.Mesh(slab(kw, kh, 0.012, BTN_R * 0.7, 0.003, 3), this.materials.button.clone());
+    knob.castShadow = true;
+    knob.userData.part = 'btn_sound';
+    const gripC = document.createElement('canvas');
+    gripC.width = 256;
+    gripC.height = Math.round((256 * kh) / kw);
+    const gg = gripC.getContext('2d');
+    for (let i = 0; i < 5; i += 1) {
+      for (let j = 0; j < 3; j += 1) {
+        const x = 128 + (i - 2) * 26;
+        const y = gripC.height / 2 + (j - 1) * 26;
+        gg.fillStyle = 'rgba(0,0,0,0.55)';
+        gg.beginPath(); gg.arc(x, y + 1.5, 6.5, 0, Math.PI * 2); gg.fill();
+        gg.fillStyle = 'rgba(255,255,255,0.2)';
+        gg.beginPath(); gg.arc(x, y - 1, 5.5, 0, Math.PI * 2); gg.fill();
+      }
+    }
+    const gtex = new THREE.CanvasTexture(gripC);
+    gtex.colorSpace = THREE.SRGBColorSpace;
+    const grip = new THREE.Mesh(new THREE.PlaneGeometry(kw * 0.9, kh * 0.9), new THREE.MeshBasicMaterial({ map: gtex, transparent: true, depthWrite: false, toneMapped: false }));
+    grip.position.z = 0.0062;
+    grip.userData.part = 'btn_sound';
+    grip.userData.label = true;
+    knob.add(grip);
+    knob.position.z = face + 0.006;
+    base.add(knob);
+    this.soundKnob = knob;
+    this.knobX = { left: -(tw - kw) / 2 + 0.004, right: (tw - kw) / 2 - 0.004 };
+    this.slide = { v: 1, target: 1 };            // 0 = left (on), 1 = right (off)
+    knob.position.x = this.knobX.right;
   }
 
-  setSound(on, instant = false) {
-    if (!this.lever) return;
-    this.leverAngle.target = on ? -0.6 : 0.6;     // rotation about x: negative tips the knob up
-    if (instant || this.reducedMotion) {
-      this.leverAngle.v = this.leverAngle.target;
-      this.lever.rotation.x = this.leverAngle.v;
+  drawSoundTrack(on) {
+    const { canvas, tex } = this.soundTrack;
+    const g = canvas.getContext('2d');
+    const W = canvas.width;
+    const H = canvas.height;
+    g.clearRect(0, 0, W, H);
+    if (on) {
+      const grd = g.createLinearGradient(0, 0, 0, H);
+      grd.addColorStop(0, '#ff7a2a');
+      grd.addColorStop(1, '#e8500f');
+      g.fillStyle = grd;
+    } else {
+      g.fillStyle = '#0c0c0e';
     }
-    const g = this.soundIcon.canvas.getContext('2d');
-    g.clearRect(0, 0, 128, 128);
-    g.strokeStyle = g.fillStyle = on ? '#f4f1ec' : 'rgba(200, 195, 190, 0.6)';
-    g.lineWidth = 7;
+    g.fillRect(0, 0, W, H);
+    // Inner shadow along the top edge: the track is recessed into the key.
+    const sh = g.createLinearGradient(0, 0, 0, H * 0.35);
+    sh.addColorStop(0, 'rgba(0,0,0,0.45)');
+    sh.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = sh;
+    g.fillRect(0, 0, W, H * 0.35);
+    // Label on the uncovered half: speaker + ON (right half) or speaker crossed + OFF (left half).
+    const cx = on ? W * 0.76 : W * 0.24;
+    const color = on ? '#ffffff' : 'rgba(205, 200, 194, 0.55)';
+    g.fillStyle = color;
+    g.strokeStyle = color;
+    g.font = `600 ${Math.round(H * 0.3)}px ${LABEL_FONT}`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(on ? 'ON' : 'OFF', cx, H * 0.7);
+    const s = H * 0.0068;                       // speaker icon above the word
+    const ix = cx - 14 * s;
+    const iy = H * 0.3;
+    g.lineWidth = 3.2 * s;
     g.lineCap = 'round';
-    g.lineJoin = 'round';
-    g.beginPath();                               // speaker
-    g.moveTo(22, 50); g.lineTo(40, 50); g.lineTo(62, 30); g.lineTo(62, 98); g.lineTo(40, 78); g.lineTo(22, 78);
+    g.beginPath();
+    g.moveTo(ix, iy - 5 * s); g.lineTo(ix + 6 * s, iy - 5 * s); g.lineTo(ix + 13 * s, iy - 12 * s);
+    g.lineTo(ix + 13 * s, iy + 12 * s); g.lineTo(ix + 6 * s, iy + 5 * s); g.lineTo(ix, iy + 5 * s);
     g.closePath();
     g.fill();
     if (on) {
-      g.beginPath(); g.arc(66, 64, 20, -0.8, 0.8); g.stroke();
-      g.beginPath(); g.arc(66, 64, 36, -0.8, 0.8); g.stroke();
+      g.beginPath(); g.arc(ix + 14 * s, iy, 7 * s, -0.8, 0.8); g.stroke();
+      g.beginPath(); g.arc(ix + 14 * s, iy, 13 * s, -0.8, 0.8); g.stroke();
     } else {
-      g.beginPath(); g.moveTo(80, 48); g.lineTo(108, 80); g.moveTo(108, 48); g.lineTo(80, 80); g.stroke();
+      g.beginPath(); g.moveTo(ix + 18 * s, iy - 6 * s); g.lineTo(ix + 28 * s, iy + 6 * s);
+      g.moveTo(ix + 28 * s, iy - 6 * s); g.lineTo(ix + 18 * s, iy + 6 * s); g.stroke();
     }
-    this.soundIcon.tex.needsUpdate = true;
+    tex.needsUpdate = true;
+  }
+
+  setSound(on, instant = false) {
+    if (!this.soundKnob) return;
+    this.slide.target = on ? 0 : 1;
+    if (instant || this.reducedMotion) {
+      this.slide.v = this.slide.target;
+      this.soundKnob.position.x = this.knobX.left + (this.knobX.right - this.knobX.left) * this.slide.v;
+    }
+    this.drawSoundTrack(on);
     this.needsRender = true;
   }
 
@@ -830,7 +883,7 @@ export class HeroScene {
 
   hold(name, held) {
     const p = this.press[name];
-    if (!p || name === 'btn_sound') return;     // the toggle flips its lever instead
+    if (!p || name === 'btn_sound') return;     // the sound switch slides its knob instead
     if (held !== p.held && name !== 'btn_game' && name !== 'btn_cases') sound.play(held ? 'press' : 'release');
     p.held = held;
     this.retarget(name);
@@ -1202,12 +1255,12 @@ export class HeroScene {
 
     if (this.model) {
       // The monitor swivels on its column and tilts on its hinge (cursor + press kicks).
-      // Sound toggle lever: a quick snap between up and down.
-      if (this.leverAngle && this.leverAngle.v !== this.leverAngle.target) {
-        const la = this.leverAngle;
-        la.v += (la.target - la.v) * (1 - Math.exp(-dt * 28));
-        if (Math.abs(la.target - la.v) < 0.002) la.v = la.target;
-        this.lever.rotation.x = la.v;
+      // Sound switch knob: slides across with a soft ease.
+      if (this.slide && this.slide.v !== this.slide.target) {
+        const sl = this.slide;
+        sl.v += (sl.target - sl.v) * (1 - Math.exp(-dt * 16));
+        if (Math.abs(sl.target - sl.v) < 0.003) sl.v = sl.target;
+        this.soundKnob.position.x = this.knobX.left + (this.knobX.right - this.knobX.left) * sl.v;
       }
       this.mon.yaw.target = this.monCursor.yaw + this.monPress.yaw;
       this.mon.pitch.target = this.monCursor.pitch + this.monPress.pitch;
