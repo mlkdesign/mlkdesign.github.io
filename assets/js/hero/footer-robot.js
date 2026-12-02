@@ -48,7 +48,9 @@ function start() {
   const camera = new THREE.PerspectiveCamera(24, 1, 0.05, 20);
   const target = new THREE.Vector3(0, 0.245, 0);
   const layout = () => {
-    const r = host.getBoundingClientRect();
+    // The canvas is wider than the visible box (transparent sides), so a knocked head never
+    // gets cut at the edges; the camera keeps the same vertical framing.
+    const r = canvas.getBoundingClientRect();
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(Math.max(1, r.width), Math.max(1, r.height), false);
     camera.aspect = r.width / Math.max(1, r.height);
@@ -88,19 +90,21 @@ function start() {
     contactHover = Boolean(e.target instanceof Element && e.target.closest('[data-open-form]'));
   }, { passive: true });
   let strokeFrom = null;
-  canvas.addEventListener('pointermove', (e) => {
+  // The wide canvas lets pointer events through (the pixel logo under it stays interactive);
+  // the robot is hit-tested from page-level events instead, only while the footer is visible.
+  window.addEventListener('pointermove', (e) => {
+    if (!visible) return;
+    const was = hover;
     hover = Boolean(hitsRobot(e.clientX, e.clientY));
     if (hover && strokeFrom && e.pointerType === 'mouse') robot.stroke(Math.hypot(e.clientX - strokeFrom.x, e.clientY - strokeFrom.y));
     strokeFrom = { x: e.clientX, y: e.clientY };
-    canvas.style.cursor = hover ? 'pointer' : '';
-    document.body.classList.toggle('is-interactive', hover);
-  });
-  canvas.addEventListener('pointerleave', () => {
-    hover = false;
-    canvas.style.cursor = '';
-    document.body.classList.remove('is-interactive');
-  });
-  canvas.addEventListener('pointerdown', (e) => {
+    if (hover !== was) {
+      document.documentElement.style.cursor = hover ? 'pointer' : '';
+      document.body.classList.toggle('is-interactive', hover);
+    }
+  }, { passive: true });
+  window.addEventListener('pointerdown', (e) => {
+    if (!visible) return;
     const hit = hitsRobot(e.clientX, e.clientY);
     if (hit) robot.poke(hit.point);
   });

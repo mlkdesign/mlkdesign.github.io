@@ -1967,13 +1967,19 @@ h1 {
   /* Never taller than the logo block: on phones that block is short and would cut the head. */
   height: min(calc(var(--footer-robot-w) * 358 / 312), 100%);
   transform: translateX(-50%);
-  overflow: hidden;                /* the body is cut where the contact bar begins */
+  pointer-events: none;            /* the robot is hit-tested by footer-robot.js */
 }
 
+/* Twice as wide as the box with transparent sides, so a knocked head is never cut at the
+   edges; the bottom is still cut by the logo block where the contact bar begins. */
 .footer-robot canvas {
+  position: absolute;
+  top: 0;
+  left: 50%;
   display: block;
-  width: 100%;
+  width: 200%;
   height: 100%;
+  transform: translateX(-50%);
 }
 
 .contact-cta {
