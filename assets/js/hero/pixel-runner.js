@@ -5,9 +5,9 @@
 // scroll at different speeds. There are no lives: one hit ends the run. Coins along the way
 // add a small bonus.
 
-import { DW, DH } from './pixel-display.js?v=20261202k1';
+import { DW, DH } from './pixel-display.js?v=20261202m3';
 
-const GROUND_Y = 126;                 // top of the grass
+const GROUND_Y = DH - 34;              // top of the grass
 const HERO_X = 26;
 const GRAVITY = 700;                  // px / s^2
 const JUMP_VELOCITY = 215;            // px / s  -> ~33 px high, ~0.61 s in the air
@@ -97,9 +97,9 @@ export class ColorRunner {
     this.onEvent = onEvent || (() => {});
     this.obstacles = Array.from({ length: 5 }, () => ({ active: false, type: TYPES[0], x: 0, passed: false }));
     this.coins = Array.from({ length: 12 }, () => ({ active: false, x: 0, y: 0 }));
-    this.clouds = Array.from({ length: 3 }, (_, i) => ({ x: 16 + i * 62, y: 34 + (i % 2) * 12, w: 26 + (i % 3) * 6 }));
-    this.far = ridge(DW * 2, 104, 30, 3, 3);
-    this.near = ridge(DW * 2, 118, 24, 11, 2);
+    this.clouds = Array.from({ length: 3 }, (_, i) => ({ x: 16 + i * 62, y: Math.round(DH * 0.21) + (i % 2) * 12, w: 26 + (i % 3) * 6 }));
+    this.far = ridge(DW * 2, GROUND_Y - 22, 30, 3, 3);
+    this.near = ridge(DW * 2, GROUND_Y - 8, 24, 11, 2);
     this.sky = this.makeSky();
     try {
       this.hi = Number.parseInt(localStorage.getItem(HI_KEY) || '0', 10) || 0;
@@ -117,10 +117,10 @@ export class ColorRunner {
     const g = c.getContext('2d');
     for (let i = 0; i < 20; i += 1) {
       g.fillStyle = i % 4 ? '#3a2f52' : '#8c7ab8';
-      g.fillRect(Math.floor(noise1(i) * DW), 22 + Math.floor(noise1(i + 50) * 50), 1, 1);
+      g.fillRect(Math.floor(noise1(i) * DW), 22 + Math.floor(noise1(i + 50) * DH * 0.3), 1, 1);
     }
     const cx = DW - 52;
-    const cy = 74;
+    const cy = Math.round(DH * 0.46);
     const r = 21;
     for (let y = -r; y <= r; y += 1) {
       const half = Math.floor(Math.sqrt(r * r - y * y));
@@ -202,7 +202,7 @@ export class ColorRunner {
       c.x -= move * 0.12;
       if (c.x < -c.w - 4) {
         c.x = DW + Math.random() * 40;
-        c.y = 12 + Math.floor(Math.random() * 22);
+        c.y = Math.round(DH * 0.16) + Math.floor(Math.random() * 22);
       }
     }
     this.spawn(move);

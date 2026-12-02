@@ -5,8 +5,8 @@
 // asleep after 10 s without input.
 
 import * as THREE from 'three';
-import { Robot } from './robot.js?v=20261202k1';
-import { buildEnvironment } from './scene.js?v=20261202k1';
+import { Robot } from './robot.js?v=20261202m3';
+import { buildEnvironment } from './scene.js?v=20261202m3';
 
 const host = document.querySelector('.footer-robot');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -79,7 +79,7 @@ function start() {
     const r = canvas.getBoundingClientRect();
     ndc.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
-    return raycaster.intersectObjects(robot.meshes, false).length > 0;
+    return raycaster.intersectObjects(robot.meshes, false)[0] || null;
   };
   let hover = false;
   // Hovering any "contact us" control on the page makes it happy (it nods).
@@ -87,8 +87,11 @@ function start() {
   document.addEventListener('pointerover', (e) => {
     contactHover = Boolean(e.target instanceof Element && e.target.closest('[data-open-form]'));
   }, { passive: true });
+  let strokeFrom = null;
   canvas.addEventListener('pointermove', (e) => {
-    hover = hitsRobot(e.clientX, e.clientY);
+    hover = Boolean(hitsRobot(e.clientX, e.clientY));
+    if (hover && strokeFrom && e.pointerType === 'mouse') robot.stroke(Math.hypot(e.clientX - strokeFrom.x, e.clientY - strokeFrom.y));
+    strokeFrom = { x: e.clientX, y: e.clientY };
     canvas.style.cursor = hover ? 'pointer' : '';
     document.body.classList.toggle('is-interactive', hover);
   });
@@ -98,7 +101,8 @@ function start() {
     document.body.classList.remove('is-interactive');
   });
   canvas.addEventListener('pointerdown', (e) => {
-    if (hitsRobot(e.clientX, e.clientY)) robot.poke();
+    const hit = hitsRobot(e.clientX, e.clientY);
+    if (hit) robot.poke(hit.point);
   });
 
   const lookPoint = () => {

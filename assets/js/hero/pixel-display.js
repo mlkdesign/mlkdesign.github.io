@@ -6,8 +6,11 @@
 
 import { glyphRows, normalizeText } from '../tv-screen.js?v=20261201i';
 
-export const DW = 300;
-export const DH = 160;   // AMOLED panel: true black, only lit pixels glow
+// Phones get a portrait 3:4 panel (the monitor is vertical there); chosen once, at load.
+const PORTRAIT = window.matchMedia('(max-width: 800px)').matches;
+export const DW = PORTRAIT ? 180 : 300;
+export const DH = PORTRAIT ? 240 : 160;   // AMOLED panel: true black, only lit pixels glow
+const Y = (v) => Math.round((v * DH) / 160);   // layouts are drawn for 160 rows, scaled to DH
 
 // Per-project palettes, keyed by the lower-case project name from the portfolio.
 const PALETTES = {
@@ -213,8 +216,8 @@ export function projectView({ item, index, total, label, viewLabel }) {
       header(g, label, `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`);
       // A short accent rule above the name.
       g.fillStyle = pal.accent;
-      g.fillRect(DW / 2 - 6, 46, 12, 2);
-      const box = { x: 10, y: 56, w: DW - 20, h: 44 };
+      g.fillRect(DW / 2 - 6, Y(46), 12, 2);
+      const box = { x: 10, y: Y(56), w: DW - 20, h: Y(44) };
       const fit = fitText(item.name, box, 3);
       let y = Math.round(box.y + (box.h - fit.h) / 2);
       fit.lines.forEach((line) => {
@@ -226,7 +229,7 @@ export function projectView({ item, index, total, label, viewLabel }) {
       // VIEW PROJECT: accent text with a one-pixel underline; white on hover.
       const hovered = d.hover === 'view';
       const color = hovered ? '#ffffff' : pal.accent;
-      const r = drawText(g, viewLabel, DW / 2, 132, { color, align: 'center' });
+      const r = drawText(g, viewLabel, DW / 2, Y(132), { color, align: 'center' });
       g.fillStyle = color;
       g.fillRect(r.x, r.y + 9, r.w, 1);
       d.action('view', { x: r.x - 4, y: r.y - 3, w: r.w + 8, h: 15 });
@@ -239,13 +242,13 @@ export function messageView({ label, right = '', title, sub }) {
     animated: false,
     draw(d, g) {
       header(g, label, right);
-      const fit = fitText(title, { x: 10, y: 56, w: DW - 20, h: 44 }, 2);
-      let y = Math.round(56 + (44 - fit.h) / 2);
+      const fit = fitText(title, { x: 10, y: Y(56), w: DW - 20, h: Y(44) }, 2);
+      let y = Math.round(Y(56) + (Y(44) - fit.h) / 2);
       fit.lines.forEach((line) => {
         drawText(g, line, DW / 2, y, { s: fit.s, color: '#f1ede8', align: 'center' });
         y += 10 * fit.s;
       });
-      if (sub) drawText(g, sub, DW / 2, 112, { color: '#ff7a1a', align: 'center' });
+      if (sub) drawText(g, sub, DW / 2, Y(112), { color: '#ff7a1a', align: 'center' });
     },
   };
 }
@@ -262,30 +265,30 @@ export function gameView({ runner, brand, scoreLabel, overlay = null }) {
       const fit2 = (text) => (textWidth(text, 2) <= DW - 12 ? 2 : 1);
       if (overlay.type === 'start') {
         if (Math.floor(time * 2.2) % 2 === 0 || d.reducedMotion) {
-          drawText(g, overlay.text, DW / 2, 40, { s: fit2(overlay.text), color: '#ffe14f', align: 'center', shadow: '#b8420f' });
+          drawText(g, overlay.text, DW / 2, Y(40), { s: fit2(overlay.text), color: '#ffe14f', align: 'center', shadow: '#b8420f' });
         }
         d.action('start', { x: 0, y: 0, w: DW, h: DH });
       } else if (overlay.type === 'count') {
         const s = overlay.text.length > 1 ? 3 : 4;
-        drawText(g, overlay.text, DW / 2, 40, { s, color: '#ffe14f', align: 'center', shadow: '#b8420f' });
+        drawText(g, overlay.text, DW / 2, Y(40), { s, color: '#ffe14f', align: 'center', shadow: '#b8420f' });
       } else if (overlay.type === 'over') {
         g.fillStyle = 'rgba(0, 0, 0, 0.78)';
         g.fillRect(0, 20, DW, DH - 20);
-        drawText(g, overlay.title, DW / 2, 38, { s: fit2(overlay.title), color: '#ff4f6d', align: 'center', shadow: '#5a1020' });
-        drawText(g, overlay.score, DW / 2, 64, { color: '#ffffff', align: 'center' });
-        drawText(g, overlay.hi, DW / 2, 76, { color: overlay.record ? '#ffe14f' : DIM, align: 'center' });
+        drawText(g, overlay.title, DW / 2, Y(38), { s: fit2(overlay.title), color: '#ff4f6d', align: 'center', shadow: '#5a1020' });
+        drawText(g, overlay.score, DW / 2, Y(64), { color: '#ffffff', align: 'center' });
+        drawText(g, overlay.hi, DW / 2, Y(76), { color: overlay.record ? '#ffe14f' : DIM, align: 'center' });
         if (overlay.contact) {
           const hovered = d.hover === 'contact';
           const color = hovered ? '#ffffff' : '#ff8a3a';
-          const r = drawText(g, overlay.contact, DW / 2, 100, { color, align: 'center' });
+          const r = drawText(g, overlay.contact, DW / 2, Y(100), { color, align: 'center' });
           g.fillStyle = color;
           g.fillRect(r.x, r.y + 9, r.w, 1);
           d.action('contact', { x: r.x - 3, y: r.y - 3, w: r.w + 6, h: 15 });
         }
         if (Math.floor(time * 2.2) % 2 === 0 || d.reducedMotion) {
-          drawText(g, overlay.retry, DW / 2, 130, { color: '#3cf0a0', align: 'center' });
+          drawText(g, overlay.retry, DW / 2, Y(130), { color: '#3cf0a0', align: 'center' });
         }
-        d.action('retry', { x: 0, y: 118, w: DW, h: 42 });
+        d.action('retry', { x: 0, y: Y(118), w: DW, h: DH - Y(118) });
       }
     },
   };

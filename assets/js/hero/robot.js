@@ -15,7 +15,7 @@ const TEAR = '#5ec8ff';
 const SLEEP_AFTER = 10;               // s without any input
 const SLEEPY_FOR = 2.6;               // s from drowsy to asleep
 
-const PRIORITY = { hurt: 8, annoyed: 8, wake: 7, happy: 6, game: 5, curious: 4 };
+const PRIORITY = { hurt: 8, annoyed: 8, wake: 7, happy: 6, tickled: 6, game: 5, curious: 4 };
 
 // Eye shapes per emotion: w, h in display pixels (canvas 160 x 100), shape name.
 const EYES = {
@@ -30,6 +30,7 @@ const EYES = {
   sleepy: { shape: 'pill', w: 19, h: 10 },
   sleeping: { shape: 'line', w: 22, h: 4 },
   sad: { shape: 'sad', w: 20, h: 26 },
+  tickled: { shape: 'half', w: 30, h: 16 },
 };
 
 const damp = (current, target, lambda, dt) => current + (target - current) * (1 - Math.exp(-lambda * dt));
@@ -225,17 +226,43 @@ export class Robot {
     return true;
   }
 
-  poke() {
+  // A click: point = world position of the hit. On the head it is a real knock: the head is
+  // thrown away from the hit side and snaps back on its springs; then the robot cries a little.
+  poke(point) {
     const now = performance.now();
     this.activity();
     this.pokes = this.pokes.filter((t) => now - t < 1600);
     this.pokes.push(now);
+    let side = Math.random() < 0.5 ? -1 : 1;
+    let onHead = true;
+    if (point) {
+      const local = this.headPivot.worldToLocal(point.clone());
+      onHead = local.y > 0.005;
+      if (Math.abs(local.x) > 0.01) side = Math.sign(local.x);
+    }
+    const k = onHead ? 1 : 0.45;
+    this.yaw.vel += side * 7 * k;
+    this.roll.vel -= side * 6 * k;
+    this.recoil.vel -= 3.2 * k;
+    this.lean.vel -= side * 1.2 * k;
+    this.tears = [];
     if (this.pokes.length >= 3) {
       this.emote('annoyed', PRIORITY.annoyed, 1700);
-      this.annoyedSide = Math.random() < 0.5 ? -1 : 1;
-    } else {
-      this.emote('hurt', PRIORITY.hurt, rand(700, 1150));
-      this.recoil.vel -= 2.4;
+      this.annoyedSide = side;
+    } else if (this.emote('hurt', PRIORITY.hurt, rand(650, 900))) {
+      this.overlay.next = { name: 'sad', ms: onHead ? 2400 : 1600 };
+    }
+  }
+
+  // Stroking with the cursor: enough back-and-forth movement over the robot tickles it.
+  stroke(px) {
+    this.lastInput = performance.now();
+    this.tickle = Math.min(1600, (this.tickle || 0) + px);
+    if (this.tickle > 150) {
+      const o = this.overlay;
+      if (!o || o.prio <= PRIORITY.tickled || o.until < performance.now()) {
+        this.overlay = { name: 'tickled', prio: PRIORITY.tickled, until: performance.now() + 700, start: o?.name === 'tickled' ? o.start : performance.now(), next: null };
+      }
     }
   }
 
@@ -389,6 +416,12 @@ export class Robot {
       pitch += -0.06 + Math.sin(this.time * 10) * 0.13;
       roll = Math.sin(this.time * 3) * 0.06;
     }
+    if (emotion === 'tickled') {
+      // Giggling: quick head jiggle and a squirm of the body.
+      roll = Math.sin(since * 26) * 0.12;
+      pitch += -0.08 + Math.sin(since * 19) * 0.05;
+      yaw *= 0.5;
+    }
     if (emotion === 'sad') {
       pitch = 0.22 + Math.sin(since * 9) * 0.015;
       yaw *= 0.3;
@@ -451,6 +484,8 @@ export class Robot {
     // Body: lean from inertia, laughing shake, slow breathing.
     let shake = 0;
     if (emotion === 'laughing') shake = Math.sin(since * 22) * 0.025;
+    if (emotion === 'tickled') shake = Math.sin(since * 31) * 0.045;
+    this.tickle = (this.tickle || 0) * Math.exp(-dt * 1.4);
     const breathe = this.reducedMotion ? 0 : Math.sin(this.time * 1.6) * 0.004;
     this.body.rotation.set(0, this.bodyYaw.v, this.lean.v + shake);
     // Gliding: the body slides on the desk without any vertical motion.

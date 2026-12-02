@@ -14,24 +14,28 @@ import * as THREE from 'three';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { Robot } from './robot.js?v=20261202k1';
-import { Diffuser } from './diffuser.js?v=20261202k1';
+import { Robot } from './robot.js?v=20261202m3';
+import { Diffuser } from './diffuser.js?v=20261202m3';
 
 // ---- monoblock dimensions (model units; the body is 1 wide) -----------------
-const BODY_W = 1.86;                  // two hero-grid cells wider than the 1.3 draft
+// Phones get a portrait monitor (3:4 display, three rows of big buttons on a tall column, the
+// robot and the vase underneath). The variant is chosen once, at load.
+export const PORTRAIT = window.matchMedia('(max-width: 800px)').matches;
+const BODY_W = PORTRAIT ? 1.0 : 1.86;  // desktop: two hero-grid cells wider than the 1.3 draft
 const MARGIN = 0.016;                 // aluminium rim around the glass and the panel
 const GLASS_W = BODY_W - 2 * MARGIN;
-const GLASS_H = 0.975;                // display canvas is 300 x 160 (DW x DH)
-const PANEL_H = 0.192;
+const GLASS_H = PORTRAIT ? GLASS_W * 240 / 180 : 0.975;   // display canvas DW x DH
+const BTN_H = PORTRAIT ? 0.16 : 0.148;
+const BTN_GAP = PORTRAIT ? 0.02 : 0.016;
+const BTN_ROWS = PORTRAIT ? 3 : 1;    // portrait: arrows / mode switch / contact
+const PANEL_H = BTN_ROWS * BTN_H + (BTN_ROWS - 1) * BTN_GAP + 2 * 0.022;
 const BODY_H = MARGIN + PANEL_H + 0.012 + GLASS_H + MARGIN;
 const BODY_D = 0.042;
 const BODY_R = 0.05;
-const LIFT = 0.19;                    // desk to the bottom of the body
+const LIFT = PORTRAIT ? 0.52 : 0.19;  // portrait: tall column, robot and vase fit underneath
 const FRONT_Z = BODY_D / 2 + 0.004;   // front face (with bevel)
-const BTN_H = 0.148;                  // buttons twice the first draft's size
 const BTN_R = 0.026;
 const BTN_D = 0.022;
-const BTN_GAP = 0.016;
 const PRESS_DEPTH = 0.019;            // momentary press: deep, most of the key's height
 const LATCH_DEPTH = 0.014;            // GAME / PROJECTS held down
 const PRESS_MS = 80;
@@ -98,7 +102,7 @@ const DESK_REFLECTION = {
       }
       c /= w;
       // Fades out toward the back, and right before the front edge so the edge line stays even.
-      float fade = smoothstep(-0.9, 0.1, vWorld.z) * (1.0 - smoothstep(0.5, 0.68, vWorld.z));
+      float fade = smoothstep(-0.9, 0.1, vWorld.z) * (1.0 - smoothstep(0.5, 0.7, vWorld.z));
       // The page's warm glow behind the desk shows faintly in its far half.
       vec3 glow = vec3(1.0, 0.34, 0.06) * 0.16 * smoothstep(0.35, -0.95, vWorld.z);
       gl_FragColor = vec4(c * strength * fade + glow, 1.0);
@@ -125,7 +129,8 @@ function glassSheenTexture() {
     for (let x = 0; x < N; x += 1) {
       const d = (x - y) / N;
       const fall = Math.max(0, 1 - Math.hypot(N - x, y) / (N * 1.35));
-      const a = 0.13 * smooth(0.18, 0.5, d) * fall + 0.035 * fall;
+      // A crisp edge (about one texel of anti-aliasing), not a soft gradient.
+      const a = 0.12 * smooth(0.295, 0.305, d) * fall + 0.02 * fall;
       const i = (y * N + x) * 4;
       img.data[i] = img.data[i + 1] = img.data[i + 2] = 255;
       img.data[i + 3] = Math.round(Math.min(1, a) * 255);
@@ -143,8 +148,10 @@ function deskFadeTexture() {
   c.height = 256;
   const g = c.getContext('2d');
   const grd = g.createLinearGradient(0, 0, 0, 256);
-  grd.addColorStop(0, 'rgba(11,11,11,0)');
-  grd.addColorStop(0.02, 'rgba(11,11,11,0.25)');
+  // A soft light line exactly on the top edge, then the face sinks into the page colour.
+  grd.addColorStop(0, 'rgba(110,110,116,0.55)');
+  grd.addColorStop(0.006, 'rgba(70,70,74,0.4)');
+  grd.addColorStop(0.02, 'rgba(11,11,11,0.3)');
   grd.addColorStop(0.3, 'rgba(11,11,11,0.85)');
   grd.addColorStop(1, 'rgba(11,11,11,1)');
   g.fillStyle = grd;
@@ -515,14 +522,8 @@ export class HeroScene {
     this.reflector.renderOrder = 0;
     this.scene.add(this.reflector);
     // A crisp front edge catching the light, then the thick front sinks into the page colour.
-    // An unlit strip just in front of the desk face: one even line, no z-fighting with the
-    // desk, its glossy top or the fade below.
-    const edge = new THREE.Mesh(new THREE.PlaneGeometry(W, 0.007), new THREE.MeshBasicMaterial({ color: 0x48484c, toneMapped: false }));
-    edge.position.set(0, -0.0035, this.deskFrontZ + 0.004);
-    edge.renderOrder = 2;
-    this.scene.add(edge);
     const fade = new THREE.Mesh(new THREE.PlaneGeometry(W, DESK_T), new THREE.MeshBasicMaterial({ map: deskFadeTexture(), transparent: true, depthWrite: false, toneMapped: false }));
-    fade.position.set(0, -DESK_T / 2 - 0.007, this.deskFrontZ + 0.002);
+    fade.position.set(0, -DESK_T / 2, this.deskFrontZ + 0.001);
     this.scene.add(fade);
   }
 
@@ -603,21 +604,37 @@ export class HeroScene {
 
     // Buttons: [<] [>] [● GAME] [● PROJECTS] [CONTACT US], same height, radius and chamfer,
     // equal gaps and equal outer margins (the vertical margin).
-    const outer = (PANEL_H - BTN_H) / 2;
-    const room = GLASS_W - 2 * outer - 4 * BTN_GAP;
-    const ratios = [0.42, 0.42, 0.62, 0.62, 0.8];
-    const unit = room / ratios.reduce((a, b) => a + b, 0);
-    const widths = ratios.map((k) => k * unit);
+    const outer = 0.022;
     const names = ['btn_prev', 'btn_next', 'btn_game', 'btn_cases', 'btn_contact'];
     const titles = ['ButtonPrevious', 'ButtonNext', 'ButtonGame', 'ButtonProjects', 'ButtonContact'];
-    let x = -GLASS_W / 2 + outer;
+    // Slots: [x centre, y centre, width] per button.
+    const slots = [];
+    if (PORTRAIT) {
+      const full = GLASS_W - 2 * outer;
+      const half = (full - BTN_GAP) / 2;
+      const top = y0 + MARGIN + PANEL_H - outer - BTN_H / 2;
+      const rowY = (k) => top - k * (BTN_H + BTN_GAP);
+      slots.push([-half / 2 - BTN_GAP / 2, rowY(0), half], [half / 2 + BTN_GAP / 2, rowY(0), half]);
+      slots.push([-half / 2 - BTN_GAP / 2, rowY(1), half], [half / 2 + BTN_GAP / 2, rowY(1), half]);
+      slots.push([0, rowY(2), full]);
+    } else {
+      const room = GLASS_W - 2 * outer - 4 * BTN_GAP;
+      const ratios = [0.42, 0.42, 0.62, 0.62, 0.8];
+      const unit = room / ratios.reduce((a, b) => a + b, 0);
+      let x = -GLASS_W / 2 + outer;
+      ratios.forEach((k) => {
+        slots.push([x + (k * unit) / 2, panelY, k * unit]);
+        x += k * unit + BTN_GAP;
+      });
+    }
+    const widths = slots.map((sl) => sl[2]);
     const baseZ = FRONT_Z + 0.0015 + BTN_D / 2;
     names.forEach((name, i) => {
       const w = widths[i];
       const mat = name === 'btn_contact' ? this.materials.contact.clone() : this.materials.button.clone();
       const btn = new THREE.Mesh(slab(w, BTN_H, BTN_D, BTN_R, 0.0045, 3), mat);
       btn.name = titles[i];
-      btn.position.set(x + w / 2, panelY, baseZ);
+      btn.position.set(slots[i][0], slots[i][1], baseZ);
       btn.castShadow = true;
       btn.receiveShadow = true;
       btn.userData.part = name;
@@ -627,7 +644,6 @@ export class HeroScene {
       panelGroup.add(btn);
       this.parts[name] = btn;
       this.press[name] = { v: 0, from: 0, to: 0, t: 1, dur: 1, hover: 0, hoverTarget: 0, held: false, latch: 0 };
-      x += w + BTN_GAP;
     });
 
     // Labels and icons on the button faces (children, so they press with the button).
@@ -646,12 +662,15 @@ export class HeroScene {
       this.parts[part].add(mesh);
       this.labels[key] = { canvas, tex, mesh };
     };
-    decal('btn_prev', 'prev', widths[0] * 0.9, BTN_H * 0.9);
-    decal('btn_next', 'next', widths[1] * 0.9, BTN_H * 0.9);
-    const ledX = -widths[2] / 2 + 0.046;
-    decal('btn_game', 'game', widths[2] - 0.1, BTN_H * 0.62, 0.024);
-    decal('btn_cases', 'cases', widths[3] - 0.1, BTN_H * 0.62, 0.024);
-    decal('btn_contact', 'contact', widths[4] * 0.9, BTN_H * 0.62);
+    decal('btn_prev', 'prev', BTN_H * 1.1, BTN_H * 0.9);
+    decal('btn_next', 'next', BTN_H * 1.1, BTN_H * 0.9);
+    // Portrait buttons are wide: the lamp and the word sit together near the middle.
+    const ledX = PORTRAIT ? -0.11 : -widths[2] / 2 + 0.046;
+    const capW = PORTRAIT ? 0.3 : widths[2] - 0.1;
+    const capX = PORTRAIT ? 0.06 : 0.024;
+    decal('btn_game', 'game', capW, BTN_H * 0.62, capX);
+    decal('btn_cases', 'cases', capW, BTN_H * 0.62, capX);
+    decal('btn_contact', 'contact', Math.min(widths[4] * 0.9, 0.5), BTN_H * 0.62);
     drawChevron(this.labels.prev.canvas, -1, '#d9d6d2');
     drawChevron(this.labels.next.canvas, 1, '#d9d6d2');
     this.labels.prev.tex.needsUpdate = true;
@@ -815,14 +834,15 @@ export class HeroScene {
     let ppu;
     let ax;
     let deskY;
-    if (mobile) {
-      ppu = w * 0.36;
+    if (PORTRAIT) {
+      // The monitor fills 80 % of the width and its top sits 100 px under the menu.
+      ppu = w * 0.8;
       ax = w / 2;
-      deskY = h * 0.86;
-      this.robot.group.scale.setScalar(0.95);
-      this.robot.setZone({ x0: -1.16, x1: -1.1, z0: 0.12, z1: 0.24 }, this.robotPlaced ? null : { x: -1.12, z: 0.16 });
-      this.diffuser.group.scale.setScalar(1.6);
-      this.diffuser.group.position.set(1.22, 0, 0.12);
+      deskY = Math.min(h - 20, 100 + (LIFT + BODY_H) * ppu * 1.02);
+      this.robot.group.scale.setScalar(1.16);
+      this.robot.setZone({ x0: -0.4, x1: -0.3, z0: 0.12, z1: 0.24 }, this.robotPlaced ? null : { x: -0.33, z: 0.16 });
+      this.diffuser.group.scale.setScalar(1.96);
+      this.diffuser.group.position.set(0.34, 0, -0.17);   // behind the column: the reeds rise behind the monitor
     } else {
       ppu = cell * 3.55;
       ax = w / 2;
@@ -835,6 +855,14 @@ export class HeroScene {
     this.robotPlaced = true;
     this.ppu = ppu;
     this.frame = { w, h, ax, deskY };
+    if (PORTRAIT) {
+      // Perspective moves the top a little: measure where the monitor's top edge lands and
+      // shift the frame so it sits exactly 100 px under the menu (the top of the stage).
+      this.applyCamera();
+      const top = new THREE.Vector3(0, LIFT + BODY_H, FRONT_Z).project(this.camera);
+      const topY = (-top.y * 0.5 + 0.5) * h;
+      this.frame.deskY += 100 - topY;
+    }
     const dpr = this.renderer.getPixelRatio();
     this.reflector?.getRenderTarget().setSize(Math.round(w * dpr * 0.5), Math.round(h * dpr * 0.5));
     if (this.reflector) this.reflector.material.uniforms.texel.value.set(2 / (w * dpr), 2 / (h * dpr));
@@ -906,7 +934,7 @@ export class HeroScene {
     const part = hit.object.userData.part;
     // GAME / PROJECTS keep the old segmented-control contract with tv-hero.js.
     if (part === 'btn_game' || part === 'btn_cases') return { name: 'switch_track', part, segment: part === 'btn_game' ? 'game' : 'cases' };
-    const result = { name: part, part };
+    const result = { name: part, part, point: hit.point };
     if (part === 'screen' && hit.uv) result.uv = { x: hit.uv.x, y: 1 - hit.uv.y };
     return result;
   }
@@ -930,6 +958,11 @@ export class HeroScene {
       }
       if (event.pointerType !== 'mouse') return;
       const hit = this.pick(event);
+      // Stroking the robot with the cursor tickles it.
+      if (hit?.name === 'robot' && this.strokeFrom) {
+        this.robot.stroke(Math.hypot(event.clientX - this.strokeFrom.x, event.clientY - this.strokeFrom.y));
+      }
+      this.strokeFrom = { x: event.clientX, y: event.clientY };
       const inert = this.isInert(hit);
       const action = hit && hit.name === 'screen' ? this.onHover('screen', hit.uv) : this.onHover(null);
       const interactive = Boolean(hit && !inert && (hit.name !== 'screen' || action));
@@ -951,7 +984,7 @@ export class HeroScene {
       const hit = this.pick(event);
       if (!hit || this.isInert(hit)) return;
       if (hit.name === 'robot') {
-        this.robot.poke();
+        this.robot.poke(hit.point);
         this.needsRender = true;
         return;
       }
