@@ -97,8 +97,8 @@ const DESK_REFLECTION = {
         }
       }
       c /= w;
-      // Fades out toward the back of the desk, strongest right under the objects.
-      float fade = smoothstep(-0.9, 0.1, vWorld.z);
+      // Fades out toward the back, and right before the front edge so the edge line stays even.
+      float fade = smoothstep(-0.9, 0.1, vWorld.z) * (1.0 - smoothstep(0.5, 0.68, vWorld.z));
       // The page's warm glow behind the desk shows faintly in its far half.
       vec3 glow = vec3(1.0, 0.34, 0.06) * 0.16 * smoothstep(0.35, -0.95, vWorld.z);
       gl_FragColor = vec4(c * strength * fade + glow, 1.0);
@@ -512,11 +512,14 @@ export class HeroScene {
     this.reflector.renderOrder = 0;
     this.scene.add(this.reflector);
     // A crisp front edge catching the light, then the thick front sinks into the page colour.
-    const edge = new THREE.Mesh(new THREE.BoxGeometry(W, 0.006, 0.006), new THREE.MeshStandardMaterial({ color: 0x5a5a5e, metalness: 0.6, roughness: 0.35 }));
-    edge.position.set(0, -0.003, this.deskFrontZ - 0.003);
+    // An unlit strip just in front of the desk face: one even line, no z-fighting with the
+    // desk, its glossy top or the fade below.
+    const edge = new THREE.Mesh(new THREE.PlaneGeometry(W, 0.007), new THREE.MeshBasicMaterial({ color: 0x48484c, toneMapped: false }));
+    edge.position.set(0, -0.0035, this.deskFrontZ + 0.004);
+    edge.renderOrder = 2;
     this.scene.add(edge);
     const fade = new THREE.Mesh(new THREE.PlaneGeometry(W, DESK_T), new THREE.MeshBasicMaterial({ map: deskFadeTexture(), transparent: true, depthWrite: false, toneMapped: false }));
-    fade.position.set(0, -DESK_T / 2, this.deskFrontZ + 0.001);
+    fade.position.set(0, -DESK_T / 2 - 0.007, this.deskFrontZ + 0.002);
     this.scene.add(fade);
   }
 
@@ -810,7 +813,7 @@ export class HeroScene {
       ax = w / 2;
       deskY = h * 0.86;
       this.robot.group.scale.setScalar(0.95);
-      this.robot.setZone({ x0: -1.24, x1: -1.18, z0: 0.1, z1: 0.24 }, this.robotPlaced ? null : { x: -1.21, z: 0.16 });
+      this.robot.setZone({ x0: -1.16, x1: -1.1, z0: 0.12, z1: 0.24 }, this.robotPlaced ? null : { x: -1.12, z: 0.16 });
       this.diffuser.group.scale.setScalar(1.6);
       this.diffuser.group.position.set(1.22, 0, 0.12);
     } else {
@@ -818,7 +821,7 @@ export class HeroScene {
       ax = w / 2;
       deskY = Math.min(h - 8, cell * 5.3);
       this.robot.group.scale.setScalar(1.5);
-      this.robot.setZone({ x0: -1.3, x1: -1.18, z0: -0.04, z1: 0.3 }, this.robotPlaced ? null : { x: -1.22, z: 0.14 });
+      this.robot.setZone({ x0: -1.2, x1: -1.1, z0: 0.08, z1: 0.3 }, this.robotPlaced ? null : { x: -1.13, z: 0.16 });
       this.diffuser.group.scale.setScalar(2.24);
       this.diffuser.group.position.set(1.24, 0, 0.08);
     }
