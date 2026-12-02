@@ -14,8 +14,8 @@ import * as THREE from 'three';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { Robot } from './robot.js?v=20261202n1';
-import { Diffuser } from './diffuser.js?v=20261202n1';
+import { Robot } from './robot.js?v=20261202n4';
+import { Diffuser } from './diffuser.js?v=20261202n4';
 
 // ---- monoblock dimensions (model units; the body is 1 wide) -----------------
 // Phones (<= 800 px) show no monitor: only the robot in the middle with the vase behind it.
@@ -108,37 +108,6 @@ const DESK_REFLECTION = {
       #include <colorspace_fragment>
     }`,
 };
-
-// Soft highlights for the black glass: a diagonal streak across the top-right corner and a
-// thin bright edge along the top, so the dark glass always reads as glass.
-function glassSheenTexture() {
-  // A broad, soft lighter area in the top-right corner behind a gentle diagonal, as on a
-  // glossy black panel in a lit room. No rim along the top edge.
-  const N = 256;
-  const c = document.createElement('canvas');
-  c.width = c.height = N;
-  const g = c.getContext('2d');
-  const img = g.createImageData(N, N);
-  const smooth = (a, b, x) => {
-    const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-    return t * t * (3 - 2 * t);
-  };
-  for (let y = 0; y < N; y += 1) {
-    for (let x = 0; x < N; x += 1) {
-      const d = (x - y) / N;
-      const fall = Math.max(0, 1 - Math.hypot(N - x, y) / (N * 1.35));
-      // A crisp edge (about one texel of anti-aliasing), not a soft gradient.
-      const a = 0.12 * smooth(0.295, 0.305, d) * fall + 0.02 * fall;
-      const i = (y * N + x) * 4;
-      img.data[i] = img.data[i + 1] = img.data[i + 2] = 255;
-      img.data[i + 3] = Math.round(Math.min(1, a) * 255);
-    }
-  }
-  g.putImageData(img, 0, 0);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
 
 function deskFadeTexture() {
   const c = document.createElement('canvas');
@@ -271,13 +240,13 @@ function blobShadowTexture() {
 
 // Studio reflections: a dimmed HDRI dome, a neutral soft box in front, a soft top light and
 // warm orange strips behind (the site's glow). Pre-filtered once into a PMREM env map.
-export function buildEnvironment(renderer, hdr, { glass = false } = {}) {
+export function buildEnvironment(renderer, hdr) {
   const scene = new THREE.Scene();
   const trash = [];
   if (hdr) {
     hdr.mapping = THREE.UVMapping;
     const geo = new THREE.SphereGeometry(30, 48, 24);
-    const mat = new THREE.MeshBasicMaterial({ map: hdr, side: THREE.BackSide, color: new THREE.Color(glass ? 0.06 : 0.22, glass ? 0.06 : 0.21, glass ? 0.06 : 0.2) });
+    const mat = new THREE.MeshBasicMaterial({ map: hdr, side: THREE.BackSide, color: new THREE.Color(0.22, 0.21, 0.2) });
     scene.add(new THREE.Mesh(geo, mat));
     trash.push(geo, mat);
   }
@@ -290,18 +259,11 @@ export function buildEnvironment(renderer, hdr, { glass = false } = {}) {
     scene.add(m);
     trash.push(geo, mat);
   };
-  if (glass) {
-    // The glass sees a dark room with two soft highlights at its top corners only.
-    panel(1.6, 0.5, 0xffffff, 1.4, -2.4, 3.2, 4.2);
-    panel(1.2, 0.4, 0xfff1e6, 0.9, 2.6, 3.0, 4.0);
-    panel(0.6, 3.0, 0xff8a3a, 0.5, -4.5, 1.2, -1.0);
-  } else {
-    panel(4.0, 2.0, 0xffffff, 2.4, -1.6, 3.2, 4.4);    // key soft box, front left, neutral
-    panel(2.6, 1.4, 0xf2f4f8, 1.4, 2.8, 2.6, 3.6);     // fill, front right
-    panel(7.0, 1.0, 0xffffff, 0.9, 0, 5.6, 0.5);       // top
-    panel(1.4, 4.4, 0xff7a2a, 2.2, -3.6, 1.2, -3.2);   // warm rim strips behind
-    panel(1.4, 4.4, 0xff8a3a, 1.8, 3.6, 1.4, -3.2);
-  }
+  panel(4.0, 2.0, 0xffffff, 2.4, -1.6, 3.2, 4.4);    // key soft box, front left, neutral
+  panel(2.6, 1.4, 0xf2f4f8, 1.4, 2.8, 2.6, 3.6);     // fill, front right
+  panel(7.0, 1.0, 0xffffff, 0.9, 0, 5.6, 0.5);       // top
+  panel(1.4, 4.4, 0xff7a2a, 2.2, -3.6, 1.2, -3.2);   // warm rim strips behind
+  panel(1.4, 4.4, 0xff8a3a, 1.8, 3.6, 1.4, -3.2);
   const pmrem = new THREE.PMREMGenerator(renderer);
   const env = pmrem.fromScene(scene, 0.02).texture;
   pmrem.dispose();
@@ -401,11 +363,7 @@ export class HeroScene {
   async load({ hdrUrl, screenTexture }) {
     const envPromise = new RGBELoader().loadAsync(hdrUrl).catch(() => null).then((hdr) => {
       this.scene.environment = buildEnvironment(this.renderer, hdr);
-      this.glassEnv = buildEnvironment(this.renderer, hdr, { glass: true });
-      if (this.glassMaterial) {
-        this.glassMaterial.envMap = this.glassEnv;
-        this.glassMaterial.needsUpdate = true;
-      }
+
       hdr?.dispose();
       this.needsRender = true;
     });
@@ -571,23 +529,51 @@ export class HeroScene {
 
     // Glass: a separate glossy sheet over the display. Black diffuse + additive blending means
     // it only adds soft reflections; the pixels underneath stay fully readable.
-    this.glassMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0x000000, metalness: 0, roughness: 0.05,
-      envMapIntensity: 0.22, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+    // Glass reflection, computed per pixel: the camera ray is mirrored on the glass and where it
+    // points past a straight diagonal edge (a bright window in front of the monitor) the glass
+    // lights up. Crisp edge; because it follows the real reflection, it slides across the glass
+    // when the monitor swivels or tilts. Added on top of the pixels underneath.
+    this.glassMaterial = new THREE.ShaderMaterial({
+      uniforms: {
+        uEdge: { value: 0.09 },        // edge position: at rest the light covers the top-right quarter
+        uLight: { value: 0.13 },       // brightness of the reflected window
+        uBase: { value: 0.012 },       // faint overall sheen of the glass
+      },
+      vertexShader: `
+        varying vec3 vWorld;
+        varying vec3 vNormal;
+        void main() {
+          vec4 w = modelMatrix * vec4(position, 1.0);
+          vWorld = w.xyz;
+          vNormal = normalize(mat3(modelMatrix) * normal);
+          gl_Position = projectionMatrix * viewMatrix * w;
+        }`,
+      fragmentShader: `
+        uniform float uEdge;
+        uniform float uLight;
+        uniform float uBase;
+        varying vec3 vWorld;
+        varying vec3 vNormal;
+        void main() {
+          vec3 v = normalize(vWorld - cameraPosition);
+          // Only 30 % of the glass's own turn reaches the reflection: the light slides across
+          // the glass as the monitor swivels or tilts, without flooding it.
+          vec3 n = normalize(mix(vec3(0.0, 0.0, 1.0), normalize(vNormal), 0.3));
+          vec3 r = reflect(v, n);
+          float k = (r.x + r.y) / max(r.z, 0.05);
+          float aa = fwidth(k) * 0.75;
+          float win = smoothstep(uEdge - aa, uEdge + aa, k);
+          gl_FragColor = vec4(vec3(uLight * win + uBase), 1.0);
+        }`,
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
     });
-    if (this.glassEnv) this.glassMaterial.envMap = this.glassEnv;
     const glass = new THREE.Mesh(flatRounded(GLASS_W, GLASS_H, 0.03), this.glassMaterial);
     glass.name = 'MonitorGlass';
     glass.position.set(0, glassY, FRONT_Z + 0.0022);
     glass.renderOrder = 2;
     monitor.add(glass);
-    const sheen = new THREE.Mesh(flatRounded(GLASS_W, GLASS_H, 0.03), new THREE.MeshBasicMaterial({
-      map: glassSheenTexture(), transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
-    }));
-    sheen.name = 'MonitorGlassSheen';
-    sheen.position.set(0, glassY, FRONT_Z + 0.0026);
-    sheen.renderOrder = 3;
-    monitor.add(sheen);
 
     // Control panel: black matte plastic, flush with the front.
     const panelGroup = new THREE.Group();
@@ -829,13 +815,13 @@ export class HeroScene {
     if (this.standShadow) this.standShadow.visible = !mobile;
     this._pickables = null;
     if (mobile) {
-      ppu = w * 1.4;
+      ppu = w * 1.25;
       ax = w / 2;
       deskY = h - 0.06 * ppu;
       this.robot.group.scale.setScalar(1.5);
       this.robot.setZone({ x0: -0.12, x1: 0.12, z0: 0.08, z1: 0.24 }, this.wasMobile === true ? null : { x: 0, z: 0.16 });
-      this.diffuser.group.scale.setScalar(2.24);
-      this.diffuser.group.position.set(0.26, 0, -0.32);
+      this.diffuser.group.scale.setScalar(1.55);
+      this.diffuser.group.position.set(0.24, 0, -0.3);
     } else {
       ppu = cell * 3.55;
       ax = w / 2;
