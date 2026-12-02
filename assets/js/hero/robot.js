@@ -69,8 +69,9 @@ function roundedRectShape(w, h, r) {
 }
 
 export class Robot {
-  constructor({ plastic, darkPlastic, metalMaps, reducedMotion = false }) {
+  constructor({ plastic, darkPlastic, metalMaps, reducedMotion = false, wander = true }) {
     this.reducedMotion = reducedMotion;
+    this.canWander = wander;          // the footer robot stays in place
     this.group = new THREE.Group();
     this.group.name = 'MLKCompanion';
     this.meshes = [];
@@ -332,7 +333,7 @@ export class Robot {
     if (prio >= PRIORITY.curious && this.wander && this.wander.phase !== 'stop') this.cancelWander();
 
     // Wandering (only awake, not playing, nothing more important going on).
-    const canWander = !this.reducedMotion && this.mode === 'awake' && !ctx.gameRunning && prio < PRIORITY.curious;
+    const canWander = this.canWander && !this.reducedMotion && this.mode === 'awake' && !ctx.gameRunning && prio < PRIORITY.curious;
     if (!this.wander && canWander && now > this.nextWander) this.startWander();
     if (this.wander && !canWander && this.wander.phase !== 'stop') this.cancelWander();
 

@@ -14,8 +14,8 @@ import * as THREE from 'three';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { Robot } from './robot.js?v=20261202h9';
-import { Diffuser } from './diffuser.js?v=20261202h9';
+import { Robot } from './robot.js?v=20261202j1';
+import { Diffuser } from './diffuser.js?v=20261202j1';
 
 // ---- monoblock dimensions (model units; the body is 1 wide) -----------------
 const BODY_W = 1.86;                  // two hero-grid cells wider than the 1.3 draft
@@ -266,7 +266,7 @@ function blobShadowTexture() {
 
 // Studio reflections: a dimmed HDRI dome, a neutral soft box in front, a soft top light and
 // warm orange strips behind (the site's glow). Pre-filtered once into a PMREM env map.
-function buildEnvironment(renderer, hdr, { glass = false } = {}) {
+export function buildEnvironment(renderer, hdr, { glass = false } = {}) {
   const scene = new THREE.Scene();
   const trash = [];
   if (hdr) {
