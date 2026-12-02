@@ -1962,8 +1962,10 @@ h1 {
   left: 50%;
   bottom: 0;
   z-index: 2;
-  width: clamp(200px, 18.7vw, 340px);
-  aspect-ratio: 312 / 358;
+  --footer-robot-w: clamp(200px, 18.7vw, 340px);
+  width: var(--footer-robot-w);
+  /* Never taller than the logo block: on phones that block is short and would cut the head. */
+  height: min(calc(var(--footer-robot-w) * 358 / 312), 100%);
   transform: translateX(-50%);
   overflow: hidden;                /* the body is cut where the contact bar begins */
 }
