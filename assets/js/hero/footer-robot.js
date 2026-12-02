@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { Robot } from './robot.js?v=20261202q3';
 import { buildEnvironment } from './scene.js?v=20261202q3';
+import { sound } from './sound.js?v=20261202q3';
 
 const host = document.querySelector('.footer-robot');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
