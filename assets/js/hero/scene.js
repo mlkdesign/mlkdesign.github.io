@@ -14,8 +14,9 @@ import * as THREE from 'three';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { Robot } from './robot.js?v=20261202n4';
-import { Diffuser } from './diffuser.js?v=20261202n4';
+import { Robot } from './robot.js?v=20261202q1';
+import { Diffuser } from './diffuser.js?v=20261202q1';
+import { sound } from './sound.js?v=20261202q1';
 
 // ---- monoblock dimensions (model units; the body is 1 wide) -----------------
 // Phones (<= 800 px) show no monitor: only the robot in the middle with the vase behind it.
@@ -411,6 +412,7 @@ export class HeroScene {
     this.buildMonitor(screenTexture);
     this.buildStand();
     this.robot = new Robot({ plastic: this.materials.plastic, darkPlastic: this.materials.darkPlastic, reducedMotion: this.reducedMotion });
+    this.robot.onEmotion = (name) => sound.play(name);
     this.scene.add(this.robot.group);
     this.diffuser = new Diffuser({ ceramic: this.materials.ceramic, metal: this.materials.brass, wood: this.materials.reed });
     this.scene.add(this.diffuser.group);
@@ -589,13 +591,14 @@ export class HeroScene {
     // Buttons: [<] [>] [● GAME] [● PROJECTS] [CONTACT US], same height, radius and chamfer,
     // equal gaps and equal outer margins (the vertical margin).
     const outer = 0.022;
-    const names = ['btn_prev', 'btn_next', 'btn_game', 'btn_cases', 'btn_contact'];
-    const titles = ['ButtonPrevious', 'ButtonNext', 'ButtonGame', 'ButtonProjects', 'ButtonContact'];
+    // [sound toggle] [<] [>] [GAME] [PROJECTS] [CONTACT US]
+    const names = ['btn_sound', 'btn_prev', 'btn_next', 'btn_game', 'btn_cases', 'btn_contact'];
+    const titles = ['ToggleSound', 'ButtonPrevious', 'ButtonNext', 'ButtonGame', 'ButtonProjects', 'ButtonContact'];
     // Slots: [x centre, y centre, width] per button.
     const slots = [];
     {
-      const room = GLASS_W - 2 * outer - 4 * BTN_GAP;
-      const ratios = [0.42, 0.42, 0.62, 0.62, 0.8];
+      const room = GLASS_W - 2 * outer - 5 * BTN_GAP;
+      const ratios = [0.42, 0.42, 0.42, 0.62, 0.62, 0.8];
       const unit = room / ratios.reduce((a, b) => a + b, 0);
       let x = -GLASS_W / 2 + outer;
       ratios.forEach((k) => {
@@ -638,14 +641,15 @@ export class HeroScene {
       this.parts[part].add(mesh);
       this.labels[key] = { canvas, tex, mesh };
     };
+    this.buildSoundToggle(widths[0], face);
     decal('btn_prev', 'prev', BTN_H * 1.1, BTN_H * 0.9);
     decal('btn_next', 'next', BTN_H * 1.1, BTN_H * 0.9);
-    const ledX = -widths[2] / 2 + 0.046;
-    const capW = widths[2] - 0.1;
+    const ledX = -widths[3] / 2 + 0.046;
+    const capW = widths[3] - 0.1;
     const capX = 0.024;
     decal('btn_game', 'game', capW, BTN_H * 0.62, capX);
     decal('btn_cases', 'cases', capW, BTN_H * 0.62, capX);
-    decal('btn_contact', 'contact', Math.min(widths[4] * 0.9, 0.5), BTN_H * 0.62);
+    decal('btn_contact', 'contact', Math.min(widths[5] * 0.9, 0.5), BTN_H * 0.62);
     drawChevron(this.labels.prev.canvas, -1, '#d9d6d2');
     drawChevron(this.labels.next.canvas, 1, '#d9d6d2');
     this.labels.prev.tex.needsUpdate = true;
@@ -705,6 +709,69 @@ export class HeroScene {
   // ---------------------------------------------------------------------------
   // Labels, modes, presses
   // ---------------------------------------------------------------------------
+  // Sound toggle: a metal lever on the leftmost key, up = sound on, down = off, with a small
+  // speaker icon beside it. The key itself does not press; the lever flips.
+  buildSoundToggle(w, face) {
+    const base = this.parts.btn_sound;
+    const bezel = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.021, 0.006, 28), this.materials.darkPlastic);
+    bezel.rotation.x = Math.PI / 2;
+    bezel.position.set(w * 0.18, 0, face + 0.002);
+    bezel.userData.part = 'btn_sound';
+    base.add(bezel);
+    this.lever = new THREE.Group();
+    this.lever.position.set(w * 0.18, 0, face + 0.004);
+    base.add(this.lever);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.0075, 0.0095, 0.05, 16), this.materials.aluminium);
+    stem.rotation.x = Math.PI / 2;
+    stem.position.z = 0.025;
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.012, 20, 12), this.materials.aluminium);
+    knob.position.z = 0.051;
+    [stem, knob].forEach((m) => {
+      m.castShadow = true;
+      m.userData.part = 'btn_sound';
+      this.lever.add(m);
+    });
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 128;
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const icon = new THREE.Mesh(new THREE.PlaneGeometry(0.066, 0.066), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }));
+    icon.position.set(-w * 0.2, 0, face);
+    icon.userData.part = 'btn_sound';
+    icon.userData.label = true;
+    base.add(icon);
+    this.soundIcon = { canvas, tex };
+    this.leverAngle = { v: 0.6, target: 0.6 };
+    this.lever.rotation.x = 0.6;
+  }
+
+  setSound(on, instant = false) {
+    if (!this.lever) return;
+    this.leverAngle.target = on ? -0.6 : 0.6;     // rotation about x: negative tips the knob up
+    if (instant || this.reducedMotion) {
+      this.leverAngle.v = this.leverAngle.target;
+      this.lever.rotation.x = this.leverAngle.v;
+    }
+    const g = this.soundIcon.canvas.getContext('2d');
+    g.clearRect(0, 0, 128, 128);
+    g.strokeStyle = g.fillStyle = on ? '#f4f1ec' : 'rgba(200, 195, 190, 0.6)';
+    g.lineWidth = 7;
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    g.beginPath();                               // speaker
+    g.moveTo(22, 50); g.lineTo(40, 50); g.lineTo(62, 30); g.lineTo(62, 98); g.lineTo(40, 78); g.lineTo(22, 78);
+    g.closePath();
+    g.fill();
+    if (on) {
+      g.beginPath(); g.arc(66, 64, 20, -0.8, 0.8); g.stroke();
+      g.beginPath(); g.arc(66, 64, 36, -0.8, 0.8); g.stroke();
+    } else {
+      g.beginPath(); g.moveTo(80, 48); g.lineTo(108, 80); g.moveTo(108, 48); g.lineTo(80, 80); g.stroke();
+    }
+    this.soundIcon.tex.needsUpdate = true;
+    this.needsRender = true;
+  }
+
   setLabels({ game, cases, contact, mode }) {
     if (!this.labels.game) return;
     const on = '#f4f1ec';
@@ -731,6 +798,7 @@ export class HeroScene {
   }
 
   setMode(mode, instant = false) {
+    if (!instant && mode !== this.mode) sound.play('latch');
     this.mode = mode;
     ['btn_game', 'btn_cases'].forEach((name) => {
       const p = this.press[name];
@@ -762,7 +830,8 @@ export class HeroScene {
 
   hold(name, held) {
     const p = this.press[name];
-    if (!p) return;
+    if (!p || name === 'btn_sound') return;     // the toggle flips its lever instead
+    if (held !== p.held && name !== 'btn_game' && name !== 'btn_cases') sound.play(held ? 'press' : 'release');
     p.held = held;
     this.retarget(name);
     if (held && !this.reducedMotion) {
@@ -788,7 +857,7 @@ export class HeroScene {
     const btn = this.parts[name];
     if (!btn || name === 'screen') return;
     const latchKind = name === 'btn_game' || name === 'btn_cases';
-    const depth = latchKind ? LATCH_DEPTH + (p.held && p.latch ? 0.0012 : 0) : PRESS_DEPTH;
+    const depth = name === 'btn_sound' ? 0 : latchKind ? LATCH_DEPTH + (p.held && p.latch ? 0.0012 : 0) : PRESS_DEPTH;
     btn.position.z = btn.userData.baseZ - p.v * depth;
     const k = 1 - 0.14 * p.v + (name === 'btn_contact' ? 0.07 : 0.12) * p.hover;
     btn.material.color.copy(btn.userData.baseColor).multiplyScalar(k);
@@ -1053,7 +1122,7 @@ export class HeroScene {
       });
       return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
     };
-    ['btn_prev', 'btn_next', 'btn_contact', 'screen'].forEach((n) => { zones[n] = project([this.parts[n]]); });
+    ['btn_sound', 'btn_prev', 'btn_next', 'btn_contact', 'screen'].forEach((n) => { zones[n] = project([this.parts[n]]); });
     zones.switch_track = project([this.parts.btn_game, this.parts.btn_cases]);
     return zones;
   }
@@ -1133,6 +1202,13 @@ export class HeroScene {
 
     if (this.model) {
       // The monitor swivels on its column and tilts on its hinge (cursor + press kicks).
+      // Sound toggle lever: a quick snap between up and down.
+      if (this.leverAngle && this.leverAngle.v !== this.leverAngle.target) {
+        const la = this.leverAngle;
+        la.v += (la.target - la.v) * (1 - Math.exp(-dt * 28));
+        if (Math.abs(la.target - la.v) < 0.002) la.v = la.target;
+        this.lever.rotation.x = la.v;
+      }
       this.mon.yaw.target = this.monCursor.yaw + this.monPress.yaw;
       this.mon.pitch.target = this.monCursor.pitch + this.monPress.pitch;
       const movedYaw = this.mon.yaw.step(dt);
