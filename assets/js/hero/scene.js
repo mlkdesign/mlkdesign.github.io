@@ -14,8 +14,8 @@ import * as THREE from 'three';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { Robot } from './robot.js?v=20261202j1';
-import { Diffuser } from './diffuser.js?v=20261202j1';
+import { Robot } from './robot.js?v=20261202k1';
+import { Diffuser } from './diffuser.js?v=20261202k1';
 
 // ---- monoblock dimensions (model units; the body is 1 wide) -----------------
 const BODY_W = 1.86;                  // two hero-grid cells wider than the 1.3 draft
@@ -32,8 +32,8 @@ const BTN_H = 0.148;                  // buttons twice the first draft's size
 const BTN_R = 0.026;
 const BTN_D = 0.022;
 const BTN_GAP = 0.016;
-const PRESS_DEPTH = 0.011;            // momentary press
-const LATCH_DEPTH = 0.009;            // GAME / PROJECTS held down
+const PRESS_DEPTH = 0.019;            // momentary press: deep, most of the key's height
+const LATCH_DEPTH = 0.014;            // GAME / PROJECTS held down
 const PRESS_MS = 80;
 const RELEASE_MS = 140;
 const MON_YAW = THREE.MathUtils.degToRad(9);     // the monitor swivels toward the cursor
@@ -377,6 +377,9 @@ export class HeroScene {
     this.ndc = new THREE.Vector2();
     this.orbit = { yaw: 0, pitch: 0 };          // the camera stays fixed
     this.mon = { yaw: new Spring(42, 8), pitch: new Spring(60, 8) };
+    this.monCursor = { yaw: 0, pitch: 0 };       // turn toward the cursor
+    this.monPress = { yaw: 0, pitch: 0 };        // pushed in while a button is held
+    this.siteContactHover = false;
     this.parts = {};
     this.press = {};
     this.labels = {};
@@ -769,9 +772,13 @@ export class HeroScene {
     this.retarget(name);
     if (held && !this.reducedMotion) {
       // A press pushes the head in at that spot: the bottom goes back, the pressed side too.
+      // It stays pushed in for as long as the button is held, and comes back on release.
       const x = this.parts[name].position.x;
-      this.mon.pitch.vel += 1.3;
-      this.mon.yaw.vel += Math.sign(x) * Math.min(1, Math.abs(x) * 2) * 0.8;
+      this.monPress.pitch = 0.075;
+      this.monPress.yaw = Math.sign(x) * Math.min(1, Math.abs(x) * 2) * 0.06;
+    } else if (!held && !Object.values(this.press).some((q) => q.held)) {
+      this.monPress.pitch = 0;
+      this.monPress.yaw = 0;
     }
   }
 
@@ -990,21 +997,25 @@ export class HeroScene {
       this.pointer.type = event.pointerType;
       if (this.reducedMotion || event.pointerType !== 'mouse') return;
       if (!inside) {
-        this.mon.yaw.target = 0;
-        this.mon.pitch.target = 0;
+        this.monCursor.yaw = 0;
+        this.monCursor.pitch = 0;
         return;
       }
       // Only the monitor (and the robot) turn toward the cursor; the desk and camera stay put.
       const nx = THREE.MathUtils.clamp((event.clientX - (hero.left + hero.width / 2)) / (hero.width / 2), -1, 1);
       const ny = THREE.MathUtils.clamp((event.clientY - (hero.top + hero.height * 0.4)) / (hero.height / 2), -1, 1);
-      this.mon.yaw.target = nx * MON_YAW;
-      this.mon.pitch.target = ny * MON_PITCH;
+      this.monCursor.yaw = nx * MON_YAW;
+      this.monCursor.pitch = ny * MON_PITCH;
     }, { passive: true });
     const settle = () => {
-      this.mon.yaw.target = 0;
-      this.mon.pitch.target = 0;
+      this.monCursor.yaw = 0;
+      this.monCursor.pitch = 0;
       this.pointer.inside = false;
     };
+    // Any "contact us" control on the page makes the robot happy too.
+    document.addEventListener('pointerover', (event) => {
+      this.siteContactHover = Boolean(event.target instanceof Element && event.target.closest('[data-open-form]'));
+    }, { passive: true });
     document.documentElement.addEventListener('pointerleave', settle);
     window.addEventListener('blur', settle);
   }
@@ -1118,6 +1129,8 @@ export class HeroScene {
 
     if (this.model) {
       // The monitor swivels on its column and tilts on its hinge (cursor + press kicks).
+      this.mon.yaw.target = this.monCursor.yaw + this.monPress.yaw;
+      this.mon.pitch.target = this.monCursor.pitch + this.monPress.pitch;
       const movedYaw = this.mon.yaw.step(dt);
       const movedPitch = this.mon.pitch.step(dt);
       if (movedYaw || movedPitch) {
@@ -1153,7 +1166,7 @@ export class HeroScene {
         look: this.cursorLookPoint(),
         pointerNear: near,
         hoverRobot: this.hovered === 'robot',
-        hoverContact: this.hovered === 'btn_contact',
+        hoverContact: this.hovered === 'btn_contact' || this.siteContactHover,
         gameRunning: this.gameRunning,
         watch,
       });

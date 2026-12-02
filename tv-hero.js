@@ -6,14 +6,14 @@
 // transitions, language switch) is the production app.js, untouched.
 
 import * as THREE from 'three';
-import { PixelDisplay, projectView, messageView, gameView } from './assets/js/hero/pixel-display.js?v=20261202j1';
-import { ColorRunner } from './assets/js/hero/pixel-runner.js?v=20261202j1';
+import { PixelDisplay, projectView, messageView, gameView } from './assets/js/hero/pixel-display.js?v=20261202k1';
+import { ColorRunner } from './assets/js/hero/pixel-runner.js?v=20261202k1';
 
 const MOBILE_QUERY = window.matchMedia('(max-width: 800px)');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarsePointer = window.matchMedia('(hover: none), (pointer: coarse)').matches;
 const STATE_KEY = 'mlk-tv-state';
-const ASSET_VERSION = '20261202j1';
+const ASSET_VERSION = '20261202k1';
 
 const STRINGS = {
   en: {

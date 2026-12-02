@@ -1956,7 +1956,7 @@ h1 {
   height: 100%;
 }
 
-/* The MLK robot peeking out of a warm square over the contact bar, centred on the logo. */
+/* The MLK robot peeking up over the contact bar, centred on the logo; no backdrop of its own. */
 .footer-robot {
   position: absolute;
   left: 50%;
@@ -1965,8 +1965,7 @@ h1 {
   width: clamp(200px, 18.7vw, 340px);
   aspect-ratio: 312 / 358;
   transform: translateX(-50%);
-  overflow: hidden;
-  background: #2a0802 url("assets/hero-glow.webp?v=20261202") center bottom / cover no-repeat;
+  overflow: hidden;                /* the body is cut where the contact bar begins */
 }
 
 .footer-robot canvas {

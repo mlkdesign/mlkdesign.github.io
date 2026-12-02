@@ -5,8 +5,8 @@
 // asleep after 10 s without input.
 
 import * as THREE from 'three';
-import { Robot } from './robot.js?v=20261202j1';
-import { buildEnvironment } from './scene.js?v=20261202j1';
+import { Robot } from './robot.js?v=20261202k1';
+import { buildEnvironment } from './scene.js?v=20261202k1';
 
 const host = document.querySelector('.footer-robot');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -82,6 +82,11 @@ function start() {
     return raycaster.intersectObjects(robot.meshes, false).length > 0;
   };
   let hover = false;
+  // Hovering any "contact us" control on the page makes it happy (it nods).
+  let contactHover = false;
+  document.addEventListener('pointerover', (e) => {
+    contactHover = Boolean(e.target instanceof Element && e.target.closest('[data-open-form]'));
+  }, { passive: true });
   canvas.addEventListener('pointermove', (e) => {
     hover = hitsRobot(e.clientX, e.clientY);
     canvas.style.cursor = hover ? 'pointer' : '';
@@ -116,7 +121,7 @@ function start() {
     last = now;
     const r = host.getBoundingClientRect();
     const near = pointer.has && pointer.x > r.left - 60 && pointer.x < r.right + 60 && pointer.y > r.top - 60 && pointer.y < r.bottom + 60;
-    robot.update(dt, { look: lookPoint(), pointerNear: near, hoverRobot: hover, hoverContact: false, gameRunning: false });
+    robot.update(dt, { look: lookPoint(), pointerNear: near, hoverRobot: hover, hoverContact: contactHover, gameRunning: false });
     renderer.render(scene, camera);
     raf = requestAnimationFrame(loop);
   };
