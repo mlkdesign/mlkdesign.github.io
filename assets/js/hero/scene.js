@@ -14,9 +14,9 @@ import * as THREE from 'three';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { Robot } from './robot.js?v=20261202q3';
-import { Diffuser } from './diffuser.js?v=20261202q3';
-import { sound } from './sound.js?v=20261202q3';
+import { Robot } from './robot.js?v=20261202q6';
+import { Diffuser } from './diffuser.js?v=20261202q6';
+import { sound } from './sound.js?v=20261202q6';
 
 // ---- monoblock dimensions (model units; the body is 1 wide) -----------------
 // Phones (<= 800 px) show no monitor: only the robot in the middle with the vase behind it.
@@ -710,8 +710,8 @@ export class HeroScene {
   // Labels, modes, presses
   // ---------------------------------------------------------------------------
   // Sound switch on the leftmost key: a recessed track and a dark knob with a grip of dots that
-  // slides across it. On: the knob sits left and the track shows orange with a speaker and ON;
-  // off: the knob sits right and the track is dark with a muted speaker and OFF.
+  // slides across it. On: the knob sits right and the track shows orange with a speaker and ON;
+  // off: the knob sits left and the track is dark with a muted speaker and OFF.
   buildSoundToggle(w, face) {
     const base = this.parts.btn_sound;
     const tw = w - 0.03;
@@ -760,8 +760,8 @@ export class HeroScene {
     base.add(knob);
     this.soundKnob = knob;
     this.knobX = { left: -(tw - kw) / 2 + 0.004, right: (tw - kw) / 2 - 0.004 };
-    this.slide = { v: 1, target: 1 };            // 0 = left (on), 1 = right (off)
-    knob.position.x = this.knobX.right;
+    this.slide = { v: 0, target: 0 };            // 0 = left (off), 1 = right (on)
+    knob.position.x = this.knobX.left;
   }
 
   drawSoundTrack(on) {
@@ -785,8 +785,8 @@ export class HeroScene {
     sh.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = sh;
     g.fillRect(0, 0, W, H * 0.35);
-    // Label on the uncovered half: speaker + ON (right half) or speaker crossed + OFF (left half).
-    const cx = on ? W * 0.76 : W * 0.24;
+    // Label on the uncovered half: speaker + ON (left half) or speaker crossed + OFF (right half).
+    const cx = on ? W * 0.24 : W * 0.76;
     const color = on ? '#ffffff' : 'rgba(205, 200, 194, 0.55)';
     g.fillStyle = color;
     g.strokeStyle = color;
@@ -816,7 +816,7 @@ export class HeroScene {
 
   setSound(on, instant = false) {
     if (!this.soundKnob) return;
-    this.slide.target = on ? 0 : 1;
+    this.slide.target = on ? 1 : 0;
     if (instant || this.reducedMotion) {
       this.slide.v = this.slide.target;
       this.soundKnob.position.x = this.knobX.left + (this.knobX.right - this.knobX.left) * this.slide.v;

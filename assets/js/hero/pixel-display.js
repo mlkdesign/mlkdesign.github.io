@@ -4,7 +4,7 @@
 // The display shows one "view" at a time (a project card, the game, a message); a short
 // pixel-block dissolve plays between views.
 
-import { glyphRows, normalizeText } from '../tv-screen.js?v=20261202q3';
+import { glyphRows, normalizeText } from '../tv-screen.js?v=20261202q6';
 
 export const DW = 300;
 export const DH = 160;   // AMOLED panel: true black, only lit pixels glow

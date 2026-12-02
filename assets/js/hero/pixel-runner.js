@@ -5,7 +5,7 @@
 // scroll at different speeds. There are no lives: one hit ends the run. Coins along the way
 // add a small bonus.
 
-import { DW, DH } from './pixel-display.js?v=20261202q3';
+import { DW, DH } from './pixel-display.js?v=20261202q6';
 
 const GROUND_Y = DH - 34;              // top of the grass
 const HERO_X = 26;

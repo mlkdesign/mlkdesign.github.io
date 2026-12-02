@@ -5,8 +5,8 @@
 // asleep after 10 s without input.
 
 import * as THREE from 'three';
-import { Robot } from './robot.js?v=20261202q3';
-import { buildEnvironment } from './scene.js?v=20261202q3';
+import { Robot } from './robot.js?v=20261202q6';
+import { buildEnvironment } from './scene.js?v=20261202q6';
 
 const host = document.querySelector('.footer-robot');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
