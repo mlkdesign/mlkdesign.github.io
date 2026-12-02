@@ -6,11 +6,9 @@
 
 import { glyphRows, normalizeText } from '../tv-screen.js?v=20261201i';
 
-// Phones get a portrait 3:4 panel (the monitor is vertical there); chosen once, at load.
-const PORTRAIT = window.matchMedia('(max-width: 800px)').matches;
-export const DW = PORTRAIT ? 180 : 300;
-export const DH = PORTRAIT ? 240 : 160;   // AMOLED panel: true black, only lit pixels glow
-const Y = (v) => Math.round((v * DH) / 160);   // layouts are drawn for 160 rows, scaled to DH
+export const DW = 300;
+export const DH = 160;   // AMOLED panel: true black, only lit pixels glow
+const Y = (v) => Math.round((v * DH) / 160);   // layouts are drawn for 160 rows
 
 // Per-project palettes, keyed by the lower-case project name from the portfolio.
 const PALETTES = {

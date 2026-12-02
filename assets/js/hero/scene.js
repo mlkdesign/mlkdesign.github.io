@@ -14,25 +14,23 @@ import * as THREE from 'three';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { Robot } from './robot.js?v=20261202m3';
-import { Diffuser } from './diffuser.js?v=20261202m3';
+import { Robot } from './robot.js?v=20261202n1';
+import { Diffuser } from './diffuser.js?v=20261202n1';
 
 // ---- monoblock dimensions (model units; the body is 1 wide) -----------------
-// Phones get a portrait monitor (3:4 display, three rows of big buttons on a tall column, the
-// robot and the vase underneath). The variant is chosen once, at load.
-export const PORTRAIT = window.matchMedia('(max-width: 800px)').matches;
-const BODY_W = PORTRAIT ? 1.0 : 1.86;  // desktop: two hero-grid cells wider than the 1.3 draft
+// Phones (<= 800 px) show no monitor: only the robot in the middle with the vase behind it.
+// The switch happens live in layout(), so resizing across the breakpoint just works.
+const BODY_W = 1.86;                  // two hero-grid cells wider than the 1.3 draft
 const MARGIN = 0.016;                 // aluminium rim around the glass and the panel
 const GLASS_W = BODY_W - 2 * MARGIN;
-const GLASS_H = PORTRAIT ? GLASS_W * 240 / 180 : 0.975;   // display canvas DW x DH
-const BTN_H = PORTRAIT ? 0.16 : 0.148;
-const BTN_GAP = PORTRAIT ? 0.02 : 0.016;
-const BTN_ROWS = PORTRAIT ? 3 : 1;    // portrait: arrows / mode switch / contact
-const PANEL_H = BTN_ROWS * BTN_H + (BTN_ROWS - 1) * BTN_GAP + 2 * 0.022;
+const GLASS_H = 0.975;                // display canvas is 300 x 160 (DW x DH)
+const BTN_H = 0.148;
+const BTN_GAP = 0.016;
+const PANEL_H = BTN_H + 2 * 0.022;
 const BODY_H = MARGIN + PANEL_H + 0.012 + GLASS_H + MARGIN;
 const BODY_D = 0.042;
 const BODY_R = 0.05;
-const LIFT = PORTRAIT ? 0.52 : 0.19;  // portrait: tall column, robot and vase fit underneath
+const LIFT = 0.19;                    // desk to the bottom of the body
 const FRONT_Z = BODY_D / 2 + 0.004;   // front face (with bevel)
 const BTN_R = 0.026;
 const BTN_D = 0.022;
@@ -609,15 +607,7 @@ export class HeroScene {
     const titles = ['ButtonPrevious', 'ButtonNext', 'ButtonGame', 'ButtonProjects', 'ButtonContact'];
     // Slots: [x centre, y centre, width] per button.
     const slots = [];
-    if (PORTRAIT) {
-      const full = GLASS_W - 2 * outer;
-      const half = (full - BTN_GAP) / 2;
-      const top = y0 + MARGIN + PANEL_H - outer - BTN_H / 2;
-      const rowY = (k) => top - k * (BTN_H + BTN_GAP);
-      slots.push([-half / 2 - BTN_GAP / 2, rowY(0), half], [half / 2 + BTN_GAP / 2, rowY(0), half]);
-      slots.push([-half / 2 - BTN_GAP / 2, rowY(1), half], [half / 2 + BTN_GAP / 2, rowY(1), half]);
-      slots.push([0, rowY(2), full]);
-    } else {
+    {
       const room = GLASS_W - 2 * outer - 4 * BTN_GAP;
       const ratios = [0.42, 0.42, 0.62, 0.62, 0.8];
       const unit = room / ratios.reduce((a, b) => a + b, 0);
@@ -664,10 +654,9 @@ export class HeroScene {
     };
     decal('btn_prev', 'prev', BTN_H * 1.1, BTN_H * 0.9);
     decal('btn_next', 'next', BTN_H * 1.1, BTN_H * 0.9);
-    // Portrait buttons are wide: the lamp and the word sit together near the middle.
-    const ledX = PORTRAIT ? -0.11 : -widths[2] / 2 + 0.046;
-    const capW = PORTRAIT ? 0.3 : widths[2] - 0.1;
-    const capX = PORTRAIT ? 0.06 : 0.024;
+    const ledX = -widths[2] / 2 + 0.046;
+    const capW = widths[2] - 0.1;
+    const capX = 0.024;
     decal('btn_game', 'game', capW, BTN_H * 0.62, capX);
     decal('btn_cases', 'cases', capW, BTN_H * 0.62, capX);
     decal('btn_contact', 'contact', Math.min(widths[4] * 0.9, 0.5), BTN_H * 0.62);
@@ -722,6 +711,7 @@ export class HeroScene {
     };
     const stand = make(1.0, 0.4, 0.75);
     stand.position.z = -0.03;
+    this.standShadow = stand;
     this.robotShadow = make(0.3, 0.24, 0.8);
     this.diffuserShadow = make(0.2, 0.2, 0.8);
   }
@@ -834,35 +824,30 @@ export class HeroScene {
     let ppu;
     let ax;
     let deskY;
-    if (PORTRAIT) {
-      // The monitor fills 80 % of the width and its top sits 100 px under the menu.
-      ppu = w * 0.8;
+    // Phones: no monitor. The robot stands in the middle, the vase behind it to the right.
+    this.monitorRoot.visible = !mobile;
+    if (this.standShadow) this.standShadow.visible = !mobile;
+    this._pickables = null;
+    if (mobile) {
+      ppu = w * 1.4;
       ax = w / 2;
-      deskY = Math.min(h - 20, 100 + (LIFT + BODY_H) * ppu * 1.02);
-      this.robot.group.scale.setScalar(1.16);
-      this.robot.setZone({ x0: -0.4, x1: -0.3, z0: 0.12, z1: 0.24 }, this.robotPlaced ? null : { x: -0.33, z: 0.16 });
-      this.diffuser.group.scale.setScalar(1.96);
-      this.diffuser.group.position.set(0.34, 0, -0.17);   // behind the column: the reeds rise behind the monitor
+      deskY = h - 0.06 * ppu;
+      this.robot.group.scale.setScalar(1.5);
+      this.robot.setZone({ x0: -0.12, x1: 0.12, z0: 0.08, z1: 0.24 }, this.wasMobile === true ? null : { x: 0, z: 0.16 });
+      this.diffuser.group.scale.setScalar(2.24);
+      this.diffuser.group.position.set(0.26, 0, -0.32);
     } else {
       ppu = cell * 3.55;
       ax = w / 2;
       deskY = Math.min(h - 8, cell * 5.3);
       this.robot.group.scale.setScalar(1.5);
-      this.robot.setZone({ x0: -1.2, x1: -1.1, z0: 0.08, z1: 0.3 }, this.robotPlaced ? null : { x: -1.13, z: 0.16 });
+      this.robot.setZone({ x0: -1.2, x1: -1.1, z0: 0.08, z1: 0.3 }, this.wasMobile === false ? null : { x: -1.13, z: 0.16 });
       this.diffuser.group.scale.setScalar(2.24);
       this.diffuser.group.position.set(1.24, 0, 0.08);
     }
-    this.robotPlaced = true;
+    this.wasMobile = mobile;
     this.ppu = ppu;
     this.frame = { w, h, ax, deskY };
-    if (PORTRAIT) {
-      // Perspective moves the top a little: measure where the monitor's top edge lands and
-      // shift the frame so it sits exactly 100 px under the menu (the top of the stage).
-      this.applyCamera();
-      const top = new THREE.Vector3(0, LIFT + BODY_H, FRONT_Z).project(this.camera);
-      const topY = (-top.y * 0.5 + 0.5) * h;
-      this.frame.deskY += 100 - topY;
-    }
     const dpr = this.renderer.getPixelRatio();
     this.reflector?.getRenderTarget().setSize(Math.round(w * dpr * 0.5), Math.round(h * dpr * 0.5));
     if (this.reflector) this.reflector.material.uniforms.texel.value.set(2 / (w * dpr), 2 / (h * dpr));
@@ -902,7 +887,7 @@ export class HeroScene {
   pickables() {
     if (!this._pickables) {
       const list = [];
-      Object.values(this.parts).forEach((p) => p.traverse((m) => { if (m.isMesh && !m.userData.label) list.push(m); }));
+      if (this.monitorRoot.visible) Object.values(this.parts).forEach((p) => p.traverse((m) => { if (m.isMesh && !m.userData.label) list.push(m); }));
       list.push(...this.robot.meshes);
       this._pickables = list;
     }

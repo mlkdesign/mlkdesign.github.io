@@ -246,12 +246,10 @@ export class Robot {
     this.recoil.vel -= 3.2 * k;
     this.lean.vel -= side * 1.2 * k;
     this.tears = [];
-    if (this.pokes.length >= 3) {
-      this.emote('annoyed', PRIORITY.annoyed, 1700);
-      this.annoyedSide = side;
-    } else if (this.emote('hurt', PRIORITY.hurt, rand(650, 900))) {
-      this.overlay.next = { name: 'sad', ms: onHead ? 2400 : 1600 };
-    }
+    // Every hit shows the red crosses again, however fast the clicks come; the crying waits
+    // until the hitting stops.
+    this.overlay = { name: 'hurt', prio: PRIORITY.hurt, until: now + rand(700, 900), start: now, next: { name: 'sad', ms: onHead ? 2400 : 1600 } };
+    if (this.wander) this.cancelWander();
   }
 
   // Stroking with the cursor: enough back-and-forth movement over the robot tickles it.
@@ -378,6 +376,21 @@ export class Robot {
     };
     if (ctx.gameRunning && ctx.watch) lookAt(ctx.watch);
     else if (ctx.look && this.mode === 'awake') lookAt(ctx.look);
+    else if (this.mode === 'awake') {
+      // No cursor to follow (phones, or the cursor is elsewhere): it lives its own life and
+      // looks around - left, right, up at something, now and then down at the desk.
+      if (!this.idleLook || now > this.idleLookUntil) {
+        const r = Math.random();
+        const gp = this.group.position;
+        this.idleLook = new THREE.Vector3(
+          gp.x + rand(-1.6, 1.6),
+          r < 0.18 ? -0.4 : rand(0.15, 1.3),
+          gp.z + (r < 0.18 ? 0.6 : 1.6),
+        );
+        this.idleLookUntil = now + rand(1400, 4200);
+      }
+      lookAt(this.idleLook);
+    }
 
     let moveTarget = null;
     if (this.wander) {
