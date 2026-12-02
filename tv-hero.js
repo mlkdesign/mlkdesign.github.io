@@ -1,23 +1,24 @@
 // MLK.STUDIO — Interactive 3D TV hero (first screen of index.html).
-// Wires the 3D TV (assets/js/tv-controller.js), the dot-matrix screen (tv-screen.js) and the
-// runner game (tv-runner.js) to the page: a single state machine, live portfolio data read
+// Wires the 3D scene (assets/js/hero/scene.js), the colour pixel display (pixel-display.js)
+// and the runner game (pixel-runner.js) to the page: a single state machine, live portfolio data read
 // from the published index.html, localisation, keyboard and touch input, and fallbacks.
 // Everything else on the page (background shader, menu, cursor, request form, page
 // transitions, language switch) is the production app.js, untouched.
 
 import * as THREE from 'three';
-import { TVScreen, GRID } from './assets/js/tv-screen.js?v=20261201i';
-import { PixelRunner } from './assets/js/tv-runner.js?v=20261201i';
+import { PixelDisplay, projectView, messageView, gameView } from './assets/js/hero/pixel-display.js?v=20261202a';
+import { ColorRunner } from './assets/js/hero/pixel-runner.js?v=20261202a';
 
 const MOBILE_QUERY = window.matchMedia('(max-width: 800px)');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarsePointer = window.matchMedia('(hover: none), (pointer: coarse)').matches;
 const STATE_KEY = 'mlk-tv-state';
-const ASSET_VERSION = '20261201m';
+const ASSET_VERSION = '20261202a';
 
 const STRINGS = {
   en: {
     brand: 'PROJECTS',
+    gameBrand: 'MLK.STUDIO',
     loading: 'LOADING',
     ourCases: 'PROJECTS',
     selectProject: 'SELECT A PROJECT',
@@ -53,6 +54,7 @@ const STRINGS = {
   },
   uk: {
     brand: 'ПРОЄКТИ',
+    gameBrand: 'MLK.STUDIO',
     loading: 'ЗАВАНТАЖЕННЯ',
     ourCases: 'ПРОЄКТИ',
     selectProject: 'ОБЕРІТЬ ПРОЄКТ',
@@ -95,8 +97,11 @@ const SITE = document.querySelector('.hero.tvh')?.dataset.tvSite || 'studio';
 const PERSONAL = {
   en: {
     contact: 'CONTACT ME',
+    gameBrand: 'MLK.DESIGN',
   },
-  uk: {},
+  uk: {
+    gameBrand: 'MLK.DESIGN',
+  },
 };
 const SITE_STRINGS = {
   personal: PERSONAL,
@@ -219,63 +224,31 @@ function announce(text) {
   if (live) live.textContent = text;
 }
 
-// Screen layout on the shared dot matrix (cells of a GRID x GRID lattice). One interface band
-// from 9 % to 91 % of the glass: the logo starts at its left edge, the counter ends at its
-// right edge, and the corner marks sit exactly on those two verticals. VIEW PROJECT sits
-// halfway between the lower marks and the bottom of the glass.
-const UI = {
-  left: 14,
-  right: 146,
-  headerY: 13,
-  marks: { x0: 14, x1: 146, y0: 28, y1: 110 },
-  title: { x: 20, y: 34, w: 120, h: 70 },
-  kindTitle: { x: 20, y: 42, w: 120, h: 48 },   // case name leaves room for its type below
-  footerY: 132,                         // 7-row text centred on y = 135 = (110 + 160) / 2
-  game: { x: 16, y: 50, w: 128, h: 56 },
-};
-const LINK_DIM = 0.68;                  // clickable screen text brightens to 1 on hover
-
-function header(right) {
-  const s = app.screen;
-  s.text('hdrL', t('brand'), UI.left, UI.headerY, { align: 'left', bright: 0.9, phase: 'header' });
-  s.text('hdrR', right, UI.right, UI.headerY, { align: 'right', bright: 0.9, phase: 'header' });
-}
-
-function renderCases() {
-  const s = app.screen;
-  const total = app.cases ? pad(app.cases.length, 2) : '--';
-  s.clearLayers();
-  s.corners('marks', UI.marks);
+// The display: one colour pixel view at a time (see assets/js/hero/pixel-display.js).
+function renderCases({ transition = false } = {}) {
+  const d = app.screen;
   if (app.casesError) {
-    header('-- / --');
-    s.title('title', t('casesError'), UI.title, { maxS: 2 });
-    s.text('sub', t('casesErrorSub'), GRID / 2, UI.footerY, { align: 'center', bright: 0.8 });
+    d.setView(messageView({ label: t('brand'), right: '-- / --', title: t('casesError'), sub: t('casesErrorSub') }), { transition });
     return;
   }
   if (app.index >= 0 && app.cases) {
     const item = app.cases[app.index];
-    header(`${pad(app.index + 1, 2)} / ${total}`);
-    s.title('title', item.name, UI.kindTitle, { maxS: 3 });
-    // What the project is (Landing page, iOS & Android app...) under its name, wrapped to fit.
     const kind = (lang() === 'uk' && item.kindUk) || item.kindEn;
-    if (kind && s.titleRect) {
-      const maxChars = Math.floor((UI.right - UI.left + 1) / 6);
-      const lines = [];
-      kind.split(/\s+/).forEach((word) => {
-        const last = lines[lines.length - 1];
-        if (last && (`${last} ${word}`).length <= maxChars) lines[lines.length - 1] = `${last} ${word}`;
-        else lines.push(word);
-      });
-      lines.slice(0, 2).forEach((line, i) => {
-        s.text(`kind${i}`, line, GRID / 2, s.titleRect.y + s.titleRect.h + 6 + i * 10, { align: 'center', bright: 0.6 });
-      });
-    }
-    s.text('sub', t('viewProject'), GRID / 2, UI.footerY, { align: 'center', action: 'view', underline: true, bright: LINK_DIM });
+    d.setView(projectView({
+      item: { name: item.name, kind },
+      index: app.index,
+      total: app.cases.length,
+      label: t('brand'),
+      viewLabel: t('viewProject'),
+    }), { transition });
   } else {
-    header(`-- / ${total}`);
-    s.title('title', t('ourCases'), UI.title, { maxS: 3 });
-    s.text('sub', t('selectProject'), GRID / 2, UI.footerY, { align: 'center', bright: 0.9 });
+    d.setView(messageView({ label: t('brand'), right: '-- / --', title: t('loading') }), { transition });
   }
+}
+
+function showGame(overlay = null) {
+  const runner = ensureGame();
+  app.screen.setView(gameView({ runner, brand: t('gameBrand'), scoreLabel: t('score'), overlay }));
 }
 
 function go(nextState, data = {}) {
@@ -287,26 +260,24 @@ function go(nextState, data = {}) {
     next = 'CASES_SELECTED';
   }
   const prev = app.state;
-  const s = app.screen;
   clearTimers();
   if (isGameState(prev) && !isGameState(next)) stopGame();
   app.state = next;
   stage.dataset.tvState = next.toLowerCase();
-  s.gameLive = false;
+  if (app.tv) app.tv.gameRunning = next === 'GAME_RUNNING';
+  const startText = coarsePointer ? t('tapToStart') : t('pressSpace');
 
   switch (next) {
     case 'BOOT': {
-      // First power-on only: the matrix wakes up over the real interface underneath.
+      // Power-on: coloured pixel noise settles into the real interface.
       if (app.mode === 'game') {
         ensureGame().reset();
-        s.setGame(app.runner.canvas, 1);
-        s.clearLayers();
-        s.title('title', coarsePointer ? t('tapToStart') : t('pressSpace'), UI.game, { maxS: 3, action: 'start' });
+        showGame({ type: 'start', text: startText });
       } else {
         renderCases();
       }
-      s.startBoot(1.5);
-      later(1500, () => {
+      app.screen.boot(0.8);
+      later(800, () => {
         const proceed = () => (app.mode === 'game' ? go('GAME_INTRO') : (app.index >= 0 && app.cases ? go('CASES_SELECTED') : go('CASES_INTRO')));
         if (app.cases || app.casesError) proceed();
         else app.pending = proceed;
@@ -320,7 +291,7 @@ function go(nextState, data = {}) {
       break;
     case 'CASES_SELECTED': {
       const item = app.cases[app.index];
-      renderCases();
+      renderCases({ transition: Boolean(data.transition) });
       if (viewLink) {
         viewLink.href = item.url;
         viewLink.hidden = false;
@@ -330,44 +301,38 @@ function go(nextState, data = {}) {
       break;
     }
     case 'GAME_INTRO': {
-      const runner = ensureGame();
-      runner.reset();
-      runner.dim = 1;
-      runner.draw();
-      s.setGame(runner.canvas, 1);
-      s.clearLayers();
-      s.title('title', coarsePointer ? t('tapToStart') : t('pressSpace'), UI.game, { maxS: 3, action: 'start' });
+      ensureGame().reset();
+      showGame({ type: 'start', text: startText });
       announce(t('liveGame'));
       break;
     }
     case 'GAME_COUNTDOWN': {
-      const runner = ensureGame();
-      runner.reset();
-      runner.dim = 1;
-      runner.draw();
-      s.setGame(runner.canvas, 1);
-      s.clearLayers();
+      ensureGame().reset();
+      const overlay = { type: 'count', text: '3' };
+      showGame(overlay);
       ['3', '2', '1', t('go')].forEach((label, i, all) => {
-        later(i * 560, () => s.title('title', label, UI.game, { maxS: label.length > 1 ? 3 : 5 }));
-        if (i === all.length - 1) later(all.length * 560 - 160, () => go('GAME_RUNNING'));
+        later(i * 520, () => { overlay.text = label; });
+        if (i === all.length - 1) later(all.length * 520 - 160, () => go('GAME_RUNNING'));
       });
       break;
     }
     case 'GAME_RUNNING':
-      s.clearLayers();
-      s.gameLive = true;
       app.runner.start();
+      showGame(null);
+      app.tv?.robot?.gameEvent('start');
       break;
     case 'GAME_OVER': {
       const score = data.score ?? app.runner?.score ?? 0;
-      app.runner.dim = 0.3;
-      app.runner.draw();
-      s.setGame(app.runner.canvas, 1);
-      s.clearLayers();
-      s.title('title', t('gameOver'), { x: 20, y: 34, w: 120, h: 22 }, { maxS: 2 });
-      s.text('l1', `${t('yourScore')}: ${pad(score, 5)}`, GRID / 2, 66, { align: 'center', bright: 0.95 });
-      if (CONTACT_ON_SCREEN) s.text('l2', t('workTogether'), GRID / 2, 82, { align: 'center', action: 'contact', underline: true, bright: LINK_DIM });
-      s.text('l3', coarsePointer ? t('tapRetry') : t('retry'), GRID / 2, 140, { align: 'center', bright: 0.75, action: 'retry' });
+      const hi = app.runner?.hi ?? score;
+      showGame({
+        type: 'over',
+        title: t('gameOver'),
+        score: `${t('yourScore')}: ${String(score).padStart(5, '0')}`,
+        hi: `HI ${String(hi).padStart(5, '0')}`,
+        record: Boolean(data.record),
+        contact: CONTACT_ON_SCREEN ? t('workTogether') : null,
+        retry: coarsePointer ? t('tapRetry') : t('retry'),
+      });
       app.overAt = performance.now();
       announce(STRINGS[lang()].liveOver(score));
       break;
@@ -389,10 +354,14 @@ function go(nextState, data = {}) {
 // ---------------------------------------------------------------------------
 function ensureGame() {
   if (!app.runner) {
-    app.runner = new PixelRunner({
-      onCrash: (score) => {
-        if (app.state === 'GAME_RUNNING') later(reducedMotion ? 60 : 380, () => go('GAME_OVER', { score }));
+    app.runner = new ColorRunner({
+      onCrash: (score, record) => {
+        if (app.state !== 'GAME_RUNNING') return;
+        app.tv?.robot?.gameEvent('crash');
+        if (record) later(reducedMotion ? 60 : 900, () => app.tv?.robot?.gameEvent('record'));
+        later(reducedMotion ? 60 : 380, () => go('GAME_OVER', { score, record }));
       },
+      onEvent: (name) => app.tv?.robot?.gameEvent(name),
     });
   }
   return app.runner;
@@ -400,7 +369,6 @@ function ensureGame() {
 
 function stopGame() {
   app.runner = null;
-  app.screen.setGame(null);
 }
 
 // ---------------------------------------------------------------------------
@@ -412,11 +380,8 @@ function step(direction) {
   const n = app.cases.length;
   if (app.index < 0) app.index = direction > 0 ? 0 : n - 1;
   else app.index = (app.index + direction + n) % n;
-  // Swipe: the old name slides out of the matrix, the new one slides in; nothing else moves.
-  const swipe = app.state === 'CASES_SELECTED' || app.state === 'CASES_INTRO';
-  if (swipe) app.screen.beginSwipe(['title', 'kind0', 'kind1'], direction);
-  go('CASES_SELECTED');
-  if (swipe) app.screen.endSwipe();
+  // A short pixel dissolve between projects.
+  go('CASES_SELECTED', { transition: app.state === 'CASES_SELECTED' || app.state === 'CASES_INTRO' });
 }
 
 // Single-selection segmented control: the active segment never reacts.
@@ -607,9 +572,9 @@ async function init() {
     }
   });
 
-  let TVController;
+  let HeroScene;
   try {
-    ({ TVController } = await import(`./assets/js/tv-controller.js?v=${ASSET_VERSION}`));
+    ({ HeroScene } = await import(`./assets/js/hero/scene.js?v=${ASSET_VERSION}`));
     const probe = document.createElement('canvas');
     const forced = new URLSearchParams(window.location.search).has('tvfallback');
     if (forced || !(probe.getContext('webgl2') || probe.getContext('webgl'))) throw new Error('WebGL unavailable');
@@ -618,11 +583,11 @@ async function init() {
     return;
   }
 
-  app.screen = new TVScreen({ size: MOBILE_QUERY.matches ? 640 : 960, reducedMotion });
+  app.screen = new PixelDisplay({ reducedMotion });
   const screenTexture = new THREE.CanvasTexture(app.screen.canvas);
 
   try {
-    app.tv = new TVController({
+    app.tv = new HeroScene({
       canvas,
       stage,
       reducedMotion,
@@ -674,10 +639,7 @@ async function init() {
 
   try {
     await app.tv.load({
-      modelUrl: asset(`assets/models/mlk-tv.glb?v=${ASSET_VERSION}`),
       hdrUrl: asset('assets/hdri/wooden_studio_17_256.hdr'),
-      bodyTextureUrl: asset('assets/models/tv-body-texture.webp'),
-      podiumTextureUrl: asset('assets/models/tv-podium-texture.webp'),
       screenTexture,
     });
   } catch (error) {
@@ -696,6 +658,7 @@ async function init() {
   document.fonts?.addEventListener?.('loadingdone', () => refreshLabels());
   bindControls();
   stage.classList.add('is-ready');
+  if (new URLSearchParams(window.location.search).has('herodebug')) window.__hero = app;
 
   // Single loop: screen animation, game step, HUD and texture upload.
   app.tv.onTick((dt) => {
