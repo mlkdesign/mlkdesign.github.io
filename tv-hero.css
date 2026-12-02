@@ -10,7 +10,7 @@
   position: relative;
   /* Height follows the grid, so the headline always sits just over the top of the podium. */
   /* Short enough that the headline is on the first screen under the desk. */
-  min-height: calc(var(--tvh-cell) * 7.9 + var(--tvh-drop));
+  min-height: calc(var(--tvh-cell) * 7.9 + var(--tvh-drop) + 100px);
   height: auto;
   background: #0b0b0b;
   overflow: hidden;
@@ -193,7 +193,7 @@
 
 .tvh .tvh-tile {
   position: absolute;
-  top: calc(var(--tvh-grid-top) + var(--r) * var(--tvh-cell));
+  top: calc(var(--tvh-grid-top) + (var(--r) - 1) * var(--tvh-cell));   /* one cell above their --r row */
   left: calc(50% + var(--c) * var(--tvh-cell));
   display: flex;
   flex-direction: column;
@@ -202,7 +202,7 @@
   gap: 0.55rem;
   width: var(--tvh-cell);
   height: var(--tvh-cell);
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.07);
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
   color: var(--text);
@@ -213,6 +213,22 @@
   opacity: 1;
   pointer-events: auto;
   transition: background-color 0.35s var(--ease), color 0.35s var(--ease);
+}
+
+/* style.css dims every link to 0.6 opacity; on a tile that also fades the blurred backdrop,
+   so the sharp scene showed through. The tile stays opaque; only its icon and label rest dim. */
+.tvh .tvh-socials a.tvh-tile {
+  opacity: 1;
+}
+
+.tvh .tvh-tile > * {
+  opacity: 0.6;
+  transition: opacity 0.35s var(--ease);
+}
+
+.tvh .tvh-tile:hover > *,
+.tvh .tvh-tile:focus-visible > * {
+  opacity: 1;
 }
 
 .tvh .tvh-tile:hover,

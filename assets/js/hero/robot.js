@@ -12,7 +12,6 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 const EYE_GREEN = '#3cf0a0';
 const EYE_RED = '#ff3045';
 const TEAR = '#5ec8ff';
-const LEG = 0.05;                     // hip height: the body stands on two short legs
 const SLEEP_AFTER = 10;               // s without any input
 const SLEEPY_FOR = 2.6;               // s from drowsy to asleep
 
@@ -116,33 +115,18 @@ export class Robot {
       return m;
     };
 
-    // Two short legs with rounded feet: the robot stands on the desk, it does not hover.
-    this.legs = [-1, 1].map((side) => {
-      const leg = new THREE.Group();
-      leg.position.set(side * 0.042, LEG, 0);
-      const shin = reg(new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.016, LEG - 0.012, 16), darkPlastic));
-      shin.position.y = -(LEG - 0.012) / 2;
-      leg.add(shin);
-      const foot = reg(new THREE.Mesh(new RoundedBoxGeometry(0.05, 0.02, 0.07, 3, 0.009), plastic));
-      foot.position.set(0, -LEG + 0.01, 0.008);
-      leg.add(foot);
-      g.add(leg);
-      return leg;
-    });
-    this.legPhase = 0;
-
+    // The body sits right on the desk and rolls on hidden wheels underneath.
     this.body = new THREE.Group();
     this.body.name = 'RobotBody';
-    this.body.position.y = LEG - 0.02;
     g.add(this.body);
-    const torso = reg(new THREE.Mesh(new RoundedBoxGeometry(0.17, 0.15, 0.13, 5, 0.045), plastic));
-    torso.position.y = 0.095;
+    const torso = reg(new THREE.Mesh(new RoundedBoxGeometry(0.2, 0.17, 0.16, 6, 0.045), plastic));
+    torso.position.y = 0.085;
     this.body.add(torso);
-    // Arms: soft rounded paddles at the sides.
+    // Arms: tall rounded paddles on the front corners of the body.
     [-1, 1].forEach((side) => {
-      const arm = reg(new THREE.Mesh(new RoundedBoxGeometry(0.03, 0.085, 0.06, 4, 0.014), plastic));
-      arm.position.set(side * 0.094, 0.095, 0.004);
-      arm.rotation.z = side * 0.08;
+      const arm = reg(new THREE.Mesh(new RoundedBoxGeometry(0.036, 0.1, 0.034, 4, 0.016), plastic));
+      arm.position.set(side * 0.09, 0.088, 0.058);
+      arm.rotation.z = side * 0.05;
       this.body.add(arm);
     });
     // MLK on the chest, a small slot under it.
@@ -150,47 +134,44 @@ export class Robot {
     lc.width = 256;
     lc.height = 128;
     const lg = lc.getContext('2d');
-    lg.fillStyle = '#4b4946';
-    lg.font = '600 84px "Noto Sans", Arial, sans-serif';
+    lg.fillStyle = '#3e3c3a';
+    lg.font = '600 88px "Noto Sans", Arial, sans-serif';
     lg.textAlign = 'center';
     lg.textBaseline = 'middle';
     lg.fillText('MLK', 128, 66);
     const ltex = new THREE.CanvasTexture(lc);
     ltex.colorSpace = THREE.SRGBColorSpace;
     ltex.anisotropy = 4;
-    const label = new THREE.Mesh(new THREE.PlaneGeometry(0.07, 0.035), new THREE.MeshStandardMaterial({ map: ltex, transparent: true, roughness: 0.6 }));
-    label.position.set(0, 0.11, 0.0652);
+    const label = new THREE.Mesh(new THREE.PlaneGeometry(0.08, 0.04), new THREE.MeshStandardMaterial({ map: ltex, transparent: true, roughness: 0.6 }));
+    label.position.set(0, 0.1, 0.0806);
     this.body.add(label);
-    const slot = new THREE.Mesh(new RoundedBoxGeometry(0.022, 0.006, 0.004, 2, 0.002), darkPlastic);
-    slot.position.set(0, 0.083, 0.065);
+    const slot = new THREE.Mesh(new RoundedBoxGeometry(0.026, 0.008, 0.004, 2, 0.003), darkPlastic);
+    slot.position.set(0, 0.068, 0.08);
     this.body.add(slot);
 
-    const neck = reg(new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.026, 24), darkPlastic));
+    const neck = reg(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.034, 0.026, 24), darkPlastic));
     neck.position.y = 0.18;
     this.body.add(neck);
 
-    // Head: pivots at the neck.
+    // Head: pivots at the neck; a wide rounded block with a carry bar on top.
     this.headPivot = new THREE.Group();
     this.headPivot.name = 'RobotHead';
-    this.headPivot.position.y = 0.185;
+    this.headPivot.position.y = 0.188;
     this.body.add(this.headPivot);
-    const head = reg(new THREE.Mesh(new RoundedBoxGeometry(0.235, 0.165, 0.18, 6, 0.055), plastic));
-    head.position.y = 0.085;
+    const head = reg(new THREE.Mesh(new RoundedBoxGeometry(0.27, 0.18, 0.2, 6, 0.062), plastic));
+    head.position.y = 0.095;
     this.headPivot.add(head);
-    [-1, 1].forEach((side) => {
-      const ear = reg(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.012, 28), plastic));
-      ear.rotation.z = Math.PI / 2;
-      ear.position.set(side * 0.12, 0.085, 0);
-      this.headPivot.add(ear);
-    });
+    const bar = reg(new THREE.Mesh(new RoundedBoxGeometry(0.12, 0.03, 0.16, 4, 0.014), plastic));
+    bar.position.set(0, 0.19, -0.01);
+    this.headPivot.add(bar);
 
     // Face display: glossy black glass, slightly inset, with the eye texture above it.
-    const faceShape = roundedRectShape(0.185, 0.118, 0.04);
+    const faceShape = roundedRectShape(0.22, 0.138, 0.05);
     const face = new THREE.Mesh(
       new THREE.ExtrudeGeometry(faceShape, { depth: 0.004, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 2, curveSegments: 10 }),
       new THREE.MeshPhysicalMaterial({ color: 0x050507, roughness: 0.12, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.1 }),
     );
-    face.position.set(0, 0.087, 0.086);
+    face.position.set(0, 0.097, 0.096);
     face.userData.part = 'robot';
     this.meshes.push(face);
     this.headPivot.add(face);
@@ -200,16 +181,16 @@ export class Robot {
     this.eyeCtx = this.eyeCanvas.getContext('2d');
     this.eyeTex = new THREE.CanvasTexture(this.eyeCanvas);
     this.eyeTex.colorSpace = THREE.SRGBColorSpace;
-    const eyeGeo = new THREE.ShapeGeometry(roundedRectShape(0.178, 0.111, 0.036), 8);
+    const eyeGeo = new THREE.ShapeGeometry(roundedRectShape(0.212, 0.13, 0.046), 8);
     const pos = eyeGeo.attributes.position;
     const uv = eyeGeo.attributes.uv;
-    for (let i = 0; i < pos.count; i += 1) uv.setXY(i, pos.getX(i) / 0.178 + 0.5, pos.getY(i) / 0.111 + 0.5);
+    for (let i = 0; i < pos.count; i += 1) uv.setXY(i, pos.getX(i) / 0.212 + 0.5, pos.getY(i) / 0.13 + 0.5);
     const eyes = new THREE.Mesh(eyeGeo, new THREE.MeshBasicMaterial({ map: this.eyeTex, transparent: true, toneMapped: false, depthWrite: false }));
-    eyes.position.set(0, 0.087, 0.0925);
+    eyes.position.set(0, 0.097, 0.1025);
     eyes.renderOrder = 3;
     this.headPivot.add(eyes);
     this.eyeMesh = eyes;
-    this.height = LEG + 0.165 + 0.168;
+    this.height = 0.188 + 0.205;
   }
 
   // -------------------------------------------------------------------------
@@ -471,18 +452,10 @@ export class Robot {
     if (emotion === 'laughing') shake = Math.sin(since * 22) * 0.025;
     const breathe = this.reducedMotion ? 0 : Math.sin(this.time * 1.6) * 0.004;
     this.body.rotation.set(0, this.bodyYaw.v, this.lean.v + shake);
-    // Walking: feet lift in turn while it moves; the body bobs with the steps.
+    // Rolling: a faint hum of the wheels while it moves.
     const speed = this.vel.length();
-    const walk = Math.min(1, speed / 0.06);
-    this.legPhase += dt * (4 + speed * 60) * (walk > 0.05 ? 1 : 0);
-    let bob = 0;
-    this.legs.forEach((leg, i) => {
-      const lift = Math.max(0, Math.sin(this.legPhase + i * Math.PI)) * 0.014 * walk;
-      leg.position.y = LEG + lift;
-      leg.rotation.x = Math.sin(this.legPhase + i * Math.PI) * 0.35 * walk;
-      bob = Math.max(bob, lift);
-    });
-    this.body.position.y = LEG - 0.02 + breathe + bob * 0.4 + (emotion === 'excited' ? Math.max(0, Math.sin(since * 14)) * 0.008 : 0);
+    const hum = speed > 0.005 && !this.reducedMotion ? Math.sin(this.time * 70) * 0.0012 * Math.min(1, speed / 0.05) : 0;
+    this.body.position.y = breathe * 0.5 + hum + (emotion === 'excited' ? Math.max(0, Math.sin(since * 14)) * 0.008 : 0);
 
     this.updateEyes(dt, emotion, now);
   }

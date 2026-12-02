@@ -119,7 +119,7 @@ export class ColorRunner {
       g.fillStyle = i % 4 ? '#3a2f52' : '#8c7ab8';
       g.fillRect(Math.floor(noise1(i) * DW), 22 + Math.floor(noise1(i + 50) * 50), 1, 1);
     }
-    const cx = 122;
+    const cx = DW - 52;
     const cy = 74;
     const r = 21;
     for (let y = -r; y <= r; y += 1) {

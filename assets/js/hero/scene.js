@@ -18,22 +18,22 @@ import { Robot } from './robot.js?v=20261202a';
 import { Diffuser } from './diffuser.js?v=20261202a';
 
 // ---- monoblock dimensions (model units; the body is 1 wide) -----------------
-const BODY_W = 1.0;
+const BODY_W = 1.3;                   // 30 % wider than the first draft
 const MARGIN = 0.016;                 // aluminium rim around the glass and the panel
 const GLASS_W = BODY_W - 2 * MARGIN;
-const GLASS_H = GLASS_W;              // square display (160 x 160)
-const PANEL_H = 0.118;
+const GLASS_H = GLASS_W * 160 / 208;  // display canvas is 208 x 160
+const PANEL_H = 0.192;
 const BODY_H = MARGIN + PANEL_H + 0.012 + GLASS_H + MARGIN;
 const BODY_D = 0.042;
 const BODY_R = 0.05;
 const LIFT = 0.19;                    // desk to the bottom of the body
 const FRONT_Z = BODY_D / 2 + 0.004;   // front face (with bevel)
-const BTN_H = 0.074;
-const BTN_R = 0.013;
-const BTN_D = 0.013;
-const BTN_GAP = 0.012;
-const PRESS_DEPTH = 0.0075;           // momentary press
-const LATCH_DEPTH = 0.0062;           // GAME / PROJECTS held down
+const BTN_H = 0.148;                  // buttons twice the first draft's size
+const BTN_R = 0.026;
+const BTN_D = 0.022;
+const BTN_GAP = 0.016;
+const PRESS_DEPTH = 0.011;            // momentary press
+const LATCH_DEPTH = 0.009;            // GAME / PROJECTS held down
 const PRESS_MS = 80;
 const RELEASE_MS = 140;
 const MON_YAW = THREE.MathUtils.degToRad(9);     // the monitor swivels toward the cursor
@@ -67,7 +67,7 @@ const DESK_REFLECTION = {
     color: { value: null },
     tDiffuse: { value: null },
     textureMatrix: { value: null },
-    strength: { value: 0.32 },
+    strength: { value: 0.3 },
     texel: { value: new THREE.Vector2(1 / 1024, 1 / 1024) },
   },
   vertexShader: `
@@ -92,14 +92,16 @@ const DESK_REFLECTION = {
       for (int x = -2; x <= 2; x++) {
         for (int y = -2; y <= 2; y++) {
           float k = 1.0 - length(vec2(float(x), float(y))) / 3.2;
-          c += texture2D(tDiffuse, uv + vec2(float(x), float(y)) * texel * 1.6).rgb * k;
+          c += texture2D(tDiffuse, uv + vec2(float(x), float(y)) * texel * 3.2).rgb * k;
           w += k;
         }
       }
       c /= w;
       // Fades out toward the back of the desk, strongest right under the objects.
       float fade = smoothstep(-0.9, 0.1, vWorld.z);
-      gl_FragColor = vec4(c * strength * fade, 1.0);
+      // The page's warm glow behind the desk shows faintly in its far half.
+      vec3 glow = vec3(1.0, 0.34, 0.06) * 0.16 * smoothstep(0.35, -0.95, vWorld.z);
+      gl_FragColor = vec4(c * strength * fade + glow, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`,
@@ -108,8 +110,8 @@ const DESK_REFLECTION = {
 // Soft highlights for the black glass: a diagonal streak across the top-right corner and a
 // thin bright edge along the top, so the dark glass always reads as glass.
 function glassSheenTexture() {
-  // Per-pixel: a soft highlight filling the top-right corner beyond a diagonal edge, a faint
-  // thin streak parallel to it, and a bright rim along the top edge.
+  // A broad, soft lighter area in the top-right corner behind a gentle diagonal, as on a
+  // glossy black panel in a lit room. No rim along the top edge.
   const N = 256;
   const c = document.createElement('canvas');
   c.width = c.height = N;
@@ -121,11 +123,9 @@ function glassSheenTexture() {
   };
   for (let y = 0; y < N; y += 1) {
     for (let x = 0; x < N; x += 1) {
-      const d = (x - y) / N;                       // 1 at the top-right corner, 0 on the diagonal
-      const fall = 1 - Math.hypot(N - x, y) / (N * 1.25);
-      let a = 0.2 * smooth(0.38, 0.44, d) * Math.max(0, fall);
-      a += 0.12 * Math.max(0, 1 - Math.abs(d - 0.3) / 0.012) * Math.max(0, fall);
-      a += 0.3 * Math.max(0, 1 - y / 4);
+      const d = (x - y) / N;
+      const fall = Math.max(0, 1 - Math.hypot(N - x, y) / (N * 1.35));
+      const a = 0.13 * smooth(0.18, 0.5, d) * fall + 0.035 * fall;
       const i = (y * N + x) * 4;
       img.data[i] = img.data[i + 1] = img.data[i + 2] = 255;
       img.data[i + 3] = Math.round(Math.min(1, a) * 255);
@@ -144,8 +144,8 @@ function deskFadeTexture() {
   const g = c.getContext('2d');
   const grd = g.createLinearGradient(0, 0, 0, 256);
   grd.addColorStop(0, 'rgba(11,11,11,0)');
-  grd.addColorStop(0.03, 'rgba(11,11,11,0.35)');
-  grd.addColorStop(0.45, 'rgba(11,11,11,0.95)');
+  grd.addColorStop(0.02, 'rgba(11,11,11,0.25)');
+  grd.addColorStop(0.3, 'rgba(11,11,11,0.85)');
   grd.addColorStop(1, 'rgba(11,11,11,1)');
   g.fillStyle = grd;
   g.fillRect(0, 0, 4, 256);
@@ -305,7 +305,7 @@ function buildEnvironment(renderer, hdr, { glass = false } = {}) {
 }
 
 const LABEL_FONT = '"Noto Sans", Arial, sans-serif';
-function drawLabel(canvas, text, { color, size = 0.42, tracking = 0.06, weight = 400, align = 'center' }) {
+function drawLabel(canvas, text, { color, size = 0.42, tracking = 0.06, weight = 400, align = 'center', px = 0 }) {
   const g = canvas.getContext('2d');
   g.clearRect(0, 0, canvas.width, canvas.height);
   if (!text) return;
@@ -316,9 +316,9 @@ function drawLabel(canvas, text, { color, size = 0.42, tracking = 0.06, weight =
     const widths = chars.map((ch) => g.measureText(ch).width);
     return { px, sp, widths, total: widths.reduce((a, b) => a + b, 0) + sp * (chars.length - 1) };
   };
-  let m = measure(Math.round(canvas.height * size));
+  let m = measure(px || Math.round(canvas.height * size));
   const room = canvas.width * 0.92;
-  if (m.total > room) m = measure(Math.floor(m.px * room / m.total));
+  if (!px && m.total > room) m = measure(Math.floor(m.px * room / m.total));
   g.fillStyle = color;
   g.textBaseline = 'alphabetic';
   const cap = g.measureText('H').actualBoundingBoxAscent || m.px * 0.714;
@@ -411,7 +411,7 @@ export class HeroScene {
     fine.normal.repeat.set(6, 6);
     this.materials = {
       aluminium: new THREE.MeshStandardMaterial({
-        color: 0x9a9da3, metalness: 0.92, roughness: 0.34, envMapIntensity: 1.0,
+        color: 0x8e9096, metalness: 0.9, roughness: 0.42, envMapIntensity: 0.85,
         roughnessMap: grain.roughness, normalMap: grain.normal, normalScale: new THREE.Vector2(0.06, 0.06),
       }),
       panel: new THREE.MeshStandardMaterial({
@@ -427,7 +427,7 @@ export class HeroScene {
         roughnessMap: fine.roughness, normalMap: fine.normal, normalScale: new THREE.Vector2(0.08, 0.08),
       }),
       desk: new THREE.MeshStandardMaterial({
-        color: 0x060607, metalness: 0.55, roughness: 0.34, envMapIntensity: 0.3,
+        color: 0x0b0b0c, metalness: 0.3, roughness: 0.62, envMapIntensity: 0.28,
         roughnessMap: fine.roughness, normalMap: fine.normal, normalScale: new THREE.Vector2(0.05, 0.05),
       }),
       plastic: new THREE.MeshStandardMaterial({ color: 0xe9e6e0, metalness: 0, roughness: 0.52, envMapIntensity: 0.7 }),
@@ -511,7 +511,10 @@ export class HeroScene {
     this.reflector.position.set(0, 0.0004, D / 2 - 1.0);
     this.reflector.renderOrder = 0;
     this.scene.add(this.reflector);
-    // The thick front edge sinks into the page colour.
+    // A crisp front edge catching the light, then the thick front sinks into the page colour.
+    const edge = new THREE.Mesh(new THREE.BoxGeometry(W, 0.006, 0.006), new THREE.MeshStandardMaterial({ color: 0x5a5a5e, metalness: 0.6, roughness: 0.35 }));
+    edge.position.set(0, -0.003, this.deskFrontZ - 0.003);
+    this.scene.add(edge);
     const fade = new THREE.Mesh(new THREE.PlaneGeometry(W, DESK_T), new THREE.MeshBasicMaterial({ map: deskFadeTexture(), transparent: true, depthWrite: false, toneMapped: false }));
     fade.position.set(0, -DESK_T / 2, this.deskFrontZ + 0.001);
     this.scene.add(fade);
@@ -586,7 +589,7 @@ export class HeroScene {
     panelGroup.name = 'ControlPanel';
     monitor.add(panelGroup);
     const panelY = y0 + MARGIN + PANEL_H / 2;
-    const plate = new THREE.Mesh(slab(GLASS_W, PANEL_H, 0.004, 0.03, 0.0012, 2), this.materials.panel);
+    const plate = new THREE.Mesh(slab(GLASS_W, PANEL_H, 0.004, 0.04, 0.0012, 2), this.materials.panel);
     plate.position.set(0, panelY, FRONT_Z - 0.0005);
     plate.receiveShadow = true;
     panelGroup.add(plate);
@@ -596,8 +599,9 @@ export class HeroScene {
     // equal gaps and equal outer margins (the vertical margin).
     const outer = (PANEL_H - BTN_H) / 2;
     const room = GLASS_W - 2 * outer - 4 * BTN_GAP;
-    const unit = room / (0.42 + 0.42 + 0.98 + 0.98 + 1.2);
-    const widths = [0.42, 0.42, 0.98, 0.98, 1.2].map((k) => k * unit);
+    const ratios = [0.42, 0.42, 0.62, 0.62, 0.8];
+    const unit = room / ratios.reduce((a, b) => a + b, 0);
+    const widths = ratios.map((k) => k * unit);
     const names = ['btn_prev', 'btn_next', 'btn_game', 'btn_cases', 'btn_contact'];
     const titles = ['ButtonPrevious', 'ButtonNext', 'ButtonGame', 'ButtonProjects', 'ButtonContact'];
     let x = -GLASS_W / 2 + outer;
@@ -605,7 +609,7 @@ export class HeroScene {
     names.forEach((name, i) => {
       const w = widths[i];
       const mat = name === 'btn_contact' ? this.materials.contact.clone() : this.materials.button.clone();
-      const btn = new THREE.Mesh(slab(w, BTN_H, BTN_D, BTN_R, 0.0028, 3), mat);
+      const btn = new THREE.Mesh(slab(w, BTN_H, BTN_D, BTN_R, 0.0045, 3), mat);
       btn.name = titles[i];
       btn.position.set(x + w / 2, panelY, baseZ);
       btn.castShadow = true;
@@ -638,9 +642,9 @@ export class HeroScene {
     };
     decal('btn_prev', 'prev', widths[0] * 0.9, BTN_H * 0.9);
     decal('btn_next', 'next', widths[1] * 0.9, BTN_H * 0.9);
-    const ledX = -widths[2] / 2 + 0.028;
-    decal('btn_game', 'game', widths[2] - 0.062, BTN_H * 0.62, 0.012);
-    decal('btn_cases', 'cases', widths[3] - 0.062, BTN_H * 0.62, 0.012);
+    const ledX = -widths[2] / 2 + 0.046;
+    decal('btn_game', 'game', widths[2] - 0.1, BTN_H * 0.6, 0.024);
+    decal('btn_cases', 'cases', widths[3] - 0.1, BTN_H * 0.6, 0.024);
     decal('btn_contact', 'contact', widths[4] * 0.9, BTN_H * 0.62);
     drawChevron(this.labels.prev.canvas, -1, '#d9d6d2');
     drawChevron(this.labels.next.canvas, 1, '#d9d6d2');
@@ -651,7 +655,7 @@ export class HeroScene {
     this.leds = {};
     ['btn_game', 'btn_cases'].forEach((name) => {
       const mat = new THREE.MeshStandardMaterial({ color: 0x2b2420, roughness: 0.3, metalness: 0, emissive: 0xff7a1a, emissiveIntensity: 0 });
-      const led = new THREE.Mesh(new THREE.SphereGeometry(0.0068, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat);
+      const led = new THREE.Mesh(new THREE.SphereGeometry(0.011, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat);
       led.rotation.x = Math.PI / 2;
       led.position.set(ledX, 0, face - 0.0004);
       led.userData.part = name;
@@ -665,14 +669,14 @@ export class HeroScene {
     const stand = new THREE.Group();
     stand.name = 'MonitorStand';
     this.monitorRoot.add(stand);
-    // The column turns with the monitor; the base stays flat on the desk.
+    // The column and the base stay put; only the head swivels and tilts on top of it.
     const neckH = LIFT + BODY_H * 0.55;
-    const neck = new THREE.Mesh(new RoundedBoxGeometry(0.15, neckH, 0.026, 4, 0.008), this.materials.aluminium);
-    neck.position.set(0, neckH / 2 + 0.01, 0);
-    this.swivel.add(neck);
+    const neck = new THREE.Mesh(new RoundedBoxGeometry(0.3, neckH, 0.03, 4, 0.01), this.materials.aluminium);
+    neck.position.set(0, neckH / 2 + 0.01, NECK_Z);
+    stand.add(neck);
     neck.castShadow = true;
     neck.receiveShadow = true;
-    const base = new THREE.Mesh(slab(0.38, 0.22, 0.012, 0.035, 0.003, 3), this.materials.aluminium);
+    const base = new THREE.Mesh(slab(0.62, 0.26, 0.014, 0.04, 0.003, 3), this.materials.aluminium);
     base.rotation.x = -Math.PI / 2;
     base.position.set(0, 0.006, -0.035);
     base.castShadow = true;
@@ -691,7 +695,7 @@ export class HeroScene {
       this.scene.add(m);
       return m;
     };
-    const stand = make(0.6, 0.34, 0.75);
+    const stand = make(0.9, 0.38, 0.75);
     stand.position.z = -0.03;
     this.robotShadow = make(0.3, 0.24, 0.8);
     this.diffuserShadow = make(0.2, 0.2, 0.8);
@@ -704,8 +708,18 @@ export class HeroScene {
     if (!this.labels.game) return;
     const on = '#f4f1ec';
     const off = 'rgba(200, 195, 190, 0.66)';
-    drawLabel(this.labels.game.canvas, game, { color: mode === 'game' ? on : off, align: 'left', size: 0.52, weight: 500 });
-    drawLabel(this.labels.cases.canvas, cases, { color: mode === 'cases' ? on : off, align: 'left', size: 0.52, weight: 500 });
+    // GAME and PROJECTS share one font size: the size at which the longer word fits.
+    const fitPx = (canvas, text) => {
+      const g = canvas.getContext('2d');
+      let px = Math.round(canvas.height * 0.52);
+      g.font = `500 ${px}px ${LABEL_FONT}`;
+      const w = Array.from(text.toLocaleUpperCase()).reduce((a, ch) => a + g.measureText(ch).width + px * 0.06, 0);
+      if (w > canvas.width * 0.92) px = Math.floor(px * canvas.width * 0.92 / w);
+      return px;
+    };
+    const px = Math.min(fitPx(this.labels.game.canvas, game), fitPx(this.labels.cases.canvas, cases));
+    drawLabel(this.labels.game.canvas, game, { color: mode === 'game' ? on : off, align: 'left', weight: 500, px });
+    drawLabel(this.labels.cases.canvas, cases, { color: mode === 'cases' ? on : off, align: 'left', weight: 500, px });
     drawLabel(this.labels.contact.canvas, contact, { color: '#ffffff', size: 0.52, weight: 500 });
     ['game', 'cases', 'contact'].forEach((k) => { this.labels[k].tex.needsUpdate = true; });
     this.needsRender = true;
@@ -747,10 +761,10 @@ export class HeroScene {
     p.held = held;
     this.retarget(name);
     if (held && !this.reducedMotion) {
-      // A press pushes the head back on its hinge, toward the side that was pressed.
+      // A press pushes the head in at that spot: the bottom goes back, the pressed side too.
       const x = this.parts[name].position.x;
-      this.mon.pitch.vel -= 1.5;
-      this.mon.yaw.vel += Math.sign(x) * Math.min(1, Math.abs(x) * 2.5) * 0.9;
+      this.mon.pitch.vel += 1.3;
+      this.mon.yaw.vel += Math.sign(x) * Math.min(1, Math.abs(x) * 2) * 0.8;
     }
   }
 
@@ -788,21 +802,21 @@ export class HeroScene {
     let ax;
     let deskY;
     if (mobile) {
-      ppu = w * 0.54;
+      ppu = w * 0.44;
       ax = w / 2;
       deskY = h * 0.86;
-      this.robot.group.scale.setScalar(0.86);
-      this.robot.setZone({ x0: -0.7, x1: -0.64, z0: 0.1, z1: 0.22 }, this.robotPlaced ? null : { x: -0.67, z: 0.16 });
-      this.diffuser.group.scale.setScalar(0.92);
-      this.diffuser.group.position.set(0.66, 0, 0.12);
+      this.robot.group.scale.setScalar(0.95);
+      this.robot.setZone({ x0: -0.9, x1: -0.84, z0: 0.1, z1: 0.24 }, this.robotPlaced ? null : { x: -0.87, z: 0.16 });
+      this.diffuser.group.scale.setScalar(1.6);
+      this.diffuser.group.position.set(0.9, 0, 0.12);
     } else {
       ppu = cell * 3.55;
       ax = w / 2;
       deskY = Math.min(h - 8, cell * 5.3);
-      this.robot.group.scale.setScalar(1);
-      this.robot.setZone({ x0: -1.02, x1: -0.7, z0: -0.05, z1: 0.24 }, this.robotPlaced ? null : { x: -0.84, z: 0.12 });
-      this.diffuser.group.scale.setScalar(1.12);
-      this.diffuser.group.position.set(0.84, 0, 0.06);
+      this.robot.group.scale.setScalar(1.5);
+      this.robot.setZone({ x0: -1.0, x1: -0.9, z0: -0.04, z1: 0.3 }, this.robotPlaced ? null : { x: -0.94, z: 0.14 });
+      this.diffuser.group.scale.setScalar(2.24);
+      this.diffuser.group.position.set(1.02, 0, 0.08);
     }
     this.robotPlaced = true;
     this.ppu = ppu;

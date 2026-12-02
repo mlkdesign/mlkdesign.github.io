@@ -6,8 +6,8 @@
 
 import { glyphRows, normalizeText } from '../tv-screen.js?v=20261201i';
 
-export const DW = 160;
-export const DH = 160;   // square AMOLED panel: true black, only lit pixels glow
+export const DW = 208;
+export const DH = 160;   // AMOLED panel: true black, only lit pixels glow
 
 // Per-project palettes, keyed by the lower-case project name from the portfolio.
 const PALETTES = {
