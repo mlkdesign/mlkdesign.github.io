@@ -10,6 +10,9 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const EYE_GREEN = '#3cf0a0';
+const EYE_RED = '#ff3045';
+const TEAR = '#5ec8ff';
+const LEG = 0.05;                     // hip height: the body stands on two short legs
 const SLEEP_AFTER = 10;               // s without any input
 const SLEEPY_FOR = 2.6;               // s from drowsy to asleep
 
@@ -27,6 +30,7 @@ const EYES = {
   annoyed: { shape: 'pill', w: 26, h: 8 },
   sleepy: { shape: 'pill', w: 19, h: 10 },
   sleeping: { shape: 'line', w: 22, h: 4 },
+  sad: { shape: 'sad', w: 20, h: 26 },
 };
 
 const damp = (current, target, lambda, dt) => current + (target - current) * (1 - Math.exp(-lambda * dt));
@@ -112,13 +116,24 @@ export class Robot {
       return m;
     };
 
-    // Hidden wheel base: a dark rounded puck, mostly under the body.
-    const base = reg(new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.07, 0.02, 32), darkPlastic));
-    base.position.y = 0.01;
-    g.add(base);
+    // Two short legs with rounded feet: the robot stands on the desk, it does not hover.
+    this.legs = [-1, 1].map((side) => {
+      const leg = new THREE.Group();
+      leg.position.set(side * 0.042, LEG, 0);
+      const shin = reg(new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.016, LEG - 0.012, 16), darkPlastic));
+      shin.position.y = -(LEG - 0.012) / 2;
+      leg.add(shin);
+      const foot = reg(new THREE.Mesh(new RoundedBoxGeometry(0.05, 0.02, 0.07, 3, 0.009), plastic));
+      foot.position.set(0, -LEG + 0.01, 0.008);
+      leg.add(foot);
+      g.add(leg);
+      return leg;
+    });
+    this.legPhase = 0;
 
     this.body = new THREE.Group();
     this.body.name = 'RobotBody';
+    this.body.position.y = LEG - 0.02;
     g.add(this.body);
     const torso = reg(new THREE.Mesh(new RoundedBoxGeometry(0.17, 0.15, 0.13, 5, 0.045), plastic));
     torso.position.y = 0.095;
@@ -194,7 +209,7 @@ export class Robot {
     eyes.renderOrder = 3;
     this.headPivot.add(eyes);
     this.eyeMesh = eyes;
-    this.height = 0.185 + 0.168;
+    this.height = LEG + 0.165 + 0.168;
   }
 
   // -------------------------------------------------------------------------
@@ -223,7 +238,7 @@ export class Robot {
   emote(name, prio, ms) {
     const now = performance.now();
     if (this.overlay && this.overlay.until > now && this.overlay.prio > prio) return false;
-    this.overlay = { name, prio, until: now + ms, start: now };
+    this.overlay = { name, prio, until: now + ms, start: now, next: null };
     if (this.wander && prio >= PRIORITY.curious) this.cancelWander();
     return true;
   }
@@ -246,7 +261,10 @@ export class Robot {
     this.lastInput = performance.now();
     const now = performance.now();
     if (name === 'start') this.emote('excited', PRIORITY.game, 900);
-    else if (name === 'crash') this.emote('surprised', PRIORITY.game, 1000);
+    else if (name === 'crash') {
+      // A short start, then a sad face with tears.
+      if (this.emote('surprised', PRIORITY.game, 380)) this.overlay.next = { name: 'sad', ms: 2600 };
+    }
     else if (name === 'record') this.emote('excited', PRIORITY.game, 1300);
     else if ((name === 'coin' || name === 'clear') && now > this.laughCooldown) {
       const chance = name === 'coin' ? 0.55 : 0.22;
@@ -304,7 +322,15 @@ export class Robot {
     }
 
     // Overlay emotion (timed) vs sustained ones.
-    if (this.overlay && this.overlay.until <= now) this.overlay = null;
+    if (this.overlay && this.overlay.until <= now) {
+      const next = this.overlay.next;
+      const prio0 = this.overlay.prio;
+      this.overlay = null;
+      if (next) {
+        this.overlay = { name: next.name, prio: prio0, until: now + next.ms, start: now, next: null };
+        if (next.name === 'sad') this.tears = [];
+      }
+    }
     let emotion = 'neutral';
     let prio = 0;
     if (this.overlay) {
@@ -377,8 +403,14 @@ export class Robot {
     const since = this.overlay ? (now - this.overlay.start) / 1000 : this.time;
     if (emotion === 'curious') roll = 0.2;
     if (emotion === 'happy') {
-      pitch -= 0.08;
+      // Joyful nodding while the cursor is on CONTACT US.
+      pitch += -0.06 + Math.sin(this.time * 10) * 0.13;
       roll = Math.sin(this.time * 3) * 0.06;
+    }
+    if (emotion === 'sad') {
+      pitch = 0.22 + Math.sin(since * 9) * 0.015;
+      yaw *= 0.3;
+      roll = -0.08;
     }
     if (emotion === 'laughing') {
       roll = Math.sin(since * 22) * 0.07;
@@ -439,7 +471,18 @@ export class Robot {
     if (emotion === 'laughing') shake = Math.sin(since * 22) * 0.025;
     const breathe = this.reducedMotion ? 0 : Math.sin(this.time * 1.6) * 0.004;
     this.body.rotation.set(0, this.bodyYaw.v, this.lean.v + shake);
-    this.body.position.y = breathe + (emotion === 'excited' ? Math.max(0, Math.sin(since * 14)) * 0.008 : 0);
+    // Walking: feet lift in turn while it moves; the body bobs with the steps.
+    const speed = this.vel.length();
+    const walk = Math.min(1, speed / 0.06);
+    this.legPhase += dt * (4 + speed * 60) * (walk > 0.05 ? 1 : 0);
+    let bob = 0;
+    this.legs.forEach((leg, i) => {
+      const lift = Math.max(0, Math.sin(this.legPhase + i * Math.PI)) * 0.014 * walk;
+      leg.position.y = LEG + lift;
+      leg.rotation.x = Math.sin(this.legPhase + i * Math.PI) * 0.35 * walk;
+      bob = Math.max(bob, lift);
+    });
+    this.body.position.y = LEG - 0.02 + breathe + bob * 0.4 + (emotion === 'excited' ? Math.max(0, Math.sin(since * 14)) * 0.008 : 0);
 
     this.updateEyes(dt, emotion, now);
   }
@@ -478,7 +521,20 @@ export class Robot {
     e.gx = damp(e.gx, THREE.MathUtils.clamp(this.yaw.target * 26, -18, 18), 10, dt);
     e.gy = damp(e.gy, THREE.MathUtils.clamp(this.pitch.target * 22, -10, 12), 10, dt);
     this.blink = blink;
+    this.eyeColor = emotion === 'hurt' ? EYE_RED : EYE_GREEN;
     this.zzz += dt;
+    if (emotion === 'sad') {
+      this.tears = this.tears || [];
+      this.tearClock = (this.tearClock || 0) - dt;
+      if (this.tearClock <= 0) {
+        this.tearClock = rand(0.22, 0.45);
+        this.tears.push({ side: Math.random() < 0.5 ? -1 : 1, y: 0, v: 8 });
+      }
+    }
+    if (this.tears) {
+      this.tears.forEach((t) => { t.v += 40 * dt; t.y += t.v * dt; });
+      this.tears = this.tears.filter((t) => t.y < 40);
+    }
     this.drawEyes();
   }
 
@@ -491,9 +547,10 @@ export class Robot {
     const h = Math.max(2, e.h * e.open * (this.blink ?? 1));
     const w = e.w;
     g.save();
-    g.fillStyle = EYE_GREEN;
-    g.strokeStyle = EYE_GREEN;
-    g.shadowColor = 'rgba(60, 240, 160, 0.75)';
+    const col = this.eyeColor || EYE_GREEN;
+    g.fillStyle = col;
+    g.strokeStyle = col;
+    g.shadowColor = col === EYE_RED ? 'rgba(255, 48, 69, 0.8)' : 'rgba(60, 240, 160, 0.75)';
     g.shadowBlur = 10;
     g.lineCap = 'round';
     [-1, 1].forEach((side) => {
@@ -521,7 +578,7 @@ export class Robot {
           g.beginPath();
           g.arc(cx, cy, w / 5, 0, Math.PI * 2);
           g.fill();
-          g.fillStyle = EYE_GREEN;
+          g.fillStyle = col;
           break;
         case 'x':
           g.lineWidth = 6;
@@ -532,6 +589,20 @@ export class Robot {
           g.lineTo(cx - w / 2, cy + w / 2);
           g.stroke();
           break;
+        case 'sad': {
+          const r0 = w / 2;
+          const x = cx - w / 2;
+          const y = cy - h / 2;
+          g.beginPath();
+          // Inner corners up, outer corners down: a sad, not an angry, look.
+          g.moveTo(x, y + (side < 0 ? h * 0.45 : 0));
+          g.lineTo(x + w, y + (side < 0 ? 0 : h * 0.45));
+          g.lineTo(x + w, y + h - r0);
+          g.arc(cx, y + h - r0, r0, 0, Math.PI);
+          g.closePath();
+          g.fill();
+          break;
+        }
         case 'line':
           g.lineWidth = 4;
           g.beginPath();
@@ -553,6 +624,21 @@ export class Robot {
         }
       }
     });
+    // Tears roll down from under the eyes while it is sad.
+    if (this.tears?.length) {
+      g.fillStyle = TEAR;
+      g.shadowColor = 'rgba(94, 200, 255, 0.8)';
+      g.shadowBlur = 6;
+      this.tears.forEach((t) => {
+        const x = W / 2 + t.side * 38 + e.gx;
+        const y = H / 2 + 8 + e.gy + t.y;
+        g.beginPath();
+        g.moveTo(x, y - 7);
+        g.quadraticCurveTo(x + 6, y + 3, x, y + 6);
+        g.quadraticCurveTo(x - 6, y + 3, x, y - 7);
+        g.fill();
+      });
+    }
     // Sleeping: small pixel Zzz drifting up in the corner of the display.
     if (this.mode === 'sleeping' && !this.overlay) {
       g.shadowBlur = 4;

@@ -7,15 +7,15 @@
 
 import { DW, DH } from './pixel-display.js';
 
-const GROUND_Y = 98;                  // top of the grass
-const HERO_X = 30;
+const GROUND_Y = 126;                 // top of the grass
+const HERO_X = 26;
 const GRAVITY = 700;                  // px / s^2
 const JUMP_VELOCITY = 215;            // px / s  -> ~33 px high, ~0.61 s in the air
 const AIR_TIME = (2 * JUMP_VELOCITY) / GRAVITY;
-const START_SPEED = 92;               // px / s
-const MAX_SPEED = 220;
+const START_SPEED = 80;               // px / s
+const MAX_SPEED = 190;
 const ACCEL = 1.8;
-const SCORE_PER_PX = 0.107;
+const SCORE_PER_PX = 0.128;
 const COIN_BONUS = 10;
 const HI_KEY = 'mlk-tv-runner-hi';
 
@@ -97,9 +97,9 @@ export class ColorRunner {
     this.onEvent = onEvent || (() => {});
     this.obstacles = Array.from({ length: 5 }, () => ({ active: false, type: TYPES[0], x: 0, passed: false }));
     this.coins = Array.from({ length: 12 }, () => ({ active: false, x: 0, y: 0 }));
-    this.clouds = Array.from({ length: 4 }, (_, i) => ({ x: 20 + i * 56, y: 16 + (i % 2) * 10, w: 22 + (i % 3) * 6 }));
-    this.far = ridge(DW * 2, 78, 26, 3, 3);
-    this.near = ridge(DW * 2, 92, 22, 11, 2);
+    this.clouds = Array.from({ length: 3 }, (_, i) => ({ x: 16 + i * 62, y: 34 + (i % 2) * 12, w: 26 + (i % 3) * 6 }));
+    this.far = ridge(DW * 2, 104, 30, 3, 3);
+    this.near = ridge(DW * 2, 118, 24, 11, 2);
     this.sky = this.makeSky();
     try {
       this.hi = Number.parseInt(localStorage.getItem(HI_KEY) || '0', 10) || 0;
@@ -109,37 +109,25 @@ export class ColorRunner {
     this.reset();
   }
 
+  // AMOLED sky: true black, a few dim stars and the striped pixel sun.
   makeSky() {
     const c = document.createElement('canvas');
     c.width = DW;
     c.height = DH;
     const g = c.getContext('2d');
-    const bands = ['#130b26', '#1c0f33', '#2a1440', '#3d1a4a', '#5a2250', '#7e2c4d'];
-    const h = GROUND_Y / bands.length;
-    bands.forEach((col, i) => {
-      g.fillStyle = col;
-      g.fillRect(0, Math.round(i * h), DW, Math.ceil(h) + 1);
-      if (i) {
-        g.fillStyle = col;
-        for (let x = 0; x < DW; x += 2) g.fillRect(x + (i % 2), Math.round(i * h) - 1, 1, 1);
-      }
-    });
-    // Sun: a stepped disc with the classic stripes cut through its lower half.
-    const cx = 150;
-    const cy = 52;
-    const r = 20;
+    for (let i = 0; i < 20; i += 1) {
+      g.fillStyle = i % 4 ? '#3a2f52' : '#8c7ab8';
+      g.fillRect(Math.floor(noise1(i) * DW), 22 + Math.floor(noise1(i + 50) * 50), 1, 1);
+    }
+    const cx = 122;
+    const cy = 74;
+    const r = 21;
     for (let y = -r; y <= r; y += 1) {
       const half = Math.floor(Math.sqrt(r * r - y * y));
-      const yy = cy + y;
       const k = (y + r) / (2 * r);
-      if (y > 2 && (y % 5 === 0 || (y > 10 && y % 3 === 0))) continue;
-      g.fillStyle = k < 0.35 ? '#ffd23f' : k < 0.6 ? '#ff9a2e' : '#ff5a3c';
-      g.fillRect(cx - half, yy, half * 2, 1);
-    }
-    // A few fixed stars.
-    for (let i = 0; i < 24; i += 1) {
-      g.fillStyle = i % 4 ? '#8c7ab8' : '#ffffff';
-      g.fillRect(Math.floor(noise1(i) * DW), Math.floor(noise1(i + 50) * 40) + 2, 1, 1);
+      if (y > 3 && (y % 5 === 0 || (y > 11 && y % 3 === 0))) continue;
+      g.fillStyle = k < 0.4 ? '#ffb22e' : k < 0.62 ? '#ff7a1f' : '#ff3d2e';
+      g.fillRect(cx - half, cy + y, half * 2, 1);
     }
     return c;
   }
@@ -393,19 +381,21 @@ export class ColorRunner {
     // Clouds: flat pink pixel puffs.
     for (const c of this.clouds) {
       const x = Math.round(c.x);
-      g.fillStyle = '#e7a3c9';
-      g.fillRect(x + 4, c.y, c.w - 8, 2);
-      g.fillRect(x, c.y + 2, c.w, 3);
-      g.fillStyle = '#b8709e';
-      g.fillRect(x + 2, c.y + 5, c.w - 4, 1);
+      g.fillStyle = '#f2b8d4';
+      g.fillRect(x + Math.round(c.w * 0.38), c.y, Math.round(c.w * 0.2), 2);
+      g.fillRect(x + Math.round(c.w * 0.26), c.y + 2, Math.round(c.w * 0.46), 2);
+      g.fillRect(x + Math.round(c.w * 0.12), c.y + 4, Math.round(c.w * 0.74), 2);
+      g.fillRect(x, c.y + 6, c.w, 2);
     }
-    this.drawRange(g, this.far, d * 0.18, '#5b2a7a', '#3a1b57', null);
-    this.drawRange(g, this.near, d * 0.4, '#7a3a8e', '#4a2366', '#3a1b52');
+    this.drawRange(g, this.far, d * 0.18, '#4b2468', '#14091f', null);
+    this.drawRange(g, this.near, d * 0.4, '#6d3290', '#1d0d2e', null);
 
     // Ground: bright grass with a jagged edge, dirt with scrolling stones.
     const off = Math.floor(d);
-    g.fillStyle = '#5c2f1f';
+    g.fillStyle = '#6a3424';
     g.fillRect(0, GROUND_Y, DW, DH - GROUND_Y);
+    g.fillStyle = '#3a1630';
+    g.fillRect(0, DH - 8, DW, 8);
     for (let x = 0; x < DW; x += 1) {
       const n = noise1(Math.floor((x + off) / 2));
       g.fillStyle = '#9be22e';

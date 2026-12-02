@@ -13,6 +13,7 @@
 import * as THREE from 'three';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
 import { Robot } from './robot.js?v=20261202a';
 import { Diffuser } from './diffuser.js?v=20261202a';
 
@@ -20,7 +21,7 @@ import { Diffuser } from './diffuser.js?v=20261202a';
 const BODY_W = 1.0;
 const MARGIN = 0.016;                 // aluminium rim around the glass and the panel
 const GLASS_W = BODY_W - 2 * MARGIN;
-const GLASS_H = GLASS_W / 1.6;        // = display aspect (192 x 120)
+const GLASS_H = GLASS_W;              // square display (160 x 160)
 const PANEL_H = 0.118;
 const BODY_H = MARGIN + PANEL_H + 0.012 + GLASS_H + MARGIN;
 const BODY_D = 0.042;
@@ -35,10 +36,123 @@ const PRESS_DEPTH = 0.0075;           // momentary press
 const LATCH_DEPTH = 0.0062;           // GAME / PROJECTS held down
 const PRESS_MS = 80;
 const RELEASE_MS = 140;
-const MAX_YAW = THREE.MathUtils.degToRad(5);
-const MAX_PITCH = THREE.MathUtils.degToRad(2.6);
-const BASE_YAW = THREE.MathUtils.degToRad(-7);    // the monitor turned a little: its side shows
-const SCENE_TARGET_Y = 0.5;
+const MON_YAW = THREE.MathUtils.degToRad(9);     // the monitor swivels toward the cursor
+const MON_PITCH = THREE.MathUtils.degToRad(3.5);
+const NECK_Z = -BODY_D / 2 - 0.045;              // stand column axis, behind the body
+const HINGE_Y = LIFT + BODY_H * 0.5;             // tilt hinge on the column
+const SCENE_TARGET_Y = 0.6;
+const DESK_T = 0.9;                              // thick slab: its front sinks into the dark
+
+// Spring with a touch of overshoot, for the monitor's swivel, tilt and press kick.
+class Spring {
+  constructor(k = 60, c = 9) {
+    this.v = 0;
+    this.vel = 0;
+    this.k = k;
+    this.c = c;
+    this.target = 0;
+  }
+
+  step(dt) {
+    this.vel += ((this.target - this.v) * this.k - this.vel * this.c) * dt;
+    this.v += this.vel * dt;
+    return Math.abs(this.vel) > 1e-5 || Math.abs(this.target - this.v) > 1e-5;
+  }
+}
+
+// Glossy desk: the mirrored scene, softly blurred and faint, added on top of the black metal.
+const DESK_REFLECTION = {
+  name: 'DeskReflection',
+  uniforms: {
+    color: { value: null },
+    tDiffuse: { value: null },
+    textureMatrix: { value: null },
+    strength: { value: 0.32 },
+    texel: { value: new THREE.Vector2(1 / 1024, 1 / 1024) },
+  },
+  vertexShader: `
+    uniform mat4 textureMatrix;
+    varying vec4 vUv;
+    varying vec3 vWorld;
+    void main() {
+      vUv = textureMatrix * vec4(position, 1.0);
+      vWorld = (modelMatrix * vec4(position, 1.0)).xyz;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }`,
+  fragmentShader: `
+    uniform sampler2D tDiffuse;
+    uniform float strength;
+    uniform vec2 texel;
+    varying vec4 vUv;
+    varying vec3 vWorld;
+    void main() {
+      vec2 uv = vUv.xy / vUv.w;
+      vec3 c = vec3(0.0);
+      float w = 0.0;
+      for (int x = -2; x <= 2; x++) {
+        for (int y = -2; y <= 2; y++) {
+          float k = 1.0 - length(vec2(float(x), float(y))) / 3.2;
+          c += texture2D(tDiffuse, uv + vec2(float(x), float(y)) * texel * 1.6).rgb * k;
+          w += k;
+        }
+      }
+      c /= w;
+      // Fades out toward the back of the desk, strongest right under the objects.
+      float fade = smoothstep(-0.9, 0.1, vWorld.z);
+      gl_FragColor = vec4(c * strength * fade, 1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+};
+
+// Soft highlights for the black glass: a diagonal streak across the top-right corner and a
+// thin bright edge along the top, so the dark glass always reads as glass.
+function glassSheenTexture() {
+  // Per-pixel: a soft highlight filling the top-right corner beyond a diagonal edge, a faint
+  // thin streak parallel to it, and a bright rim along the top edge.
+  const N = 256;
+  const c = document.createElement('canvas');
+  c.width = c.height = N;
+  const g = c.getContext('2d');
+  const img = g.createImageData(N, N);
+  const smooth = (a, b, x) => {
+    const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  };
+  for (let y = 0; y < N; y += 1) {
+    for (let x = 0; x < N; x += 1) {
+      const d = (x - y) / N;                       // 1 at the top-right corner, 0 on the diagonal
+      const fall = 1 - Math.hypot(N - x, y) / (N * 1.25);
+      let a = 0.2 * smooth(0.38, 0.44, d) * Math.max(0, fall);
+      a += 0.12 * Math.max(0, 1 - Math.abs(d - 0.3) / 0.012) * Math.max(0, fall);
+      a += 0.3 * Math.max(0, 1 - y / 4);
+      const i = (y * N + x) * 4;
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = 255;
+      img.data[i + 3] = Math.round(Math.min(1, a) * 255);
+    }
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function deskFadeTexture() {
+  const c = document.createElement('canvas');
+  c.width = 4;
+  c.height = 256;
+  const g = c.getContext('2d');
+  const grd = g.createLinearGradient(0, 0, 0, 256);
+  grd.addColorStop(0, 'rgba(11,11,11,0)');
+  grd.addColorStop(0.03, 'rgba(11,11,11,0.35)');
+  grd.addColorStop(0.45, 'rgba(11,11,11,0.95)');
+  grd.addColorStop(1, 'rgba(11,11,11,1)');
+  g.fillStyle = grd;
+  g.fillRect(0, 0, 4, 256);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
 
 function roundedRectShape(w, h, r, cx = 0, cy = 0) {
   const s = new THREE.Shape();
@@ -261,7 +375,8 @@ export class HeroScene {
     this.camera = new THREE.PerspectiveCamera(20, 1, 0.1, 80);
     this.raycaster = new THREE.Raycaster();
     this.ndc = new THREE.Vector2();
-    this.orbit = { yaw: 0, pitch: 0, ty: 0, tp: 0 };
+    this.orbit = { yaw: 0, pitch: 0 };          // the camera stays fixed
+    this.mon = { yaw: new Spring(42, 8), pitch: new Spring(60, 8) };
     this.parts = {};
     this.press = {};
     this.labels = {};
@@ -312,7 +427,7 @@ export class HeroScene {
         roughnessMap: fine.roughness, normalMap: fine.normal, normalScale: new THREE.Vector2(0.08, 0.08),
       }),
       desk: new THREE.MeshStandardMaterial({
-        color: 0x09090a, metalness: 0.65, roughness: 0.52, envMapIntensity: 0.32,
+        color: 0x060607, metalness: 0.55, roughness: 0.34, envMapIntensity: 0.3,
         roughnessMap: fine.roughness, normalMap: fine.normal, normalScale: new THREE.Vector2(0.05, 0.05),
       }),
       plastic: new THREE.MeshStandardMaterial({ color: 0xe9e6e0, metalness: 0, roughness: 0.52, envMapIntensity: 0.7 }),
@@ -378,20 +493,45 @@ export class HeroScene {
   buildDesk() {
     const W = 14;
     const D = 1.7;
-    const T = 0.05;
-    const desk = new THREE.Mesh(new THREE.BoxGeometry(W, T, D), this.materials.desk);
+    const desk = new THREE.Mesh(new THREE.BoxGeometry(W, DESK_T, D), this.materials.desk);
     desk.name = 'MetalDesk';
-    desk.position.set(0, -T / 2, D / 2 - 1.0);
+    desk.position.set(0, -DESK_T / 2, D / 2 - 1.0);
     desk.receiveShadow = true;
     this.scene.add(desk);
     this.deskFrontZ = D - 1.0;
+    // Glossy top: a faint, blurred mirror image of what stands on the desk.
+    const size = this.isMobile() ? 512 : 1024;
+    this.reflector = new Reflector(new THREE.PlaneGeometry(W, D), {
+      textureWidth: size, textureHeight: size, clipBias: 0.002, shader: DESK_REFLECTION,
+    });
+    this.reflector.material.transparent = true;
+    this.reflector.material.blending = THREE.AdditiveBlending;
+    this.reflector.material.depthWrite = false;
+    this.reflector.rotation.x = -Math.PI / 2;
+    this.reflector.position.set(0, 0.0004, D / 2 - 1.0);
+    this.reflector.renderOrder = 0;
+    this.scene.add(this.reflector);
+    // The thick front edge sinks into the page colour.
+    const fade = new THREE.Mesh(new THREE.PlaneGeometry(W, DESK_T), new THREE.MeshBasicMaterial({ map: deskFadeTexture(), transparent: true, depthWrite: false, toneMapped: false }));
+    fade.position.set(0, -DESK_T / 2, this.deskFrontZ + 0.001);
+    this.scene.add(fade);
   }
 
   buildMonitor(screenTexture) {
+    // Hierarchy: Monitor (fixed base) > swivel (turns on the column) > tilt (hinge) > head.
+    const root = new THREE.Group();
+    root.name = 'Monitor';
+    this.scene.add(root);
+    this.monitorRoot = root;
+    this.swivel = new THREE.Group();
+    this.swivel.position.set(0, 0, NECK_Z);
+    root.add(this.swivel);
+    this.tilt = new THREE.Group();
+    this.tilt.position.set(0, HINGE_Y, 0);
+    this.swivel.add(this.tilt);
     const monitor = new THREE.Group();
-    monitor.name = 'Monitor';
-    monitor.rotation.y = BASE_YAW;
-    this.scene.add(monitor);
+    monitor.position.set(0, -HINGE_Y, -NECK_Z);
+    this.tilt.add(monitor);
     this.monitor = monitor;
     const y0 = LIFT;
 
@@ -424,8 +564,8 @@ export class HeroScene {
     // Glass: a separate glossy sheet over the display. Black diffuse + additive blending means
     // it only adds soft reflections; the pixels underneath stay fully readable.
     this.glassMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0x000000, metalness: 0, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.04,
-      envMapIntensity: 0.9, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+      color: 0x000000, metalness: 0, roughness: 0.05,
+      envMapIntensity: 0.22, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
     });
     if (this.glassEnv) this.glassMaterial.envMap = this.glassEnv;
     const glass = new THREE.Mesh(flatRounded(GLASS_W, GLASS_H, 0.03), this.glassMaterial);
@@ -433,6 +573,13 @@ export class HeroScene {
     glass.position.set(0, glassY, FRONT_Z + 0.0022);
     glass.renderOrder = 2;
     monitor.add(glass);
+    const sheen = new THREE.Mesh(flatRounded(GLASS_W, GLASS_H, 0.03), new THREE.MeshBasicMaterial({
+      map: glassSheenTexture(), transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+    }));
+    sheen.name = 'MonitorGlassSheen';
+    sheen.position.set(0, glassY, FRONT_Z + 0.0026);
+    sheen.renderOrder = 3;
+    monitor.add(sheen);
 
     // Control panel: black matte plastic, flush with the front.
     const panelGroup = new THREE.Group();
@@ -517,14 +664,14 @@ export class HeroScene {
   buildStand() {
     const stand = new THREE.Group();
     stand.name = 'MonitorStand';
-    this.monitor.add(stand);
+    this.monitorRoot.add(stand);
+    // The column turns with the monitor; the base stays flat on the desk.
     const neckH = LIFT + BODY_H * 0.55;
     const neck = new THREE.Mesh(new RoundedBoxGeometry(0.15, neckH, 0.026, 4, 0.008), this.materials.aluminium);
-    neck.position.set(0, neckH / 2 + 0.01, -BODY_D / 2 - 0.045);
-    neck.rotation.x = -0.05;
+    neck.position.set(0, neckH / 2 + 0.01, 0);
+    this.swivel.add(neck);
     neck.castShadow = true;
     neck.receiveShadow = true;
-    stand.add(neck);
     const base = new THREE.Mesh(slab(0.38, 0.22, 0.012, 0.035, 0.003, 3), this.materials.aluminium);
     base.rotation.x = -Math.PI / 2;
     base.position.set(0, 0.006, -0.035);
@@ -556,7 +703,7 @@ export class HeroScene {
   setLabels({ game, cases, contact, mode }) {
     if (!this.labels.game) return;
     const on = '#f4f1ec';
-    const off = 'rgba(200, 195, 190, 0.52)';
+    const off = 'rgba(200, 195, 190, 0.66)';
     drawLabel(this.labels.game.canvas, game, { color: mode === 'game' ? on : off, align: 'left', size: 0.52, weight: 500 });
     drawLabel(this.labels.cases.canvas, cases, { color: mode === 'cases' ? on : off, align: 'left', size: 0.52, weight: 500 });
     drawLabel(this.labels.contact.canvas, contact, { color: '#ffffff', size: 0.52, weight: 500 });
@@ -599,6 +746,12 @@ export class HeroScene {
     if (!p) return;
     p.held = held;
     this.retarget(name);
+    if (held && !this.reducedMotion) {
+      // A press pushes the head back on its hinge, toward the side that was pressed.
+      const x = this.parts[name].position.x;
+      this.mon.pitch.vel -= 1.5;
+      this.mon.yaw.vel += Math.sign(x) * Math.min(1, Math.abs(x) * 2.5) * 0.9;
+    }
   }
 
   // Keyboard / mirror-control activation: the same physical press and release.
@@ -643,9 +796,9 @@ export class HeroScene {
       this.diffuser.group.scale.setScalar(0.92);
       this.diffuser.group.position.set(0.66, 0, 0.12);
     } else {
-      ppu = cell * 5.0;
+      ppu = cell * 3.55;
       ax = w / 2;
-      deskY = Math.min(h - 8, cell * 6.5);
+      deskY = Math.min(h - 8, cell * 5.3);
       this.robot.group.scale.setScalar(1);
       this.robot.setZone({ x0: -1.02, x1: -0.7, z0: -0.05, z1: 0.24 }, this.robotPlaced ? null : { x: -0.84, z: 0.12 });
       this.diffuser.group.scale.setScalar(1.12);
@@ -654,6 +807,9 @@ export class HeroScene {
     this.robotPlaced = true;
     this.ppu = ppu;
     this.frame = { w, h, ax, deskY };
+    const dpr = this.renderer.getPixelRatio();
+    this.reflector?.getRenderTarget().setSize(Math.round(w * dpr * 0.5), Math.round(h * dpr * 0.5));
+    if (this.reflector) this.reflector.material.uniforms.texel.value.set(2 / (w * dpr), 2 / (h * dpr));
     this.applyCamera();
     this.needsRender = true;
     this.hitZonesDirty = true;
@@ -665,7 +821,7 @@ export class HeroScene {
     const tanHalf = Math.tan(THREE.MathUtils.degToRad(fov / 2));
     const dist = h / 2 / (this.ppu * tanHalf);
     const target = new THREE.Vector3(0, SCENE_TARGET_Y, 0);
-    const pitch0 = THREE.MathUtils.degToRad(3.2);
+    const pitch0 = THREE.MathUtils.degToRad(3.6);
     const yaw = this.orbit.yaw;
     const pitch = pitch0 + this.orbit.pitch;
     this.camera.fov = fov;
@@ -811,21 +967,21 @@ export class HeroScene {
       this.pointer.y = event.clientY;
       this.pointer.moved = true;
       this.pointer.type = event.pointerType;
-      if (this.down || this.reducedMotion || event.pointerType !== 'mouse') return;
+      if (this.reducedMotion || event.pointerType !== 'mouse') return;
       if (!inside) {
-        this.orbit.ty = 0;
-        this.orbit.tp = 0;
+        this.mon.yaw.target = 0;
+        this.mon.pitch.target = 0;
         return;
       }
+      // Only the monitor (and the robot) turn toward the cursor; the desk and camera stay put.
       const nx = THREE.MathUtils.clamp((event.clientX - (hero.left + hero.width / 2)) / (hero.width / 2), -1, 1);
-      const ny = THREE.MathUtils.clamp((event.clientY - (hero.top + hero.height * 0.45)) / (hero.height / 2), -1, 1);
-      const k = this.isMobile() ? 0.4 : 1;
-      this.orbit.ty = -nx * MAX_YAW * k;
-      this.orbit.tp = ny * MAX_PITCH * k;
+      const ny = THREE.MathUtils.clamp((event.clientY - (hero.top + hero.height * 0.4)) / (hero.height / 2), -1, 1);
+      this.mon.yaw.target = nx * MON_YAW;
+      this.mon.pitch.target = ny * MON_PITCH;
     }, { passive: true });
     const settle = () => {
-      this.orbit.ty = 0;
-      this.orbit.tp = 0;
+      this.mon.yaw.target = 0;
+      this.mon.pitch.target = 0;
       this.pointer.inside = false;
     };
     document.documentElement.addEventListener('pointerleave', settle);
@@ -940,15 +1096,12 @@ export class HeroScene {
     }
 
     if (this.model) {
-      // Parallax: the camera orbits a few degrees around the scene, heavy and smooth.
-      const k = 1 - Math.exp(-dt * 3.2);
-      const o = this.orbit;
-      const py = o.yaw;
-      const pp = o.pitch;
-      o.yaw += (o.ty - o.yaw) * k;
-      o.pitch += (o.tp - o.pitch) * k;
-      if (Math.abs(o.yaw - py) > 1e-6 || Math.abs(o.pitch - pp) > 1e-6) {
-        this.applyCamera();
+      // The monitor swivels on its column and tilts on its hinge (cursor + press kicks).
+      const movedYaw = this.mon.yaw.step(dt);
+      const movedPitch = this.mon.pitch.step(dt);
+      if (movedYaw || movedPitch) {
+        this.swivel.rotation.y = this.mon.yaw.v;
+        this.tilt.rotation.x = this.mon.pitch.v;
         this.hitZonesDirty = true;
       }
 

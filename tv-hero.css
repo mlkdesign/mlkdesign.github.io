@@ -6,10 +6,11 @@
 .tvh {
   --tvh-cell: clamp(56px, 6.5vw, 128px);
   --tvh-grid-top: calc(var(--tvh-cell) * 0.67);
-  --tvh-drop: 100px;              /* TV, podium and headline sit this far below the menu */
+  --tvh-drop: 64px;               /* the scene sits this far below the menu */
   position: relative;
   /* Height follows the grid, so the headline always sits just over the top of the podium. */
-  min-height: calc(var(--tvh-cell) * 9.4 + var(--tvh-drop));
+  /* Short enough that the headline is on the first screen under the desk. */
+  min-height: calc(var(--tvh-cell) * 7.9 + var(--tvh-drop));
   height: auto;
   background: #0b0b0b;
   overflow: hidden;
@@ -184,8 +185,8 @@
   width: var(--tvh-cell);
   height: var(--tvh-cell);
   background: rgba(255, 255, 255, 0.1);
-  -webkit-backdrop-filter: blur(30px);
-  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
   color: var(--text);
   font-size: 0.78rem;
   line-height: 1;
@@ -217,7 +218,7 @@
    colour below the TV. The headline may overlap the top of the fade. */
 .tvh-fade {
   position: absolute;
-  top: calc(var(--tvh-cell) * 6.35 + var(--tvh-drop));
+  top: calc(var(--tvh-cell) * 5.5 + var(--tvh-drop));
   right: 0;
   bottom: 0;
   left: 0;
