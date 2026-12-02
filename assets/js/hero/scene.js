@@ -18,10 +18,10 @@ import { Robot } from './robot.js?v=20261202a';
 import { Diffuser } from './diffuser.js?v=20261202a';
 
 // ---- monoblock dimensions (model units; the body is 1 wide) -----------------
-const BODY_W = 1.3;                   // 30 % wider than the first draft
+const BODY_W = 1.86;                  // two hero-grid cells wider than the 1.3 draft
 const MARGIN = 0.016;                 // aluminium rim around the glass and the panel
 const GLASS_W = BODY_W - 2 * MARGIN;
-const GLASS_H = GLASS_W * 160 / 208;  // display canvas is 208 x 160
+const GLASS_H = 0.975;                // display canvas is 300 x 160 (DW x DH)
 const PANEL_H = 0.192;
 const BODY_H = MARGIN + PANEL_H + 0.012 + GLASS_H + MARGIN;
 const BODY_D = 0.042;
@@ -643,8 +643,8 @@ export class HeroScene {
     decal('btn_prev', 'prev', widths[0] * 0.9, BTN_H * 0.9);
     decal('btn_next', 'next', widths[1] * 0.9, BTN_H * 0.9);
     const ledX = -widths[2] / 2 + 0.046;
-    decal('btn_game', 'game', widths[2] - 0.1, BTN_H * 0.6, 0.024);
-    decal('btn_cases', 'cases', widths[3] - 0.1, BTN_H * 0.6, 0.024);
+    decal('btn_game', 'game', widths[2] - 0.1, BTN_H * 0.62, 0.024);
+    decal('btn_cases', 'cases', widths[3] - 0.1, BTN_H * 0.62, 0.024);
     decal('btn_contact', 'contact', widths[4] * 0.9, BTN_H * 0.62);
     drawChevron(this.labels.prev.canvas, -1, '#d9d6d2');
     drawChevron(this.labels.next.canvas, 1, '#d9d6d2');
@@ -695,7 +695,7 @@ export class HeroScene {
       this.scene.add(m);
       return m;
     };
-    const stand = make(0.9, 0.38, 0.75);
+    const stand = make(1.0, 0.4, 0.75);
     stand.position.z = -0.03;
     this.robotShadow = make(0.3, 0.24, 0.8);
     this.diffuserShadow = make(0.2, 0.2, 0.8);
@@ -708,7 +708,7 @@ export class HeroScene {
     if (!this.labels.game) return;
     const on = '#f4f1ec';
     const off = 'rgba(200, 195, 190, 0.66)';
-    // GAME and PROJECTS share one font size: the size at which the longer word fits.
+    // All three labels share one font size: CONTACT US's, unless a word needs less to fit.
     const fitPx = (canvas, text) => {
       const g = canvas.getContext('2d');
       let px = Math.round(canvas.height * 0.52);
@@ -717,10 +717,14 @@ export class HeroScene {
       if (w > canvas.width * 0.92) px = Math.floor(px * canvas.width * 0.92 / w);
       return px;
     };
-    const px = Math.min(fitPx(this.labels.game.canvas, game), fitPx(this.labels.cases.canvas, cases));
+    const px = Math.min(
+      fitPx(this.labels.game.canvas, game),
+      fitPx(this.labels.cases.canvas, cases),
+      fitPx(this.labels.contact.canvas, contact),
+    );
     drawLabel(this.labels.game.canvas, game, { color: mode === 'game' ? on : off, align: 'left', weight: 500, px });
     drawLabel(this.labels.cases.canvas, cases, { color: mode === 'cases' ? on : off, align: 'left', weight: 500, px });
-    drawLabel(this.labels.contact.canvas, contact, { color: '#ffffff', size: 0.52, weight: 500 });
+    drawLabel(this.labels.contact.canvas, contact, { color: '#ffffff', weight: 500, px });
     ['game', 'cases', 'contact'].forEach((k) => { this.labels[k].tex.needsUpdate = true; });
     this.needsRender = true;
   }
@@ -802,21 +806,21 @@ export class HeroScene {
     let ax;
     let deskY;
     if (mobile) {
-      ppu = w * 0.44;
+      ppu = w * 0.36;
       ax = w / 2;
       deskY = h * 0.86;
       this.robot.group.scale.setScalar(0.95);
-      this.robot.setZone({ x0: -0.9, x1: -0.84, z0: 0.1, z1: 0.24 }, this.robotPlaced ? null : { x: -0.87, z: 0.16 });
+      this.robot.setZone({ x0: -1.24, x1: -1.18, z0: 0.1, z1: 0.24 }, this.robotPlaced ? null : { x: -1.21, z: 0.16 });
       this.diffuser.group.scale.setScalar(1.6);
-      this.diffuser.group.position.set(0.9, 0, 0.12);
+      this.diffuser.group.position.set(1.22, 0, 0.12);
     } else {
       ppu = cell * 3.55;
       ax = w / 2;
       deskY = Math.min(h - 8, cell * 5.3);
       this.robot.group.scale.setScalar(1.5);
-      this.robot.setZone({ x0: -1.0, x1: -0.9, z0: -0.04, z1: 0.3 }, this.robotPlaced ? null : { x: -0.94, z: 0.14 });
+      this.robot.setZone({ x0: -1.3, x1: -1.18, z0: -0.04, z1: 0.3 }, this.robotPlaced ? null : { x: -1.22, z: 0.14 });
       this.diffuser.group.scale.setScalar(2.24);
-      this.diffuser.group.position.set(1.02, 0, 0.08);
+      this.diffuser.group.position.set(1.24, 0, 0.08);
     }
     this.robotPlaced = true;
     this.ppu = ppu;

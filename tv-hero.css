@@ -215,6 +215,13 @@
   transition: background-color 0.35s var(--ease), color 0.35s var(--ease);
 }
 
+/* The left tiles sit one more cell out, clear of the wide monitor and the robot. */
+@media (min-width: 801px) {
+  .tvh .tvh-tile[data-side="left"] {
+    left: calc(50% + (var(--c) - 1) * var(--tvh-cell));
+  }
+}
+
 /* style.css dims every link to 0.6 opacity; on a tile that also fades the blurred backdrop,
    so the sharp scene showed through. The tile stays opaque; only its icon and label rest dim. */
 .tvh .tvh-socials a.tvh-tile {
