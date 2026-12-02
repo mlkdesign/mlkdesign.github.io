@@ -30,12 +30,11 @@
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Jack Milka", "jobTitle": "UI/UX & Digital Product Designer"}</script>
 
     <link rel="preload" href="../milka-cv/assets/fonts/NotoSans-300.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="../milka-cv/style.css?v=20261201y" />
-    <link rel="stylesheet" href="../milka-cv/tv-hero.css?v=20261201k" />
+    <link rel="stylesheet" href="../milka-cv/style.css?v=20261202z" />
+    <link rel="stylesheet" href="../milka-cv/tv-hero.css?v=20261202z" />
     <!-- One three.js build for app.js and the TV hero (same URL = same module instance). -->
     <script type="importmap">{"imports": {"three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
     <link rel="modulepreload" href="https://unpkg.com/three@0.160.0/build/three.module.js" crossorigin />
-    <link rel="preload" href="../milka-cv/assets/models/mlk-tv.glb?v=20261201m" as="fetch" type="model/gltf-binary" crossorigin />
     <style>a.case-start { text-decoration: none; } .case-info__copy.has-sequence:not(.is-sequence-visible) > a.case-start { opacity: 0; }</style>
     <script type="text/javascript">
       (function(c,l,a,r,i,t,y){
@@ -170,7 +169,8 @@
     </aside>
 
     <div class="page-surface">
-    <main class="hero tvh" id="top" data-tv-site="upwork">
+    <main class="hero tvh" id="top" data-tv-site="upwork" data-hero-bg="static">
+      <div class="tvh-glow" aria-hidden="true"></div>
       <div class="tvh-grid" aria-hidden="true"></div>
       <div class="tvh-stage" data-tv-state="loading">
         <canvas class="tvh-canvas" aria-hidden="true"></canvas>
@@ -630,6 +630,7 @@
 
     <section class="pixels" aria-label="MLK.DESIGN">
       <canvas class="pixels-canvas" aria-hidden="true"></canvas>
+      <div class="footer-robot" aria-hidden="true"><canvas></canvas></div>
     </section>
     </div>
 
@@ -677,8 +678,9 @@
 
 
     <script src="../milka-cv/analytics.js?v=20261028-ga4"></script>
-    <script type="module" src="app.js?v=20261201w"></script>
-    <script type="module" src="../milka-cv/tv-hero.js?v=20261202c"></script>
+    <script type="module" src="app.js?v=20261202z"></script>
+    <script type="module" src="../milka-cv/tv-hero.js?v=20261202z"></script>
+    <script type="module" src="../milka-cv/assets/js/hero/footer-robot.js?v=20261202n4"></script>
     <script src="../milka-cv/work-cards.js?v=20261130-work-cards" defer></script>
   </body>
 </html>

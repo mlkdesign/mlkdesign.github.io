@@ -6,13 +6,32 @@
 .tvh {
   --tvh-cell: clamp(56px, 6.5vw, 128px);
   --tvh-grid-top: calc(var(--tvh-cell) * 0.67);
-  --tvh-drop: 100px;              /* TV, podium and headline sit this far below the menu */
+  --tvh-drop: 64px;               /* the scene sits this far below the menu */
   position: relative;
   /* Height follows the grid, so the headline always sits just over the top of the podium. */
-  min-height: calc(var(--tvh-cell) * 9.4 + var(--tvh-drop));
+  /* Short enough that the headline is on the first screen under the desk. */
+  min-height: calc(var(--tvh-cell) * 7.9 + var(--tvh-drop) + 100px);
   height: auto;
   background: #0b0b0b;
   overflow: hidden;
+}
+
+/* Background: a still warm glow (assets/hero-glow.webp) instead of the shader. Its brightest
+   line sits at 95.9 % of the image height and is placed exactly on the desk line. */
+.tvh[data-hero-bg="static"] #hero-canvas {
+  display: none;
+}
+
+.tvh-glow {
+  --tvh-desk: calc(var(--tvh-drop) + var(--tvh-cell) * 5.3);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(var(--tvh-desk) / 0.9586);
+  z-index: 1;
+  pointer-events: none;
+  background: url("assets/hero-glow.webp?v=20261202") center / 100% 100% no-repeat;
 }
 
 /* Page grid: thin lines like the Team block, one line through the centre of the page. */
@@ -54,8 +73,8 @@
   position: absolute;
   top: var(--tvh-drop);
   bottom: 0;
-  left: calc(50% - var(--tvh-cell) * 3.6);
-  width: calc(var(--tvh-cell) * 7.2);
+  left: 0;
+  width: 100%;              /* the desk runs across the whole hero */
   z-index: 4;
 }
 
@@ -174,7 +193,7 @@
 
 .tvh .tvh-tile {
   position: absolute;
-  top: calc(var(--tvh-grid-top) + var(--r) * var(--tvh-cell));
+  top: calc(var(--tvh-grid-top) + (var(--r) - 1) * var(--tvh-cell));   /* one cell above their --r row */
   left: calc(50% + var(--c) * var(--tvh-cell));
   display: flex;
   flex-direction: column;
@@ -183,9 +202,9 @@
   gap: 0.55rem;
   width: var(--tvh-cell);
   height: var(--tvh-cell);
-  background: rgba(255, 255, 255, 0.1);
-  -webkit-backdrop-filter: blur(30px);
-  backdrop-filter: blur(30px);
+  background: rgba(255, 255, 255, 0.07);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
   color: var(--text);
   font-size: 0.78rem;
   line-height: 1;
@@ -194,6 +213,29 @@
   opacity: 1;
   pointer-events: auto;
   transition: background-color 0.35s var(--ease), color 0.35s var(--ease);
+}
+
+/* The left tiles sit one more cell out, clear of the wide monitor and the robot. */
+@media (min-width: 801px) {
+  .tvh .tvh-tile[data-side="left"] {
+    left: calc(50% + (var(--c) - 1) * var(--tvh-cell));
+  }
+}
+
+/* style.css dims every link to 0.6 opacity; on a tile that also fades the blurred backdrop,
+   so the sharp scene showed through. The tile stays opaque; only its icon and label rest dim. */
+.tvh .tvh-socials a.tvh-tile {
+  opacity: 1;
+}
+
+.tvh .tvh-tile > * {
+  opacity: 0.6;
+  transition: opacity 0.35s var(--ease);
+}
+
+.tvh .tvh-tile:hover > *,
+.tvh .tvh-tile:focus-visible > * {
+  opacity: 1;
 }
 
 .tvh .tvh-tile:hover,
@@ -217,7 +259,7 @@
    colour below the TV. The headline may overlap the top of the fade. */
 .tvh-fade {
   position: absolute;
-  top: calc(var(--tvh-cell) * 6.35 + var(--tvh-drop));
+  top: calc(var(--tvh-cell) * 5.5 + var(--tvh-drop));
   right: 0;
   bottom: 0;
   left: 0;
@@ -249,12 +291,22 @@
     display: none;
   }
 
+  .tvh-glow {
+    --tvh-desk: calc(56px + env(safe-area-inset-top) + 20px + 104.5vw);
+  }
+
   .tvh-stage {
     position: relative;
     inset: auto;
     width: 100%;
-    height: min(132vw, 78svh);
+    /* Phones: no monitor, just the robot in the middle and the vase behind it (scene.js). */
+    height: calc(20px + 112vw);   /* short enough that the headline and its button fit the first screen */
     margin-top: calc(56px + env(safe-area-inset-top));
+  }
+
+  /* The monitor's keyboard mirrors have nothing to mirror on phones. */
+  .tvh-controls {
+    display: none;
   }
 
   /* Mobile order: TV, then headline and "start your project", then the social grid. */
@@ -272,7 +324,7 @@
   }
 
   .tvh-fade {
-    top: calc(56px + env(safe-area-inset-top) + min(132vw, 78svh) * 0.72);
+    top: calc(56px + env(safe-area-inset-top) + 20px + 104.5vw);   /* the desk line under the robot */
     bottom: auto;
     height: calc(min(132vw, 78svh) * 0.28 + 8rem);
     background: linear-gradient(to bottom, rgba(11, 11, 11, 0) 0%, #0b0b0b 45%);
@@ -303,7 +355,7 @@
   .tvh .overlay {
     position: relative;
     inset: auto;
-    margin-top: -3.5rem;
+    margin-top: 2.25rem;      /* clear air between the desk edge and the headline */
     padding-top: 0;
   }
 }

@@ -1329,9 +1329,12 @@ let lastHeroFrameTime = 0;
 
 const heroCoveredByForm = () => document.body.classList.contains('form-open');
 
+// A hero marked data-hero-bg="static" shows a still glow image instead of this shader.
+const heroStaticBg = document.querySelector('.hero')?.dataset.heroBg === 'static';
+
 const renderLoop = (now) => {
   heroRenderFrame = 0;
-  if (!webglReady || !heroInView || desktopScrollActive || heroCoveredByForm()) return;
+  if (heroStaticBg || !webglReady || !heroInView || desktopScrollActive || heroCoveredByForm()) return;
 
   smoothedMouse.x += (targetMouse.x - smoothedMouse.x) * 0.06;
   smoothedMouse.y += (targetMouse.y - smoothedMouse.y) * 0.06;
