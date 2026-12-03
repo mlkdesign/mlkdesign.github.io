@@ -1809,6 +1809,42 @@ if (
 
   const currentTeamMembers = () => TEAM_TRANSLATIONS[activeLanguage] || TEAM_TRANSLATIONS.en;
 
+  // The caption's name and description always keep the height of the longest member text at
+  // the current width, so the role tiles under them never jump when the person changes.
+  const reserveCaptionHeight = () => {
+    const members = currentTeamMembers();
+    [
+      [teamCaptionName, (member) => `${member.name}, ${member.role}`],
+      [teamCaptionDescription, (member) => member.description],
+    ].forEach(([element, text]) => {
+      const width = element.getBoundingClientRect().width;
+      if (!width) return;
+      const probe = element.cloneNode(false);
+      Object.assign(probe.style, {
+        position: 'absolute', left: '0', top: '0', width: `${width}px`, minHeight: '0',
+        visibility: 'hidden', pointerEvents: 'none',
+      });
+      probe.setAttribute('aria-hidden', 'true');
+      element.parentNode.appendChild(probe);
+      let tallest = 0;
+      members.forEach((member) => {
+        probe.textContent = text(member);
+        tallest = Math.max(tallest, probe.getBoundingClientRect().height);
+      });
+      probe.remove();
+      element.style.minHeight = `${Math.ceil(tallest)}px`;
+    });
+  };
+  reserveCaptionHeight();
+  document.fonts?.ready.then(reserveCaptionHeight);
+  let captionWidth = 0;
+  new ResizeObserver(([entry]) => {
+    const width = Math.round(entry.contentRect.width);
+    if (width === captionWidth) return;
+    captionWidth = width;
+    reserveCaptionHeight();
+  }).observe(teamCaptionDescription.parentNode);
+
   const clearCaptionMotion = () => {
     captionTimers.forEach(clearTimeout);
     captionTimers = [];
