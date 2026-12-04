@@ -26,7 +26,7 @@ BASE_URL = 'https://mlkdesign.github.io/upwork/'
 SHARED = '../milka-cv/'  # personal site, relative to /upwork/
 # The version query makes browsers fetch a rebuilt CV instead of a cached copy; bump it with every CV rebuild
 # (and the cvFile versions in app.js).
-CV_VERSION = '?v=20261122-contacts'
+CV_VERSION = '?v=20261203-upwork'
 CV = 'Jack-Milka-CV.pdf' + CV_VERSION
 CV_UK = 'Jack-Milka-CV-UA.pdf' + CV_VERSION
 # data-upwork-cv lets app.js / case.js point every CV link at the PDF in the page's language.
@@ -115,6 +115,9 @@ def common_html(text, page, label):
     # Microsoft Clarity for this edition (its own project, separate from the studio's); see the privacy policy.
     text = replace_once(text, '</head>', CLARITY + '\n  </head>', label)
 
+    text = text.replace('href="tv-hero.css', f'href="{SHARED}tv-hero.css')
+    text = text.replace('src="tv-hero.js', f'src="{SHARED}tv-hero.js')
+    text = text.replace('data-tv-site="personal"', 'data-tv-site="upwork"')
     # No contact routes.
     text = remove_elements(text, r'<div class="mobile-menu-modal__socials">', 'div', f'{label} mobile socials', 1)
     text = remove_elements(text, r'<div class="form-modal"', 'div', f'{label} form modal', 1)
@@ -141,7 +144,11 @@ def build_index():
     label = 'index.html'
     text = common_html((ROOT / 'index.html').read_text(), 'index', label)
     text = re.sub(r', "sameAs": \[[^\]]*\]', '', text, count=1)
-    text = remove_elements(text, r'<div class="social-links"', 'div', 'hero social links', 1)
+    if re.search(r'<div class="social-links"', text):
+        text = remove_elements(text, r'<div class="social-links"', 'div', 'hero social links', 1)
+    text = retag_as_cv_link(text, r'<button class="tvh-hit" type="button" data-tv-action="contact" data-open-form>', 'TV contact')
+    if '<nav class="tvh-socials"' in text:
+        text = remove_elements(text, r'<nav class="tvh-socials"', 'nav', 'TV social tiles', 1)
     # Freelancehunt links to the platform itself, not to the personal profile.
     text, swapped = re.subn(r'href="https://freelancehunt\.com/freelancer/[^"]*" data-experience-link="profile"',
                             'href="https://freelancehunt.com" data-experience-link="website"', text)
@@ -691,3 +698,5 @@ def main():
 
 if __name__ == '__main__':
     main()
+    from marketing import build
+    build(OUT, ROOT)
