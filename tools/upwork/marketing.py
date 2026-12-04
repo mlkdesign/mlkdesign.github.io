@@ -3,7 +3,7 @@ from pathlib import Path
 import html,json,re
 HERE=Path(__file__).resolve().parent
 DATA=json.loads((HERE/'marketing.json').read_text())
-VERSION='20261203-marketing'
+VERSION='20261204-refinement'
 def esc(x):return html.escape(str(x),quote=True)
 def text(key):return esc(DATA['copy'][key]['en'])
 def copy(key,tag='p',cls=''):
@@ -27,8 +27,8 @@ def section(kind,title,intro,items):
  content=''
  for i,item in enumerate(items):
   for field in ('title','description'):DATA['copy'][f'{kind}{i}{field}']=item[field]
-  content+=f'<article class="upwork-detail" data-reveal><span class="upwork-detail__index">0{i+1}</span>'+copy(f'{kind}{i}title','h3')+copy(f'{kind}{i}description')+'</article>'
- return f'<section class="upwork-section" id="{kind}" aria-labelledby="{kind}-title"><div class="works-inner upwork-section__grid">'+copy(intro,'p','upwork-section-intro')+f'<div><h2 class="upwork-section__title" id="{kind}-title" data-upwork-copy="{title}" data-reveal>{text(title)}</h2><div class="upwork-details upwork-details--{kind}">{content}</div></div></div></section>'
+  content+=f'<article class="upwork-detail"><span class="upwork-detail__index">[ 0{i+1} ]</span>'+copy(f'{kind}{i}title','h3').replace('<h3 ', '<h3 data-shuffle data-reveal ')+copy(f'{kind}{i}description')+'</article>'
+ return f'<section class="upwork-section" id="{kind}" aria-labelledby="{kind}-title"><div class="works-inner upwork-section__grid">'+copy(intro,'p','upwork-section-intro')+f'<div><h2 class="upwork-section__title" id="{kind}-title" data-upwork-copy="{title}" data-shuffle data-reveal>{text(title)}</h2><div class="upwork-details upwork-details--{kind}">{content}</div></div></div></section>'
 def extend_page(s,case=False):
  s=s.replace('</head>',f'<link rel="stylesheet" href="portfolio.css?v={VERSION}" />\n</head>')
  # Existing actions retain their placement, reveal hooks and click targets.
@@ -43,11 +43,8 @@ def extend_page(s,case=False):
  s=replace_element(s,r'<a\b[^>]*(?:data-upwork-cv|data-hero-cv)[^>]*>','a',lambda a:a if 'experience-cv' in a else promote(a))
  if '<button class="nav-toggle"' in s:
   s=s.replace('<button class="nav-toggle"',button('header-mobile','book upwork-mobile-header')+'<button class="nav-toggle"',1)
- # A visible CV is secondary, and only lives in About / Experience.
- s=s.replace('data-cv-link hidden','data-cv-link')
- if case:
-  # Reuse the existing footer for the invitation instead of adding adjacent CTAs.
-  s=s.replace('<div class="contact-cta__actions">',copy('caseInviteText','p','upwork-final-copy')+'<div class="contact-cta__actions">',1)
+ # Resume buttons are no longer part of the Upwork portfolio.
+ s=replace_element(s,r'<a[^>]*class="[^"]*experience-cv[^"]*"[^>]*>','a',lambda _: '')
  return s
 
 def home(s):
@@ -62,19 +59,15 @@ def home(s):
  s=s.replace(h1,h1.split('>',1)[0]+'>'+text('heroTitle')+'</h1>'+'<div class="upwork-hero-copy">'+copy('heroSub','p','upwork-hero-sub')+copy('heroDescription')+'<a class="social-link" href="#works"><span class="social-link-mask"><span class="social-link-line" data-upwork-copy="exploreWork">'+text('exploreWork')+'</span><span class="social-link-line" data-upwork-copy="exploreWork" aria-hidden="true">'+text('exploreWork')+'</span></span><span aria-hidden="true">↓</span></a>'+copy('availability','p','upwork-availability')+'</div>',1)
  s=s.replace('data-count-to="8"','data-count-to="12"').replace('data-count-to="30"','data-count-to="7"')
  s=re.sub(r'<div class="stat availability">.*?</div>',copy('awardProof','div','stat upwork-award-proof'),s,flags=re.S)
- s=s.replace('<p class="stats-intro">','<p class="stats-intro">',1)
- m=re.search(r'<p class="stats-intro">.*?</p>',s,re.S);s=s[:m.end()]+copy('aboutCollaboration','p','upwork-about-copy')+s[m.end():]
- # Add filters and optional lazy showreel control next to the projects heading.
- filters='<div class="upwork-filters" role="group" data-upwork-filter-group aria-label="Filter projects">'+''.join(f'<button type="button" data-project-filter="{x["id"]}" aria-pressed="{str(x["id"]=="all").lower()}" data-upwork-copy="filter{x["id"]}">{esc(x["label"]["en"])}</button>' for x in DATA['filters'])+'</div>'
- for x in DATA['filters']:DATA['copy']['filter'+x['id']]=x['label']
- pos=re.search(r'<h2 class="works-title"[^>]*>.*?</h2>',s,re.S);s=s[:pos.end()]+filters+'<button class="social-link upwork-showreel" type="button" data-showreel-open hidden data-upwork-copy="watchShowreel">Watch Showreel</button><p class="upwork-filter-status sr-only" aria-live="polite"></p>'+s[pos.end():]
+ # Optional showreel remains hidden until a real film is supplied; category tabs are removed.
+ pos=re.search(r'<h2 class="works-title"[^>]*>.*?</h2>',s,re.S)
+ s=s[:pos.end()]+'<button class="social-link upwork-showreel" type="button" data-showreel-open hidden data-upwork-copy="watchShowreel">Watch Showreel</button>'+s[pos.end():]
  # All home cards have compact verified contribution/status lines.
  for key,p in DATA['projects'].items():
   for field in ['role','status']:DATA['copy'][f'project{key}{field}']=p[field]
  def enrich(card):
   key=re.search(r'data-case-key="([^"]+)"',card)[1]
   line=copy('project'+key+'role','p','upwork-project-role')
-  if DATA['projects'][key]['status']['en']:line+=copy('project'+key+'status','p','upwork-project-status')
   return card.replace('<span class="work-card__meta">',line+'<span class="work-card__meta">')
  s=replace_element(s,r'<article class="work-card" data-case-key="[^"]+">','article',enrich)
  # Existing service components and sticky motion, now phrased as customer outcomes.
@@ -86,19 +79,18 @@ def home(s):
   c=re.sub(r'(<h3 class="service-title">).*?(</h3>)',lambda m:m[1]+esc(item['title']['en'])+m[2],c,flags=re.S)
   c=re.sub(r'(<div class="service-desc">).*?(</div>)',lambda m:m[1]+'<p>'+esc(item['description']['en'])+'</p><p class="service-tools"></p>'+m[2],c,flags=re.S)
   c=re.sub(r'<div class="service-tags"[^>]*>.*?</div>','<div class="service-tags">'+''.join('<span class="tag">'+esc(x)+'</span>' for x in item['tags']['en'])+'</div>',c,flags=re.S)
+  c=c.replace('<h3 class="service-title">','<h3 class="service-title" data-shuffle data-reveal>')
   cards+=c
- s=replace_element(s,r'<div class="services">','div',lambda _: '<div class="services">'+cards+'</div>'+copy('supportSkills','p','upwork-support-skills')+cta('services'))
+ s=replace_element(s,r'<div class="services">','div',lambda _: '<div class="services">'+cards+'</div>')
  # Pull sections without rewriting their internals, then assemble the specified order.
  blocks={}
  for key,pattern in [('works',r'<section class="works"'),('services',r'<section class="about"'),('stats',r'<section class="stats"'),('experience',r'<section class="experience"'),('awards',r'<section class="awards"')]:
   m=re.search(pattern,s);a,b=span(s,m.start(),'section');blocks[key]=s[a:b];s=s[:a]+s[b:]
- blocks['works']=blocks['works'].replace('</section>',cta('projects')+'</section>')
- why=section('why','whyTitle','whyIntro',DATA['why']);process=section('process','processTitle','processIntro',DATA['process'])
+ why=section('why','whyTitle','whyIntro',DATA['why'])
  testimonials='<section class="upwork-section" id="testimonials" hidden aria-labelledby="testimonials-title"><div class="works-inner"><h2 id="testimonials-title" data-upwork-copy="testimonialsTitle">What Clients Say</h2><div data-testimonials></div></div></section>'
  # Keep the pixel wordmark immediately before the final CTA.
  afterhero=s.index('</main>')+len('</main>')
- s=s[:afterhero]+blocks['works']+blocks['services']+why+testimonials+process+blocks['stats']+blocks['experience']+blocks['awards']+s[afterhero:]
- s=s.replace('<div class="contact-cta__actions">',copy('finalDescription','p','upwork-final-copy')+copy('collaboration','p','upwork-collaboration')+'<div class="contact-cta__actions">',1)
+ s=s[:afterhero]+blocks['works']+blocks['stats']+why+testimonials+blocks['services']+blocks['experience']+blocks['awards']+s[afterhero:]
  for cls,key in [('works-title','worksTitle'),('works-intro','worksIntro'),('about-title','aboutTitle'),('about-sub','aboutSub'),('stats-title','statsTitle'),('stats-intro','statsIntro'),('awards-title','awardsTitle'),('contact-cta__title','finalTitle')]:
   s=re.sub(r'(<(?:h2|p) class="'+cls+r'"[^>]*>).*?(</(?:h2|p)>)',lambda m:m[1]+text(key)+m[2],s,flags=re.S)
  return s
@@ -112,16 +104,8 @@ def build(out,root):
    s=extend_page(s,case=True)
    key=re.search(r'data-case-project="([^"]+)"',s)
    key=key[1] if key else 'banana-padel' if f.name=='banana-padel.html' else 'pandawin' if f.name=='pandawin.html' else '5'
-   details=DATA['caseDetails'].get(key)
-   if details:
-    body=''
-    for value in details:
-     label=value.removesuffix('Text')+'Label'
-     body+=f'<article class="upwork-case-detail"><h3 data-case-i18n="{label}">{text(label)}</h3><p data-case-i18n="{value}">{esc(details[value]["en"])}</p></article>'
-    s=s.replace('<div class="case-actions">','<div class="upwork-case-details">'+body+'</div><div class="case-actions">',1)
-   else:
-    # Existing overview and tools/skills already state the evidenced scope of other cases.
-    s=s.replace('<p class="case-description"',copy('overviewLabel','h3','upwork-overview-label')+'<p class="case-description"',1)
+   if key in DATA['caseSummaries']:
+    s=re.sub(r'(<p class="case-description"[^>]*>).*?(</p>)',lambda m:m[1]+esc(DATA['caseSummaries'][key]['en'])+m[2],s,flags=re.S)
   # Navigation follows the new page order on homepage and internal pages.
   s=replace_element(s,r'<div class="nav-menu">','div',lambda block:reorder_menu(block))
   s=replace_element(s,r'<nav class="mobile-menu-modal__links"[^>]*>','nav',lambda block:reorder_menu(block))
@@ -141,7 +125,7 @@ def build(out,root):
  s=s.replace('const createPageTransition = () => {',"document.addEventListener('portfolio:filter', () => { measureWorks(); lenis?.resize(); });\n\nconst createPageTransition = () => {")
  p.write_text(s)
  p=out/'case.js';s=p.read_text();s="import { CONFIG, marketingCopy, initPortfolio, applyPortfolioLanguage } from './portfolio.js?v="+VERSION+"';\n"+s
- s=s.replace('// Standalone case pages declare',"for (const [key,details] of Object.entries(CONFIG.caseDetails)) { for (const code of ['en','uk']) Object.assign(CASE_PROJECTS[key].copy[code],Object.fromEntries(Object.entries(details).map(([k,v])=>[k,v[code]]))); }\n\n// Standalone case pages declare",1)
+ s=s.replace('// Standalone case pages declare',"for (const [key,summary] of Object.entries(CONFIG.caseSummaries)) { for (const code of ['en','uk']) CASE_PROJECTS[key].copy[code].caseDescription=summary[code]; }\n\n// Standalone case pages declare",1)
  s=s.replace('const applyCaseLanguage = () => {',"for(const code of ['en','uk']) { Object.assign(CASE_TRANSLATIONS[code],marketingCopy(code)); }\ninitPortfolio();\n\nconst applyCaseLanguage = () => {",1)
  s=s.replace('  document.documentElement.lang = activeLanguage;','  document.documentElement.lang = activeLanguage;\n  applyPortfolioLanguage(activeLanguage);',1)
  # Generic footer label follows the invitation on case pages only.
@@ -161,5 +145,5 @@ def build(out,root):
 
 def reorder_menu(block):
  links=list(re.finditer(r'<a href="(?:index.html)?#(skills|about-me|works|experience|awards)">.*?</a>',block,re.S))
- order={'works':0,'skills':1,'about-me':2,'experience':3,'awards':4};items=iter(sorted((x[0] for x in links),key=lambda x:order[re.search(r'#([^\"]+)',x)[1]]))
+ order={'works':0,'about-me':1,'skills':2,'experience':3,'awards':4};items=iter(sorted((x[0] for x in links),key=lambda x:order[re.search(r'#([^\"]+)',x)[1]]))
  return re.sub(r'<a href="(?:index.html)?#(skills|about-me|works|experience|awards)">.*?</a>',lambda _:next(items),block,flags=re.S)

@@ -46,8 +46,8 @@ export const CONFIG = {
       "uk": "Обговорити на Upwork"
     },
     "navSkills": {
-      "en": "services",
-      "uk": "послуги"
+      "en": "skills",
+      "uk": "навички"
     },
     "navWorks": {
       "en": "projects",
@@ -62,32 +62,20 @@ export const CONFIG = {
       "uk": "Добірка цифрових продуктів, сайтів та інтерфейсів, які я спроєктував і допоміг реалізувати."
     },
     "aboutTitle": {
-      "en": "How I Can Help",
-      "uk": "Чим я можу допомогти"
+      "en": "My Skills",
+      "uk": "Мої навички"
     },
     "aboutSub": {
-      "en": "Design, development and launch support shaped around the result your business needs.",
-      "uk": "Дизайн, розробка та допомога із запуском — відповідно до завдань вашого бізнесу."
-    },
-    "supportSkills": {
-      "en": "Also bringing graphic design, motion, illustration and AI-assisted development to the right projects.",
-      "uk": "Також працюю з графічним дизайном, анімацією, ілюстрацією та AI-assisted розробкою, коли цього потребує проєкт."
+      "en": "Product design, websites, mobile interfaces and motion — the skills and tools I bring to each project.",
+      "uk": "Продуктовий дизайн, сайти, мобільні інтерфейси та анімація — навички й інструменти, які я застосовую в роботі."
     },
     "whyTitle": {
       "en": "More Than Just Design",
       "uk": "Більше, ніж просто дизайн"
     },
     "whyIntro": {
-      "en": "Product thinking, craft and a clear path to implementation.",
-      "uk": "Продуктове мислення, увага до деталей і зрозумілий шлях до реалізації."
-    },
-    "processTitle": {
-      "en": "From Idea to Launch",
-      "uk": "Від ідеї до запуску"
-    },
-    "processIntro": {
-      "en": "A clear process, with room for your product and your team.",
-      "uk": "Зрозумілий процес, адаптований до вашого продукту та команди."
+      "en": "How I can help — from a clear product idea to a thoughtful interface and a working digital experience.",
+      "uk": "Чим я можу допомогти — від зрозумілої ідеї продукту до продуманого інтерфейсу та готового цифрового досвіду."
     },
     "statsTitle": {
       "en": "I'm a Senior Product Designer with over 12 years of experience in UX and 7+ years in B2B SaaS product design.",
@@ -96,10 +84,6 @@ export const CONFIG = {
     "statsIntro": {
       "en": "I specialize in complex digital products, mobile applications, SaaS platforms and custom websites. My approach combines product thinking, visual design and technical implementation.",
       "uk": "Спеціалізуюся на складних цифрових продуктах, мобільних застосунках, SaaS-платформах та індивідуальних вебсайтах. У своїй роботі поєдную продуктове мислення, візуальний дизайн і технічну реалізацію."
-    },
-    "aboutCollaboration": {
-      "en": "I can work independently, integrate into your existing team or bring in additional specialists when your project requires a broader skill set.",
-      "uk": "Можу працювати самостійно, долучитися до вашої команди або залучити додаткових фахівців, якщо цього потребує проєкт."
     },
     "statYears": {
       "en": "Years in UX",
@@ -128,14 +112,6 @@ export const CONFIG = {
     "finalTitle": {
       "en": "Let's Build Something Great Together.",
       "uk": "Створімо щось круте разом."
-    },
-    "finalDescription": {
-      "en": "Whether you're launching a startup, improving an existing product or looking for a long-term design partner, I'd love to hear about your project.",
-      "uk": "Незалежно від того, чи запускаєте ви стартап, покращуєте наявний продукт або шукаєте дизайн-партнера для довгострокової співпраці, буду радий обговорити ваш проєкт."
-    },
-    "collaboration": {
-      "en": "Open to project-based and long-term collaboration.",
-      "uk": "Відкритий до проєктної та довгострокової співпраці."
     },
     "finalButton": {
       "en": "Discuss on Upwork",
@@ -170,12 +146,12 @@ export const CONFIG = {
       "uk": "Обговорити на Upwork"
     },
     "offerTitle": {
-      "en": "Have a similar project in mind?",
-      "uk": "Маєте схожий проєкт?"
+      "en": "Like this project?",
+      "uk": "Сподобався проєкт?"
     },
     "offerDescription": {
-      "en": "Let's discuss how I can help bring your idea to life.",
-      "uk": "Обговорімо, як я можу допомогти втілити вашу ідею в життя."
+      "en": "Let’s build something just as strong for you.",
+      "uk": "Створімо для вас такий самий сильний продукт."
     },
     "footerTitle": {
       "en": "Have a similar project in mind?",
@@ -216,26 +192,6 @@ export const CONFIG = {
     "pageDescription": {
       "en": "I help startups and businesses design, build and launch websites, SaaS platforms and mobile applications — combining thoughtful UX, premium visuals and modern development.",
       "uk": "Допомагаю стартапам і бізнесу проєктувати, розробляти та запускати сайти, SaaS-платформи й мобільні застосунки, поєднуючи продуманий UX, якісний візуальний дизайн і сучасні технології розробки."
-    },
-    "filterall": {
-      "en": "All",
-      "uk": "Усі"
-    },
-    "filtersaas": {
-      "en": "SaaS & Platforms",
-      "uk": "SaaS та платформи"
-    },
-    "filtermobile": {
-      "en": "Mobile Apps",
-      "uk": "Мобільні застосунки"
-    },
-    "filterweb": {
-      "en": "Websites",
-      "uk": "Вебсайти"
-    },
-    "filterigaming": {
-      "en": "iGaming",
-      "uk": "iGaming"
     },
     "projectscriderole": {
       "en": "Product design · Landing development",
@@ -310,92 +266,52 @@ export const CONFIG = {
       "uk": ""
     },
     "why0title": {
-      "en": "End-to-End Ownership",
-      "uk": "Повний цикл роботи"
+      "en": "Launch Your Digital Product",
+      "uk": "Запуск цифрового продукту"
     },
     "why0description": {
-      "en": "From the first wireframe to a launched product.",
-      "uk": "Від першого вайрфрейму до запуску готового продукту."
+      "en": "Shape an MVP from the first user flows and prototypes to a clear interface, implementation and launch.",
+      "uk": "Допоможу сформувати MVP: від перших користувацьких сценаріїв і прототипів до зрозумілого інтерфейсу, реалізації та запуску."
     },
     "why1title": {
-      "en": "Developer-Friendly Design",
-      "uk": "Дизайн, готовий до розробки"
+      "en": "Improve Complex Product UX",
+      "uk": "Покращення UX складних продуктів"
     },
     "why1description": {
-      "en": "Scalable, structured interfaces built with implementation in mind.",
-      "uk": "Структуровані та масштабовані інтерфейси з урахуванням технічної реалізації."
+      "en": "Simplify SaaS workflows, dashboards and mobile experiences with structured UX, reusable components and scalable design systems.",
+      "uk": "Спрощую сценарії SaaS-продуктів, дашбордів і мобільних застосунків завдяки продуманому UX, компонентам та масштабованим дизайн-системам."
     },
     "why2title": {
-      "en": "Business-First Approach",
-      "uk": "Орієнтація на бізнес"
+      "en": "Build a Standout Website",
+      "uk": "Створення виразного сайту"
     },
     "why2description": {
-      "en": "Design decisions aligned with your users and business goals.",
-      "uk": "Дизайн-рішення, що враховують потреби користувачів і цілі вашого бізнесу."
+      "en": "Bring your brand to life through a custom landing page or website, responsive layouts and meaningful interaction.",
+      "uk": "Допоможу розкрити характер бренду через індивідуальний лендинг або сайт, адаптивні макети й продуману інтерактивність."
     },
     "why3title": {
-      "en": "Flexible Collaboration",
-      "uk": "Гнучка співпраця"
+      "en": "Work as Part of Your Team",
+      "uk": "Робота у вашій команді"
     },
     "why3description": {
-      "en": "Europe-based, remote-friendly and comfortable with asynchronous workflows.",
-      "uk": "Працюю з Європи, віддалено та з можливістю асинхронної комунікації."
+      "en": "Collaborate directly with product managers and developers, with clear handoff, consistent documentation and asynchronous communication.",
+      "uk": "Працюю разом із продуктовими менеджерами та розробниками: готую зрозумілі матеріали для реалізації, документацію та підтримую асинхронну комунікацію."
     },
     "why4title": {
-      "en": "AI-Powered Efficiency",
-      "uk": "Ефективність завдяки AI"
+      "en": "Move Faster with Modern Tools",
+      "uk": "Ефективність сучасних інструментів"
     },
     "why4description": {
-      "en": "Modern workflows that accelerate prototyping and development without compromising quality.",
-      "uk": "Сучасні інструменти, що прискорюють прототипування та розробку без компромісів щодо якості."
+      "en": "Use AI-assisted development, no-code tools and interactive prototypes to explore ideas and turn approved designs into working experiences.",
+      "uk": "Використовую AI-assisted розробку, no-code інструменти та інтерактивні прототипи для перевірки ідей і втілення погодженого дизайну."
     },
     "why5title": {
-      "en": "Scalable Resources",
-      "uk": "Можливість масштабування"
+      "en": "Keep Design Ready for Delivery",
+      "uk": "Дизайн, готовий до реалізації"
     },
     "why5description": {
-      "en": "Additional design and development expertise when your project requires it.",
-      "uk": "Залучення додаткових фахівців із дизайну та розробки за потреби й погодженням із клієнтом."
-    },
-    "process0title": {
-      "en": "Discovery",
-      "uk": "Дослідження"
-    },
-    "process0description": {
-      "en": "Understanding your business, users, goals and project requirements.",
-      "uk": "Вивчення вашого бізнесу, користувачів, цілей та вимог до проєкту."
-    },
-    "process1title": {
-      "en": "Strategy & UX",
-      "uk": "Стратегія та UX"
-    },
-    "process1description": {
-      "en": "Defining the product structure, user flows and wireframes.",
-      "uk": "Формування структури продукту, користувацьких сценаріїв і вайрфреймів."
-    },
-    "process2title": {
-      "en": "UI Design",
-      "uk": "UI-дизайн"
-    },
-    "process2description": {
-      "en": "Creating a visual direction, high-fidelity interfaces and interactive prototypes.",
-      "uk": "Створення візуальної концепції, деталізованих інтерфейсів та інтерактивних прототипів."
-    },
-    "process3title": {
-      "en": "Development & Testing",
-      "uk": "Розробка та тестування"
-    },
-    "process3description": {
-      "en": "Building the product or preparing a complete developer handoff.",
-      "uk": "Розробка продукту або підготовка всіх необхідних матеріалів для передачі розробникам."
-    },
-    "process4title": {
-      "en": "Launch & Support",
-      "uk": "Запуск та підтримка"
-    },
-    "process4description": {
-      "en": "Final improvements, launch assistance and ongoing collaboration.",
-      "uk": "Фінальні покращення, допомога із запуском та подальша співпраця."
+      "en": "Connect visual craft with technical thinking: responsive states, reusable UI and the right design or development expertise for the project.",
+      "uk": "Поєдную візуальну якість із технічним мисленням: адаптивні стани, повторно використовувані UI-компоненти та потрібну проєкту експертизу."
     }
   },
   "filters": [
@@ -437,92 +353,146 @@ export const CONFIG = {
   ],
   "services": [
     {
-      "id": "mvp",
+      "id": "design",
       "title": {
-        "en": "Launch Your MVP",
-        "uk": "Запуск вашого MVP"
+        "en": "UI/UX & Product Design",
+        "uk": "UI/UX та продуктовий дизайн"
       },
       "description": {
-        "en": "Turn your idea into a functional digital product, from initial UX and prototyping to development and launch.",
-        "uk": "Перетворю вашу ідею на функціональний цифровий продукт — від проєктування UX і прототипування до розробки та запуску."
+        "en": "I design the structure and visual language of digital products: user journeys, wireframes, detailed interfaces and reusable design systems. Every flow includes the states, responsive behavior and implementation detail needed for a clear developer handoff.",
+        "uk": "Проєктую структуру та візуальну мову цифрових продуктів: користувацькі сценарії, вайрфрейми, деталізовані інтерфейси та дизайн-системи. Опрацьовую стани, адаптивність і деталі реалізації для зрозумілої передачі розробникам."
       },
       "tags": {
         "en": [
-          "MVP",
-          "Startups",
-          "Product Development"
+          "Product design",
+          "UI/UX",
+          "Figma",
+          "FigJam",
+          "User flows",
+          "Wireframes",
+          "Prototyping",
+          "Design systems",
+          "Responsive UI",
+          "Developer handoff"
         ],
         "uk": [
-          "MVP",
-          "Стартапи",
-          "Розробка продукту"
-        ]
-      }
-    },
-    {
-      "id": "product",
-      "title": {
-        "en": "Improve Your Digital Product",
-        "uk": "Покращення цифрового продукту"
-      },
-      "description": {
-        "en": "Simplify complex workflows, improve usability and create scalable interfaces for your SaaS or mobile application.",
-        "uk": "Допоможу спростити складні сценарії, покращити зручність користування та створити масштабовані інтерфейси для SaaS або мобільного застосунку."
-      },
-      "tags": {
-        "en": [
-          "UX Audit",
-          "Redesign",
-          "Design Systems"
-        ],
-        "uk": [
-          "UX-аудит",
-          "Редизайн",
-          "Дизайн-системи"
+          "Продуктовий дизайн",
+          "UI/UX",
+          "Figma",
+          "FigJam",
+          "Користувацькі сценарії",
+          "Вайрфрейми",
+          "Прототипування",
+          "Дизайн-системи",
+          "Адаптивний UI",
+          "Передача розробникам"
         ]
       }
     },
     {
       "id": "web",
       "title": {
-        "en": "Build a Standout Website",
-        "uk": "Створення унікального сайту"
+        "en": "Websites & No-code Development",
+        "uk": "Вебсайти та no-code розробка"
       },
       "description": {
-        "en": "Get a custom-designed, responsive website with premium visuals, meaningful animations and modern frontend development.",
-        "uk": "Розроблю адаптивний сайт з індивідуальним дизайном, продуманими анімаціями та сучасною frontend-розробкою."
+        "en": "I create landing pages and company websites from visual direction to responsive implementation. I work with Webflow, WordPress and Framer, or use HTML, CSS, JavaScript and AI-assisted workflows when a project needs custom layout, animation or interaction.",
+        "uk": "Створюю лендинги та корпоративні сайти: від візуальної концепції до адаптивної реалізації. Працюю з Webflow, WordPress і Framer, а для індивідуальної верстки, анімації та інтерактивності використовую HTML, CSS, JavaScript і AI-assisted підходи."
       },
       "tags": {
         "en": [
-          "Websites",
+          "Landing pages",
+          "Company websites",
           "Webflow",
-          "Custom Development"
+          "WordPress",
+          "Framer",
+          "No-code",
+          "AI-assisted development",
+          "HTML",
+          "CSS",
+          "JavaScript"
         ],
         "uk": [
-          "Вебсайти",
+          "Лендинги",
+          "Корпоративні сайти",
           "Webflow",
-          "Індивідуальна розробка"
+          "WordPress",
+          "Framer",
+          "No-code",
+          "AI-assisted розробка",
+          "HTML",
+          "CSS",
+          "JavaScript"
         ]
       }
     },
     {
-      "id": "team",
+      "id": "mobile",
       "title": {
-        "en": "Extend Your Product Team",
-        "uk": "Посилення вашої продуктової команди"
+        "en": "Mobile App Design",
+        "uk": "Дизайн мобільних застосунків"
       },
       "description": {
-        "en": "Work with an experienced designer who can integrate into your team and collaborate directly with developers and product managers.",
-        "uk": "Долучуся до вашої команди як досвідчений дизайнер для спільної роботи з розробниками та продуктовими менеджерами."
+        "en": "I shape iOS and Android experiences around real user tasks: onboarding, navigation, profiles and core product flows. Screens, interface states and interactive prototypes form one consistent experience and give the development team a practical reference for implementation.",
+        "uk": "Проєктую досвід iOS та Android навколо завдань користувача: онбординг, навігацію, профілі та основні сценарії продукту. Екрани, стани інтерфейсу й інтерактивні прототипи створюють узгоджений досвід і практичну основу для розробки."
       },
       "tags": {
         "en": [
-          "Product Design",
-          "Long-term Collaboration"
+          "iOS",
+          "Android",
+          "Mobile UX",
+          "App design",
+          "Onboarding",
+          "Navigation",
+          "UI states",
+          "Interactive prototypes",
+          "Product flows"
         ],
         "uk": [
-          "Продуктовий дизайн",
-          "Довгострокова співпраця"
+          "iOS",
+          "Android",
+          "Мобільний UX",
+          "Дизайн застосунків",
+          "Онбординг",
+          "Навігація",
+          "Стани UI",
+          "Інтерактивні прототипи",
+          "Сценарії продукту"
+        ]
+      }
+    },
+    {
+      "id": "motion",
+      "title": {
+        "en": "Motion & Visual Design",
+        "uk": "Анімація та візуальний дизайн"
+      },
+      "description": {
+        "en": "I add motion and visual assets that support the product: interface animation, transitions, micro-interactions, illustrations and presentation graphics. Photoshop and After Effects help connect the interface, marketing materials and the overall visual direction.",
+        "uk": "Створюю анімацію та візуальні матеріали, що підтримують продукт: анімацію інтерфейсу, переходи, мікровзаємодії, ілюстрації та графіку для презентацій. Photoshop і After Effects допомагають поєднати UI, маркетингові матеріали та загальний візуальний напрям."
+      },
+      "tags": {
+        "en": [
+          "After Effects",
+          "Photoshop",
+          "Interface animation",
+          "Motion design",
+          "Micro-interactions",
+          "Illustration",
+          "Graphic design",
+          "Visual assets",
+          "Premiere Pro"
+        ],
+        "uk": [
+          "After Effects",
+          "Photoshop",
+          "Анімація інтерфейсу",
+          "Моушн-дизайн",
+          "Мікровзаємодії",
+          "Ілюстрація",
+          "Графічний дизайн",
+          "Візуальні матеріали",
+          "Premiere Pro"
         ]
       }
     }
@@ -530,114 +500,62 @@ export const CONFIG = {
   "why": [
     {
       "title": {
-        "en": "End-to-End Ownership",
-        "uk": "Повний цикл роботи"
+        "en": "Launch Your Digital Product",
+        "uk": "Запуск цифрового продукту"
       },
       "description": {
-        "en": "From the first wireframe to a launched product.",
-        "uk": "Від першого вайрфрейму до запуску готового продукту."
+        "en": "Shape an MVP from the first user flows and prototypes to a clear interface, implementation and launch.",
+        "uk": "Допоможу сформувати MVP: від перших користувацьких сценаріїв і прототипів до зрозумілого інтерфейсу, реалізації та запуску."
       }
     },
     {
       "title": {
-        "en": "Developer-Friendly Design",
-        "uk": "Дизайн, готовий до розробки"
+        "en": "Improve Complex Product UX",
+        "uk": "Покращення UX складних продуктів"
       },
       "description": {
-        "en": "Scalable, structured interfaces built with implementation in mind.",
-        "uk": "Структуровані та масштабовані інтерфейси з урахуванням технічної реалізації."
+        "en": "Simplify SaaS workflows, dashboards and mobile experiences with structured UX, reusable components and scalable design systems.",
+        "uk": "Спрощую сценарії SaaS-продуктів, дашбордів і мобільних застосунків завдяки продуманому UX, компонентам та масштабованим дизайн-системам."
       }
     },
     {
       "title": {
-        "en": "Business-First Approach",
-        "uk": "Орієнтація на бізнес"
+        "en": "Build a Standout Website",
+        "uk": "Створення виразного сайту"
       },
       "description": {
-        "en": "Design decisions aligned with your users and business goals.",
-        "uk": "Дизайн-рішення, що враховують потреби користувачів і цілі вашого бізнесу."
+        "en": "Bring your brand to life through a custom landing page or website, responsive layouts and meaningful interaction.",
+        "uk": "Допоможу розкрити характер бренду через індивідуальний лендинг або сайт, адаптивні макети й продуману інтерактивність."
       }
     },
     {
       "title": {
-        "en": "Flexible Collaboration",
-        "uk": "Гнучка співпраця"
+        "en": "Work as Part of Your Team",
+        "uk": "Робота у вашій команді"
       },
       "description": {
-        "en": "Europe-based, remote-friendly and comfortable with asynchronous workflows.",
-        "uk": "Працюю з Європи, віддалено та з можливістю асинхронної комунікації."
+        "en": "Collaborate directly with product managers and developers, with clear handoff, consistent documentation and asynchronous communication.",
+        "uk": "Працюю разом із продуктовими менеджерами та розробниками: готую зрозумілі матеріали для реалізації, документацію та підтримую асинхронну комунікацію."
       }
     },
     {
       "title": {
-        "en": "AI-Powered Efficiency",
-        "uk": "Ефективність завдяки AI"
+        "en": "Move Faster with Modern Tools",
+        "uk": "Ефективність сучасних інструментів"
       },
       "description": {
-        "en": "Modern workflows that accelerate prototyping and development without compromising quality.",
-        "uk": "Сучасні інструменти, що прискорюють прототипування та розробку без компромісів щодо якості."
+        "en": "Use AI-assisted development, no-code tools and interactive prototypes to explore ideas and turn approved designs into working experiences.",
+        "uk": "Використовую AI-assisted розробку, no-code інструменти та інтерактивні прототипи для перевірки ідей і втілення погодженого дизайну."
       }
     },
     {
       "title": {
-        "en": "Scalable Resources",
-        "uk": "Можливість масштабування"
+        "en": "Keep Design Ready for Delivery",
+        "uk": "Дизайн, готовий до реалізації"
       },
       "description": {
-        "en": "Additional design and development expertise when your project requires it.",
-        "uk": "Залучення додаткових фахівців із дизайну та розробки за потреби й погодженням із клієнтом."
-      }
-    }
-  ],
-  "process": [
-    {
-      "title": {
-        "en": "Discovery",
-        "uk": "Дослідження"
-      },
-      "description": {
-        "en": "Understanding your business, users, goals and project requirements.",
-        "uk": "Вивчення вашого бізнесу, користувачів, цілей та вимог до проєкту."
-      }
-    },
-    {
-      "title": {
-        "en": "Strategy & UX",
-        "uk": "Стратегія та UX"
-      },
-      "description": {
-        "en": "Defining the product structure, user flows and wireframes.",
-        "uk": "Формування структури продукту, користувацьких сценаріїв і вайрфреймів."
-      }
-    },
-    {
-      "title": {
-        "en": "UI Design",
-        "uk": "UI-дизайн"
-      },
-      "description": {
-        "en": "Creating a visual direction, high-fidelity interfaces and interactive prototypes.",
-        "uk": "Створення візуальної концепції, деталізованих інтерфейсів та інтерактивних прототипів."
-      }
-    },
-    {
-      "title": {
-        "en": "Development & Testing",
-        "uk": "Розробка та тестування"
-      },
-      "description": {
-        "en": "Building the product or preparing a complete developer handoff.",
-        "uk": "Розробка продукту або підготовка всіх необхідних матеріалів для передачі розробникам."
-      }
-    },
-    {
-      "title": {
-        "en": "Launch & Support",
-        "uk": "Запуск та підтримка"
-      },
-      "description": {
-        "en": "Final improvements, launch assistance and ongoing collaboration.",
-        "uk": "Фінальні покращення, допомога із запуском та подальша співпраця."
+        "en": "Connect visual craft with technical thinking: responsive states, reusable UI and the right design or development expertise for the project.",
+        "uk": "Поєдную візуальну якість із технічним мисленням: адаптивні стани, повторно використовувані UI-компоненти та потрібну проєкту експертизу."
       }
     }
   ],
@@ -658,10 +576,10 @@ export const CONFIG = {
         "banana-padel"
       ],
       "services": [
-        "product",
-        "mvp",
-        "team",
-        "web"
+        "design",
+        "web",
+        "mobile",
+        "motion"
       ]
     },
     "mobile": {
@@ -680,9 +598,9 @@ export const CONFIG = {
         "pandawin"
       ],
       "services": [
-        "mvp",
-        "product",
-        "team",
+        "mobile",
+        "design",
+        "motion",
         "web"
       ]
     },
@@ -706,9 +624,9 @@ export const CONFIG = {
       ],
       "services": [
         "web",
-        "mvp",
-        "product",
-        "team"
+        "design",
+        "motion",
+        "mobile"
       ]
     },
     "igaming": {
@@ -727,9 +645,9 @@ export const CONFIG = {
         "2"
       ],
       "services": [
-        "product",
-        "mvp",
-        "team",
+        "design",
+        "mobile",
+        "motion",
         "web"
       ]
     },
@@ -749,10 +667,10 @@ export const CONFIG = {
         "6"
       ],
       "services": [
-        "product",
-        "team",
-        "mvp",
-        "web"
+        "design",
+        "motion",
+        "web",
+        "mobile"
       ]
     }
   },
@@ -946,5 +864,19 @@ export const CONFIG = {
     "3",
     "4",
     "5"
-  ]
+  ],
+  "caseSummaries": {
+    "scride": {
+      "en": "SCRIDE is a white-label B2B iGaming SaaS ecosystem for players and operators. I designed the product interfaces, back-office experience and design system, and built the responsive marketing website with HTML, CSS and JavaScript.",
+      "uk": "SCRIDE — white-label B2B iGaming SaaS-екосистема для гравців та операторів. Я спроєктував інтерфейси продукту, адміністративну систему й дизайн-систему та реалізував адаптивний маркетинговий сайт на HTML, CSS і JavaScript."
+    },
+    "banana-padel": {
+      "en": "Banana Padel is a complete ecosystem for organizing padel tournaments: published iOS and Android apps, player profiles, tournament participation and results, an administration panel, a tournament TV version and a marketing website. I worked on the UI/UX and product experience alongside the design and development team.",
+      "uk": "Banana Padel — екосистема для проведення турнірів із паделу: опубліковані застосунки iOS та Android, профілі гравців, участь у турнірах і результати, адміністративна панель, ТВ-версія та маркетинговий сайт. Я працював над UI/UX і користувацьким досвідом разом із командою дизайну та розробки."
+    },
+    "1": {
+      "en": "MR.BONE is a concept landing page with an individual visual identity, custom animation and interactive details. I designed and implemented the responsive website independently using AI-assisted development. The project received recognition from WD Awards and TopDesignKing.",
+      "uk": "MR.BONE — концептуальний лендинг з індивідуальним візуальним стилем, авторською анімацією та інтерактивними деталями. Я самостійно спроєктував і реалізував адаптивний сайт із використанням AI-assisted розробки. Проєкт відзначили WD Awards та TopDesignKing."
+    }
+  }
 };

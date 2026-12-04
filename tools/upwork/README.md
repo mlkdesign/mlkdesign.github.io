@@ -44,3 +44,9 @@ Tests cover all five specializations and both locales, default/unknown fallbacks
 Browser checks: accepted 3D composition and preloader; filters; specialization + language persistence; service order; EN/UK; 320/390 px mobile, 1024 px tablet and desktop widths; compact header and mobile menu; priority cases/store links; no horizontal page overflow or console errors; Game intro/countdown/running and Projects restored after reload. The CV's first page was rendered and reviewed after contact removal.
 
 `sanitize_cv.py` is an optional PyMuPDF helper for the legacy English contact panel. It is idempotent and only writes the Upwork PDF; run it if that legacy file is reintroduced. Bump `CV_VERSION` on subsequent CV changes.
+
+## Refinement — 4 December 2026
+
+The later review supersedes the original marketing layout: Hero → Projects → About → combined More Than Just Design / How I Can Help → My Skills → Experience → Awards → closing footer. From Idea to Launch and category tabs are removed. URL specialization still changes positioning and priorities, but every project remains visible.
+
+Removed resume buttons, post-project/service CTAs, supplementary service copy, project status third lines, extra case sections and footer paragraphs. Case summaries now carry the scope in a concise main paragraph. Case actions remain on one horizontal row, the floating offer uses the short original invitation with equal-height buttons, and every footer contains just its heading CTA, profile button and legal links. Skills have expanded descriptions and 9–10 localized chips per card. Benefit and skill headings reuse the existing text hover/reveal animation; benefit numbering is [ 01 ].

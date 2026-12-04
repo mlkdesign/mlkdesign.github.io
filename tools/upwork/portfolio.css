@@ -116,3 +116,45 @@
 .contact-cta .upwork-cta,.case-info .upwork-cta { padding:16px 22px; gap:12px; }
 .contact-cta .upwork-final-copy,.contact-cta .upwork-collaboration { color:var(--bg); }
 .mobile-menu-modal__close { min-width:44px; min-height:44px; }
+/* December refinement: compact closing bars, richer skills and inline case actions. */
+.upwork-project-role { min-height:3em; }
+.contact-cta__title { grid-column:1; grid-row:1; }
+.contact-cta__actions { grid-column:2; grid-row:1; align-self:center; }
+.contact-cta__legal { grid-row:2; }
+.case-actions { display:flex; flex-flow:row nowrap; align-items:center; gap:16px; }
+.case-actions .case-start.upwork-cta { flex:0 1 auto; width:auto; min-width:0; min-height:56px; padding:14px 16px; font-size:.75rem; }
+.case-actions .case-visit { flex:0 0 auto; height:auto; min-height:44px; margin:0; padding:8px 0; font-size:.72rem; letter-spacing:.04em; }
+.case-offer { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:24px; }
+.case-offer__copy { min-width:0; max-width:none; }
+.case-offer__controls { align-self:stretch; justify-content:flex-end; padding-top:30px; }
+.case-offer__actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; width:390px; }
+.case-offer__actions .case-offer__button { width:100%; min-width:0; height:44px; min-height:44px; padding:8px 10px; font-size:.7rem; letter-spacing:.02em; }
+.case-offer__actions .upwork-cta { gap:8px; }
+.case-offer__actions .upwork-mark { width:20px; height:20px; flex-basis:20px; }
+@media(max-width:1100px) {
+ .case-actions .case-start.upwork-cta .btn__mask { display:none; }
+ .case-actions .case-start.upwork-cta:after { content:'Upwork'; }
+}
+@media(max-width:800px) {
+ .contact-cta__inner { grid-template-columns:minmax(0,1fr) auto; gap:20px 14px; padding:25px var(--page-inset); }
+ .contact-cta__title { font-size:clamp(1.25rem,5vw,2rem); }
+ .contact-cta .upwork-cta { padding:12px; min-height:48px; gap:8px; }
+ .contact-cta .upwork-cta .btn__mask { display:none; }
+ .contact-cta .upwork-cta:after { content:'Upwork'; font-size:.75rem; }
+ .contact-cta__legal { grid-column:1 / -1; }
+ .case-offer { grid-template-columns:minmax(0,1fr); gap:15px; }
+ .case-offer__controls { padding-top:0; }
+ .case-offer__actions { width:100%; }
+ .case-offer__copy { padding-right:32px; }
+ .case-offer__actions .upwork-cta .btn__mask { display:none; }
+ .case-offer__actions .upwork-cta:after { content:'Upwork'; }
+}
+.case-offer__controls { padding-top:0; }
+@media(max-width:800px) {
+ .contact-cta__inner { grid-template-columns:minmax(0,1fr); }
+ .contact-cta__title { font-size:32px; }
+ .contact-cta__actions { grid-column:1; grid-row:2; }
+ .contact-cta__legal { grid-row:3; }
+ .contact-cta .upwork-cta .btn__mask { display:block; }
+ .contact-cta .upwork-cta:after { display:none; }
+}

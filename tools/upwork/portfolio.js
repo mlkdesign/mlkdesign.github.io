@@ -1,11 +1,11 @@
-import { CONFIG } from './portfolio-config.js?v=20261203-marketing';
+import { CONFIG } from './portfolio-config.js?v=20261204-refinement';
 export { CONFIG };
 const params = new URLSearchParams(location.search);
 const type = Object.hasOwn(CONFIG.types, params.get('type')) ? params.get('type') : 'default';
 const variant = CONFIG.types[type];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const language = () => document.documentElement.lang === 'uk' ? 'uk' : 'en';
-let activeFilter = variant?.filter || 'all';
+let activeFilter = 'all';
 let cards = [], localeSetter = (el,value) => { el.textContent = value; };
 export function marketingCopy(code) {
   const copy = Object.fromEntries(Object.entries(CONFIG.copy).map(([key,value]) => [key,value[code]]));

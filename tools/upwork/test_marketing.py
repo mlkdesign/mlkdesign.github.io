@@ -10,11 +10,14 @@ def cls(c):return f'contains(concat(" ",normalize-space(@class)," ")," {c} ")'
 home=doc('index.html')
 sections=home.xpath('//*[contains(@class,"page-surface")]/*[self::main or self::section]')
 order=[e.get('id') or e.get('class') for e in sections]
-assert order[:9]==['top','works','skills','why','testimonials','process','stats','experience','awards'],order
+assert order[:8]==['top','works','stats','why','testimonials','skills','experience','awards'],order
 assert home.xpath('//*[@id="testimonials" and @hidden]')
 assert home.xpath('//*[@data-showreel-open and @hidden]')
-assert len(home.xpath('//*[@data-project-filter]'))==5
-cv=home.xpath('//a[@data-cv-link]');assert len(cv)==1 and cv[0].xpath('ancestor::section[@id="experience"]')
+assert not home.xpath('//*[@data-project-filter]')
+assert not home.xpath('//*[@id="process"]')
+assert not home.xpath('//*[contains(@class,"upwork-project-status")]')
+assert not home.xpath('//*[contains(@class,"upwork-section-cta")]')
+assert not home.xpath('//a[@data-cv-link]')
 for p in (ROOT/'upwork').glob('*.html'):
  text=p.read_text();page=html.fromstring(text)
  assert len(re.findall(r'clarity.ms/tag/',text))==1,p
@@ -23,7 +26,9 @@ for p in (ROOT/'upwork').glob('*.html'):
  for a in links:
   assert a.get('href')==D['upworkUrl'] and a.get('target')=='_blank'
   assert {'noopener','noreferrer'}<=set(a.get('rel','').split())
- if p.name!='index.html':assert not page.xpath('//a[@data-upwork-cv or @data-cv-link]'),p
+ assert not page.xpath('//a[@data-upwork-cv or @data-cv-link]'),p
+ assert not page.xpath('//*[contains(@class,"upwork-case-detail")]'),p
+ assert not page.xpath('//*[contains(@class,"upwork-final-copy") or contains(@class,"upwork-collaboration")]'),p
 for name in ['Jack-Milka-CV.pdf','Jack-Milka-CV-UA.pdf']:
  pdf=PdfReader(ROOT/'upwork'/name);content='\n'.join(p.extract_text() for p in pdf.pages)
  uris=[str(a.get_object().get('/A',{}).get('/URI','')) for p in pdf.pages for a in p.get('/Annots',[])]
