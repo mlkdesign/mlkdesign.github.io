@@ -14,7 +14,7 @@ const MOBILE_QUERY = window.matchMedia('(max-width: 800px)');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarsePointer = window.matchMedia('(hover: none), (pointer: coarse)').matches;
 const STATE_KEY = 'mlk-tv-state';
-const ASSET_VERSION = '20261202q6';
+const ASSET_VERSION = '20261205-vase1';
 
 const STRINGS = {
   en: {
@@ -621,6 +621,7 @@ async function init() {
 
   try {
     app.tv = new HeroScene({
+      vasePhysics: true,
       canvas,
       stage,
       reducedMotion,

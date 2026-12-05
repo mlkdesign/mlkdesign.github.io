@@ -319,7 +319,8 @@ const easeOutQuad = (t) => 1 - (1 - t) * (1 - t);
 const easeOutCubic = (t) => 1 - (1 - t) ** 3;
 
 export class HeroScene {
-  constructor({ canvas, stage, reducedMotion = false, isMobile = () => false, onAction, onHover, onScreenDown }) {
+  constructor({ canvas, stage, reducedMotion = false, isMobile = () => false, onAction, onHover, onScreenDown, vasePhysics = false }) {
+    this.vasePhysicsEnabled = vasePhysics;
     this.canvas = canvas;
     this.stage = stage;
     this.hero = stage.closest('.hero') || stage;
@@ -419,6 +420,11 @@ export class HeroScene {
     this.buildBlobShadows();
     this.bindPointer();
     this.layout();
+    if (this.vasePhysicsEnabled) {
+      const { VasePhysics } = await import('./vase-physics.js?v=20261205-vase1');
+      this.vasePhysics = new VasePhysics(this);
+      this._pickables = null;
+    }
     this.model = this.scene;     // tv-hero.js checks "model" to know the scene is ready
 
     await Promise.race([envPromise, new Promise((r) => setTimeout(r, 1500))]);
@@ -942,17 +948,18 @@ export class HeroScene {
       deskY = h - 0.06 * ppu;
       this.robot.group.scale.setScalar(1.5);
       this.robot.setZone({ x0: -0.12, x1: 0.12, z0: 0.08, z1: 0.24 }, this.wasMobile === true ? null : { x: 0, z: 0.16 });
-      this.diffuser.group.scale.setScalar(1.55);
-      this.diffuser.group.position.set(0.24, 0, -0.3);
+      if (!this.vasePhysics) this.diffuser.group.scale.setScalar(1.55);
+      if (!this.vasePhysics) this.diffuser.group.position.set(0.24, 0, -0.3);
     } else {
       ppu = cell * 3.55;
       ax = w / 2;
       deskY = Math.min(h - 8, cell * 5.3);
       this.robot.group.scale.setScalar(1.5);
       this.robot.setZone({ x0: -1.2, x1: -1.1, z0: 0.08, z1: 0.3 }, this.wasMobile === false ? null : { x: -1.13, z: 0.16 });
-      this.diffuser.group.scale.setScalar(2.24);
-      this.diffuser.group.position.set(1.24, 0, 0.08);
+      if (!this.vasePhysics) this.diffuser.group.scale.setScalar(2.24);
+      if (!this.vasePhysics) this.diffuser.group.position.set(1.24, 0, 0.08);
     }
+    this.vasePhysics?.reframe(mobile);
     this.wasMobile = mobile;
     this.ppu = ppu;
     this.frame = { w, h, ax, deskY };
@@ -997,6 +1004,7 @@ export class HeroScene {
       const list = [];
       if (this.monitorRoot.visible) Object.values(this.parts).forEach((p) => p.traverse((m) => { if (m.isMesh && !m.userData.label) list.push(m); }));
       list.push(...this.robot.meshes);
+      if (this.vasePhysics && !this.vasePhysics.broken) this.diffuser.group.traverse((m) => { if (m.isMesh) list.push(m); });
       this._pickables = list;
     }
     return this._pickables;
@@ -1024,6 +1032,9 @@ export class HeroScene {
       }
     }
     if (!hit) return null;
+    let parent = hit.object;
+    while (parent && parent !== this.diffuser.group) parent = parent.parent;
+    if (parent && this.vasePhysics && !this.vasePhysics.broken) return { name: 'vase', part: 'vase', point: hit.point };
     const part = hit.object.userData.part;
     // GAME / PROJECTS keep the old segmented-control contract with tv-hero.js.
     if (part === 'btn_game' || part === 'btn_cases') return { name: 'switch_track', part, segment: part === 'btn_game' ? 'game' : 'cases' };
@@ -1040,6 +1051,10 @@ export class HeroScene {
     const canvas = this.canvas;
 
     canvas.addEventListener('pointermove', (event) => {
+      if (this.down?.name === 'vase') {
+        this.vasePhysics.move(event);
+        return;
+      }
       if (this.down) {
         const hit = this.pick(event);
         const same = hit && hit.part === this.down.part && !this.isInert(hit);
@@ -1060,7 +1075,7 @@ export class HeroScene {
       const action = hit && hit.name === 'screen' ? this.onHover('screen', hit.uv) : this.onHover(null);
       const interactive = Boolean(hit && !inert && (hit.name !== 'screen' || action));
       this.setHovered(hit && !inert && hit.name !== 'screen' ? hit.part : null);
-      canvas.style.cursor = interactive ? 'pointer' : '';
+      canvas.style.cursor = hit?.name === 'vase' ? 'grab' : interactive ? 'pointer' : '';
       document.body.classList.toggle('is-interactive', interactive);
     });
 
@@ -1083,6 +1098,11 @@ export class HeroScene {
       }
       this.down = { ...hit, id: event.pointerId, x: event.clientX, y: event.clientY };
       try { canvas.setPointerCapture(event.pointerId); } catch { /* synthetic events */ }
+      if (hit.name === 'vase') {
+        event.preventDefault();
+        this.vasePhysics.grab(event, hit.point);
+        return;
+      }
       if (hit.name === 'screen') {
         if (this.onScreenDown(hit.uv, event.pointerType)) this.down.consumed = true;
       } else {
@@ -1094,7 +1114,9 @@ export class HeroScene {
       const start = this.down;
       if (!start || (event && event.pointerId !== undefined && start.id !== undefined && event.pointerId !== start.id)) return;
       this.down = null;
+      if (start.name === 'vase') this.vasePhysics.release(fire);
       try { canvas.releasePointerCapture(start.id); } catch { /* already released */ }
+      if (start.name === 'vase') return;
       if (start.name !== 'screen') this.hold(start.part, false);
       if (!fire || start.cancelled || start.consumed) return;
       if (start.name === 'screen' && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 14) return;
@@ -1307,7 +1329,9 @@ export class HeroScene {
       this.robotShadow.scale.setScalar(r.group.scale.x);
       this.diffuserShadow.position.set(this.diffuser.group.position.x, 0.0009, this.diffuser.group.position.z + 0.01);
       this.diffuserShadow.scale.setScalar(this.diffuser.group.scale.x);
-      this.updateDiffuser(dt);
+      this.vasePhysics?.update(dt);
+      if (!this.vasePhysics?.broken) this.updateDiffuser(dt);
+      this.diffuserShadow.visible = !this.vasePhysics?.broken;
 
       this.renderer.render(this.scene, this.camera);
       this.needsRender = false;
@@ -1317,6 +1341,7 @@ export class HeroScene {
 
   dispose() {
     this.stop();
+    this.vasePhysics?.dispose();
     this.renderer.dispose();
   }
 }
