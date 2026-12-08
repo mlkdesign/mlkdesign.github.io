@@ -113,6 +113,9 @@ def common_html(text, page, label):
     text = replace_once(text, '</head>', '  <style>a.case-start { text-decoration: none; }'
                         ' .case-info__copy.has-sequence:not(.is-sequence-visible) > a.case-start { opacity: 0; }</style>\n  </head>', label)
     # Microsoft Clarity for this edition (its own project, separate from the studio's); see the privacy policy.
+    # Do not copy the personal portfolio's Clarity project into the Upwork edition.
+    text = re.sub(r'\s*<script\b[^>]*data-personal-clarity[^>]*>.*?</script>', '', text, flags=re.S)
+    assert 'zq1u1c7d26' not in text, f'{label}: personal Clarity tag leaked into Upwork'
     text = replace_once(text, '</head>', CLARITY + '\n  </head>', label)
 
     text = text.replace('href="tv-hero.css', f'href="{SHARED}tv-hero.css')
