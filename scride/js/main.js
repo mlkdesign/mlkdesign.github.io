@@ -125,7 +125,7 @@
   const dialog = $('.demo-dialog'), success = $('.success-dialog'); let returnFocus, confirmationFocus;
 
   // Modal visual: depth parallax. Rock is far (moves least), phone in the middle, wordmark in front (moves most).
-  const depthLayers = [['.dv-rock', 6], ['.dv-phone', 14], ['.dv-rock-right', 18], ['.dv-wordmark', 26]]
+  const depthLayers = [['.dv-rock', 3], ['.dv-phone', 7], ['.dv-wordmark', 13]]
     .map(([s, k]) => [$(s, dialog), k]).filter(([el]) => el);
   const finePointer = matchMedia('(hover:hover) and (pointer:fine)');
   let depthX = 0, depthY = 0, depthTX = 0, depthTY = 0, depthFrame = 0;
