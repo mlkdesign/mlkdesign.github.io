@@ -78,7 +78,7 @@
     hop=gs.timeline({repeat:-1,repeatDelay:.15});
     hop.to(letters,{keyframes:[{y:'-14%',duration:.28,ease:'power2.out'},{y:'0%',duration:.32,ease:'power2.in'}],stagger:.09});
   }
-  const revealMedia=$$('.ecosystem-card, .builder, .gallery-item');
+  const revealMedia=$$('.ecosystem-card, .builder, .gallery-item, .control-main, .control-thumbs');
   revealMedia.forEach(el=>{el.classList.add('motion-visual');gs.set(el,{opacity:0,y:30,filter:'blur(20px)'});});
   let entryObserver;
   // The invisible final label reserves the exact final width throughout counting.
