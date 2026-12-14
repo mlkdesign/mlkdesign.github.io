@@ -100,6 +100,7 @@ def common_html(text, page, label):
     # Shared files live one level up.
     text = re.sub(r'(href|src)="assets/', rf'\1="{SHARED}assets/', text)
     text = re.sub(r'href="(style|case|banana-padel)\.css', rf'href="{SHARED}\1.css', text)
+    text = text.replace('href="raitraff.css', f'href="{SHARED}raitraff.css').replace('src="raitraff.js', f'src="{SHARED}raitraff.js')
     text = text.replace('src="analytics.js', f'src="{SHARED}analytics.js')
     text = text.replace('src="banana-gallery.js', f'src="{SHARED}banana-gallery.js')
     text = text.replace('src="work-cards.js', f'src="{SHARED}work-cards.js')
@@ -685,7 +686,7 @@ def main():
         'case.html': build_case('case.html'),
         'pandawin.html': build_case('pandawin.html'),
         'banana-padel.html': build_case('banana-padel.html'),
-        **{name: build_case(name) for name in ['case-scride.html', 'case-mrbone.html', 'case-storm-traffic.html', 'case-black-ring.html', 'case-serenity.html', 'case-kowalski.html', 'case-azerux.html']},
+        **{name: build_case(name) for name in ['case-raitraff.html', 'case-scride.html', 'case-mrbone.html', 'case-storm-traffic.html', 'case-black-ring.html', 'case-serenity.html', 'case-kowalski.html', 'case-azerux.html']},
         'app.js': build_app_js(),
         'case.js': build_case_js(),
         'privacy-policy/index.html': build_privacy(),

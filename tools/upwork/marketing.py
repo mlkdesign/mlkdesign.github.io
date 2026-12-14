@@ -3,7 +3,7 @@ from pathlib import Path
 import html,json,re
 HERE=Path(__file__).resolve().parent
 DATA=json.loads((HERE/'marketing.json').read_text())
-VERSION='20261204-refinement'
+VERSION='20261214-raitraff'
 def esc(x):return html.escape(str(x),quote=True)
 def text(key):return esc(DATA['copy'][key]['en'])
 def copy(key,tag='p',cls=''):
@@ -132,7 +132,7 @@ def build(out,root):
  s=s.replace('...CASE_TRANSLATIONS[activeLanguage],','...CASE_TRANSLATIONS[activeLanguage],',1)
  p.write_text(s)
  # Isolate commercial TV labels/default from both other editions; share the unchanged scene/model modules.
- tv=(root/'tv-hero.js').read_text().replace("'./assets/","'../milka-cv/assets/").replace('`./assets/','`../milka-cv/assets/')
+ tv=(root/'tv-hero.js').read_text().replace('vasePhysics: true', 'vasePhysics: false').replace("'./assets/","'../milka-cv/assets/").replace('`./assets/','`../milka-cv/assets/')
  tv=tv.replace('new URL(path, import.meta.url)','new URL("../milka-cv/" + path, import.meta.url)')
  tv=tv.replace("contact: 'VIEW CV'","contact: 'UPWORK'").replace("contact: 'ВІДКРИТИ CV'","contact: 'UPWORK'")
  tv=tv.replace("app.mode = restored.mode === 'game' ? 'game' : 'cases';","app.mode = 'cases';")

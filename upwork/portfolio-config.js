@@ -193,6 +193,14 @@ export const CONFIG = {
       "en": "I help startups and businesses design, build and launch websites, SaaS platforms and mobile applications — combining thoughtful UX, premium visuals and modern development.",
       "uk": "Допомагаю стартапам і бізнесу проєктувати, розробляти та запускати сайти, SaaS-платформи й мобільні застосунки, поєднуючи продуманий UX, якісний візуальний дизайн і сучасні технології розробки."
     },
+    "projectraitraffrole": {
+      "en": "UI/UX design · WordPress development",
+      "uk": "UI/UX дизайн · Розробка на WordPress"
+    },
+    "projectraitraffstatus": {
+      "en": "Live website",
+      "uk": "Опублікований сайт"
+    },
     "projectscriderole": {
       "en": "Product design · Landing development",
       "uk": "Дизайн продукту · Розробка лендингу"
@@ -571,6 +579,7 @@ export const CONFIG = {
       },
       "filter": "saas",
       "order": [
+        "raitraff",
         "scride",
         "pandawin",
         "banana-padel"
@@ -593,6 +602,7 @@ export const CONFIG = {
       },
       "filter": "mobile",
       "order": [
+        "raitraff",
         "banana-padel",
         "scride",
         "pandawin"
@@ -615,6 +625,7 @@ export const CONFIG = {
       },
       "filter": "web",
       "order": [
+        "raitraff",
         "6",
         "1",
         "2",
@@ -640,6 +651,7 @@ export const CONFIG = {
       },
       "filter": "igaming",
       "order": [
+        "raitraff",
         "scride",
         "pandawin",
         "2"
@@ -662,6 +674,7 @@ export const CONFIG = {
       },
       "filter": "all",
       "order": [
+        "raitraff",
         "scride",
         "banana-padel",
         "6"
@@ -796,6 +809,19 @@ export const CONFIG = {
         "en": "",
         "uk": ""
       }
+    },
+    "raitraff": {
+      "categories": [
+        "web"
+      ],
+      "role": {
+        "en": "UI/UX design · WordPress development",
+        "uk": "UI/UX дизайн · Розробка на WordPress"
+      },
+      "status": {
+        "en": "Live website",
+        "uk": "Опублікований сайт"
+      }
     }
   },
   "caseDetails": {
@@ -855,6 +881,7 @@ export const CONFIG = {
     }
   },
   "order": [
+    "raitraff",
     "scride",
     "banana-padel",
     "6",
@@ -877,6 +904,10 @@ export const CONFIG = {
     "1": {
       "en": "MR.BONE is a concept landing page with an individual visual identity, custom animation and interactive details. I designed and implemented the responsive website independently using AI-assisted development. The project received recognition from WD Awards and TopDesignKing.",
       "uk": "MR.BONE — концептуальний лендинг з індивідуальним візуальним стилем, авторською анімацією та інтерактивними деталями. Я самостійно спроєктував і реалізував адаптивний сайт із використанням AI-assisted розробки. Проєкт відзначили WD Awards та TopDesignKing."
+    },
+    "raitraff": {
+      "en": "RAITRAFF connects global brands with audiences through influencers, creators and performance marketing. We designed and developed a responsive website that brings its services, international reach and campaign cases into one clear experience, with a WordPress administration panel for managing content.",
+      "uk": "RAITRAFF поєднує глобальні бренди з аудиторіями через інфлюенсерів, креаторів і performance-маркетинг. Ми спроєктували та розробили адаптивний сайт, що об’єднує послуги, міжнародну присутність і кейси кампаній, з адміністративною панеллю WordPress для керування контентом."
     }
   }
 };

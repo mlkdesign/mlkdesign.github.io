@@ -1,4 +1,4 @@
-import { CONFIG } from './portfolio-config.js?v=20261204-refinement';
+import { CONFIG } from './portfolio-config.js?v=20261214-raitraff';
 export { CONFIG };
 const params = new URLSearchParams(location.search);
 const type = Object.hasOwn(CONFIG.types, params.get('type')) ? params.get('type') : 'default';

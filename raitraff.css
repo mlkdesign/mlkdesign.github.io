@@ -1,0 +1,20 @@
+/* RAITRAFF: existing work-card dimensions, with a continuous three-column cover. */
+.raitraff-cover { position:relative; isolation:isolate; display:block; width:100%; height:100%; overflow:hidden; background:#fff; }
+.raitraff-cover__columns { position:absolute; inset:-4% -4%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.raitraff-cover__column { min-width:0; }
+.raitraff-cover__track { display:flex; flex-direction:column; animation:raitraff-up 48s linear infinite; animation-play-state:paused; will-change:transform; }
+.raitraff-cover__column:nth-child(2) .raitraff-cover__track { animation-name:raitraff-down; animation-duration:56s; }
+.raitraff-cover__column:nth-child(3) .raitraff-cover__track { animation-duration:64s; }
+.raitraff-cover.is-visible .raitraff-cover__track { animation-play-state:running; }
+.raitraff-cover__group { display:flex; flex-direction:column; gap:12px; padding-bottom:12px; }
+.raitraff-cover__tile { display:block; position:relative; aspect-ratio:3/4; overflow:hidden; background:#e9e9e9; }
+.work-card__media .raitraff-cover__tile img { width:100%; height:100%; object-fit:cover; }
+.raitraff-cover__caption { position:absolute; inset:50% 0 0; display:flex; flex-direction:column; justify-content:flex-end; padding:8px; color:#fff; background:linear-gradient(transparent,rgba(0,0,0,.8)); font-size:clamp(7px,.8vw,13px); line-height:1.15; text-transform:uppercase; }
+.raitraff-cover__caption small { font-size:.55em; margin-top:5px; }
+.raitraff-cover__shade { position:absolute; inset:0; background:rgba(0,0,0,.65); }
+.work-card__media .raitraff-cover__logo { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:42%; height:auto; object-fit:contain; mix-blend-mode:difference; }
+.case-visual.raitraff-gallery { display:flex; flex-direction:column; gap:100px; background:transparent; overflow:visible; }
+.case-visual.raitraff-gallery img { border-radius:0; }
+@keyframes raitraff-up { from { transform:translateY(0); } to { transform:translateY(-50%); } }
+@keyframes raitraff-down { from { transform:translateY(-50%); } to { transform:translateY(0); } }
+@media (prefers-reduced-motion:reduce) { .raitraff-cover__track { animation:none; will-change:auto; } .raitraff-cover__column:nth-child(2) .raitraff-cover__track { transform:translateY(-15%); } }
