@@ -123,6 +123,25 @@
   $('.control-next')?.addEventListener('click', () => showControl(controlIndex + 1));
 
   const dialog = $('.demo-dialog'), success = $('.success-dialog'); let returnFocus, confirmationFocus;
+
+  // Modal visual: depth parallax. Rock is far (moves least), phone in the middle, wordmark in front (moves most).
+  const depthLayers = [['.dv-rock', 6], ['.dv-phone', 14], ['.dv-rock-right', 18], ['.dv-wordmark', 26]]
+    .map(([s, k]) => [$(s, dialog), k]).filter(([el]) => el);
+  const finePointer = matchMedia('(hover:hover) and (pointer:fine)');
+  let depthX = 0, depthY = 0, depthTX = 0, depthTY = 0, depthFrame = 0;
+  function depthTick() {
+    depthX += (depthTX - depthX) * 0.12; depthY += (depthTY - depthY) * 0.12;
+    depthLayers.forEach(([el, k]) => { el.style.translate = `${(depthX * k).toFixed(2)}px ${(depthY * k * 0.4).toFixed(2)}px`; });
+    depthFrame = Math.abs(depthTX - depthX) + Math.abs(depthTY - depthY) > 0.001 ? requestAnimationFrame(depthTick) : 0;
+  }
+  function depthTo(x, y) { depthTX = x; depthTY = y; if (!depthFrame) depthFrame = requestAnimationFrame(depthTick); }
+  dialog.addEventListener('pointermove', e => {
+    if (reduced.matches || !finePointer.matches || e.pointerType !== 'mouse') return;
+    const r = dialog.getBoundingClientRect();
+    depthTo(Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width * 2 - 1)), Math.max(-1, Math.min(1, (e.clientY - r.top) / r.height * 2 - 1)));
+  });
+  dialog.addEventListener('pointerleave', () => depthTo(0, 0));
+  dialog.addEventListener('close', () => { depthTX = depthTY = depthX = depthY = 0; depthLayers.forEach(([el]) => { el.style.translate = ''; }); });
   function openDemo() {
     returnFocus = document.activeElement;
     dialog.showModal(); smooth()?.stop();
