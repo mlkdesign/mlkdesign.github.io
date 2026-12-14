@@ -36,10 +36,18 @@
     $$('.builder .brand-preview-name').forEach(el => el.textContent = name === 'SCRIDE' ? 'scride' : name);
   }
   brandInput.addEventListener('input', updateBrand);
-  $$('.swatch').forEach(button => button.addEventListener('click', () => {
-    $$('.swatch').forEach(el => { const active = el === button; el.classList.toggle('is-selected', active); el.setAttribute('aria-pressed', String(active)); });
-    builder.style.setProperty('--brand-accent', button.dataset.color);
-  }));
+  function pickSwatch(swatch, color) {
+    $$('.swatch').forEach(el => { const active = el === swatch; el.classList.toggle('is-selected', active); if (el.tagName === 'BUTTON') el.setAttribute('aria-pressed', String(active)); });
+    builder.style.setProperty('--brand-accent', color);
+  }
+  $$('button.swatch').forEach(button => button.addEventListener('click', () => pickSwatch(button, button.dataset.color)));
+  const customColor = $('[data-custom-color]');
+  if (customColor) {
+    const custom = customColor.closest('.swatch');
+    const applyCustom = () => { custom.style.setProperty('--swatch', customColor.value); pickSwatch(custom, customColor.value); };
+    customColor.addEventListener('input', applyCustom); customColor.addEventListener('change', applyCustom);
+    customColor.addEventListener('click', () => pickSwatch(custom, customColor.value));
+  }
   controls.addEventListener('submit', e => e.preventDefault());
   let step = 0; const steps = $$('.builder-step'), back = $('.quiz-back'), next = $('.quiz-next');
   function showStep(n) {
@@ -71,6 +79,48 @@
     let index; if (e.key === 'ArrowRight') index = (i + 1) % tabs.length; else if (e.key === 'ArrowLeft') index = (i + tabs.length - 1) % tabs.length; else if (e.key === 'Home') index = 0; else if (e.key === 'End') index = tabs.length - 1; else return;
     e.preventDefault(); selectGame(tabs[index]); tabs[index].focus();
   }); });
+
+  // Back office: tabs, arrows and thumbnails switch the main screen.
+  const controlViews = {
+    dashboard: ['Dashboard', 'Track revenue, deposits and player activity in one dashboard. Compare periods and keep key performance metrics in view.'],
+    retention: ['Retention analytics', 'Follow cohorts, churn and lifetime value. See which players come back and which campaigns bring them.'],
+    support: ['Support chat', 'Answer players in real time from the same workspace. Queues, history and player context in one window.'],
+    catalog: ['Game catalog', 'Manage every title in your lobby. Sort, feature and switch games on or off in a few clicks.']
+  };
+  const controlTabs = $$('.control-tabs [role="tab"]'), controlKeys = controlTabs.map(t => t.dataset.view);
+  let controlIndex = 0;
+  function showControl(index, focus) {
+    if (!controlTabs.length) return;
+    controlIndex = (index + controlKeys.length) % controlKeys.length;
+    const key = controlKeys[controlIndex], [title, text] = controlViews[key];
+    controlTabs.forEach((tab, i) => { const active = i === controlIndex; tab.setAttribute('aria-selected', String(active)); tab.tabIndex = active ? 0 : -1; });
+    const tab = controlTabs[controlIndex], strip = tab.parentElement;
+    strip.scrollTo({ left: tab.offsetLeft - strip.offsetLeft - 16, behavior: reduced.matches ? 'instant' : 'smooth' });
+    if (focus) tab.focus({ preventScroll: true });
+    $('#control-panel').setAttribute('aria-labelledby', tab.id);
+    $('#control-caption-title').textContent = title; $('#control-caption-text').textContent = text;
+    const img = $('.control-main img'), src = `assets/v2/bo-${key}.webp`;
+    if (!img.src.endsWith(src)) {
+      img.classList.add('is-swapping');
+      const swap = () => { img.src = src; img.alt = `SCRIDE back office: ${title}`; img.classList.remove('is-swapping'); };
+      if (reduced.matches) swap(); else setTimeout(swap, 200);
+    }
+    $$('.control-thumb').forEach((thumb, i) => {
+      const k = controlKeys[(controlIndex + 1 + i) % controlKeys.length];
+      thumb.dataset.view = k; thumb.setAttribute('aria-label', `Show ${controlViews[k][0]}`);
+      $('img', thumb).src = `assets/v2/bo-${k}.webp`;
+    });
+  }
+  controlTabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => showControl(i));
+    tab.addEventListener('keydown', e => {
+      const map = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: controlTabs.length - 1 };
+      if (!(e.key in map)) return; e.preventDefault(); showControl(map[e.key], true);
+    });
+  });
+  $$('.control-thumb').forEach(thumb => thumb.addEventListener('click', () => showControl(controlKeys.indexOf(thumb.dataset.view))));
+  $('.control-prev')?.addEventListener('click', () => showControl(controlIndex - 1));
+  $('.control-next')?.addEventListener('click', () => showControl(controlIndex + 1));
 
   const dialog = $('.demo-dialog'), success = $('.success-dialog'); let returnFocus, confirmationFocus;
   function openDemo() {
