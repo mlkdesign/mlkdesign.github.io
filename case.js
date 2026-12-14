@@ -57,6 +57,35 @@ const forceThemeColor = () => {
 forceThemeColor();
 
 const CASE_PROJECTS = {
+  "raitraff": {
+  "image": "assets/raitraff/main.webp",
+  "pageUrl": "case-raitraff.html",
+  "visitUrl": "https://raitraff.com",
+  "copy": {
+    "en": {
+      "pageTitle": "RAITRAFF — Website Design & Development — MLK.STUDIO",
+      "caseTitle": "RAITRAFF",
+      "caseKicker": "Influencer marketing · Corporate website",
+      "caseDescription": "RAITRAFF connects global brands with audiences through influencers, creators and performance marketing. We designed and developed a responsive website that brings its services, international reach and campaign cases into one clear experience, with a WordPress administration panel for managing content.",
+      "tools": "Figma · WordPress",
+      "skills": "UI/UX design · Responsive development · CMS",
+      "imageAlt": "RAITRAFF homepage design",
+      "raitraffAboutAlt": "RAITRAFF About Us page design",
+      "raitraffAdvertisersAlt": "RAITRAFF For Advertisers page design"
+    },
+    "uk": {
+      "pageTitle": "RAITRAFF — Дизайн і розробка сайту — MLK.STUDIO",
+      "caseTitle": "RAITRAFF",
+      "caseKicker": "Influence-маркетинг · Корпоративний сайт",
+      "caseDescription": "RAITRAFF поєднує глобальні бренди з аудиторіями через інфлюенсерів, креаторів і performance-маркетинг. Ми спроєктували та розробили адаптивний сайт, що об’єднує послуги, міжнародну присутність і кейси кампаній, з адміністративною панеллю WordPress для керування контентом.",
+      "tools": "Figma · WordPress",
+      "skills": "UI/UX дизайн · Адаптивна розробка · CMS",
+      "imageAlt": "Дизайн головної сторінки RAITRAFF",
+      "raitraffAboutAlt": "Дизайн сторінки Про нас RAITRAFF",
+      "raitraffAdvertisersAlt": "Дизайн сторінки Для рекламодавців RAITRAFF"
+    }
+  }
+},
   "scride": {
     "image": "assets/scride/presentation.jpg?v=20261201",
     "pageUrl": "case-scride.html",
