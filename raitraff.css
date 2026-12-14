@@ -1,5 +1,5 @@
 /* RAITRAFF: existing work-card dimensions, with a continuous three-column cover. */
-.raitraff-cover { position:relative; isolation:isolate; display:block; width:100%; height:100%; overflow:hidden; background:#fff; }
+.raitraff-cover { position:relative; isolation:isolate; display:block; width:100%; height:100%; overflow:hidden; background:#fff; transform:scale(1.001); transition:transform 0.55s var(--ease); }
 .raitraff-cover__columns { position:absolute; inset:-4% -4%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
 .raitraff-cover__column { min-width:0; }
 .raitraff-cover__track { display:flex; flex-direction:column; animation:raitraff-up 48s linear infinite; animation-play-state:paused; will-change:transform; }
@@ -18,3 +18,9 @@
 @keyframes raitraff-up { from { transform:translateY(0); } to { transform:translateY(-50%); } }
 @keyframes raitraff-down { from { transform:translateY(-50%); } to { transform:translateY(0); } }
 @media (prefers-reduced-motion:reduce) { .raitraff-cover__track { animation:none; will-change:auto; } .raitraff-cover__column:nth-child(2) .raitraff-cover__track { transform:translateY(-15%); } }
+
+/* Zoom the composed cover, preserving each image and the logo's centering transform. */
+.work-card .raitraff-cover__tile img { transform:none; }
+.work-card .raitraff-cover .raitraff-cover__logo { transform:translate(-50%,-50%); }
+.work-card:hover .raitraff-cover,
+.work-card__link:focus-visible .raitraff-cover { transform:scale(1.06); }
