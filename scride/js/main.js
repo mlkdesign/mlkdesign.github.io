@@ -36,17 +36,33 @@
     $$('.builder .brand-preview-name').forEach(el => el.textContent = name === 'SCRIDE' ? 'scride' : name);
   }
   brandInput.addEventListener('input', updateBrand);
+  // Brand colour drives the layered preview: accent, text on accent, and the white theme for the white swatch.
+  const preview = $('.builder .pv');
+  let lastAccent = '#0071e3';
+  const luminance = hex => {
+    const n = parseInt(hex.slice(1), 16);
+    const [r, g, b] = [n >> 16 & 255, n >> 8 & 255, n & 255].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
+    return .2126 * r + .7152 * g + .0722 * b;
+  };
   function pickSwatch(swatch, color) {
     $$('.swatch').forEach(el => { const active = el === swatch; el.classList.toggle('is-selected', active); if (el.tagName === 'BUTTON') el.setAttribute('aria-pressed', String(active)); });
-    builder.style.setProperty('--brand-accent', color);
+    const light = color.toLowerCase() === '#fafafa';
+    if (!light) lastAccent = color;
+    const accent = light ? lastAccent : color, lum = luminance(accent);
+    builder.classList.toggle('is-light', light); preview?.classList.toggle('is-light', light);
+    builder.style.setProperty('--brand-accent', accent);
+    builder.style.setProperty('--on-accent', lum > .55 ? '#151515' : '#fff');
+    builder.style.setProperty('--on-accent-ico', lum > .55 ? 'brightness(0) opacity(.8)' : 'none');
+    builder.style.setProperty('--accent-ring', lum < .02 ? '#ffffff47' : 'transparent');
   }
+  $$('.swatch[data-color]').forEach(el => el.classList.toggle('is-pale', luminance(el.dataset.color) > .55));
   $$('button.swatch').forEach(button => button.addEventListener('click', () => pickSwatch(button, button.dataset.color)));
   const customColor = $('[data-custom-color]');
   if (customColor) {
     const custom = customColor.closest('.swatch');
-    const applyCustom = () => { custom.style.setProperty('--swatch', customColor.value); pickSwatch(custom, customColor.value); };
+    const applyCustom = () => { custom.style.setProperty('--swatch', customColor.value); custom.classList.add('has-color'); custom.classList.toggle('is-pale', luminance(customColor.value) > .55); pickSwatch(custom, customColor.value); };
     customColor.addEventListener('input', applyCustom); customColor.addEventListener('change', applyCustom);
-    customColor.addEventListener('click', () => pickSwatch(custom, customColor.value));
+    customColor.addEventListener('click', () => { if (custom.classList.contains('has-color')) pickSwatch(custom, customColor.value); });
   }
   controls.addEventListener('submit', e => e.preventDefault());
   let step = 0; const steps = $$('.builder-step'), back = $('.quiz-back'), next = $('.quiz-next');
