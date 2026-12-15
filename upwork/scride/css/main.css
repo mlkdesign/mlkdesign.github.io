@@ -366,3 +366,12 @@ dialog.demo-dialog .form-actions{flex-direction:column;align-items:flex-start;ga
 .builder.is-light .mp-nav>span{color:#6b6e78}
 .mp-header strong,.mp-cta,.mp-nav>b{color:var(--on-accent,#fff);box-shadow:inset 0 0 0 1px var(--accent-ring,transparent)}
 .mobile-platform,.mp-header,.mp-nav{transition:background-color .3s,color .3s}
+/* footer form labels at input size; footer menu like the top menu; tinted mobile preview */
+.contact .demo-form label{font-size:12px}
+@media(max-width:1250px){.contact .demo-form label{font-size:14px}}
+@media(min-width:769px){.footer-intro nav{gap:clamp(6px,1vw,16px)}.footer-intro nav a{font:500 clamp(9px,.8334vw,12px)/1.5 Inter,Arial,sans-serif}}
+@media(min-width:769px) and (max-width:1250px){.footer-intro nav a{font-size:12px}.footer-intro nav{gap:10px}}
+.preview-mobile .mobile-platform{background:color-mix(in srgb,var(--brand-accent,#1576e1) 8%,#15171e)}
+.preview-mobile .mp-header{background:color-mix(in srgb,var(--brand-accent,#1576e1) 8%,#181a23)}
+.builder.is-light .preview-mobile .mobile-platform{background:color-mix(in srgb,var(--brand-accent,#1576e1) 5%,#f2f3f7)}
+.builder.is-light .preview-mobile .mp-header{background:#fff}
