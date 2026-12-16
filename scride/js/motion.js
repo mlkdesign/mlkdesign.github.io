@@ -135,6 +135,7 @@
   function finishImmediately() {
     introTimeline?.kill(); hop?.kill(); introDone=true; unlock();
     gs.set(['.nav',...art,...rocks],{opacity:1,x:0,y:0,yPercent:0,scale:1,rotationX:0,filter:'none'});
+    gs.set(rocks,{clearProps:'transform'});
     heroCopy.forEach(el=>{el.classList.add('is-visible');gs.set(el,{opacity:1,y:0,scaleY:1,filter:'none'});});
     observeSections();
   }
@@ -156,7 +157,7 @@
       .to('.nav',{yPercent:0,opacity:1,duration:1.6},1.1)
       .to(heroCopy,{opacity:1,y:0,scaleY:1,filter:'blur(0px)',duration:1.6,stagger:.1,clearProps:'filter,transform,opacity'},1.15)
       .to(art,{opacity:1,y:0,scale:1,rotationX:0,filter:'blur(0px)',duration:2.2,clearProps:'filter'},1.4)
-      .to(rocks,{opacity:1,x:0,y:0,filter:'blur(0px)',duration:2.4,stagger:.08,clearProps:'filter'},1.5)
+      .to(rocks,{opacity:1,x:0,y:0,filter:'blur(0px)',duration:2.4,stagger:.08,clearProps:'filter,transform'},1.5)
       .add(()=>{introDone=true;unlock();observeSections();},2.3);
   }).catch(finishImmediately);
 
@@ -194,7 +195,7 @@
     ecosystem.style.setProperty('--eco-x',`${(-eased*(rail+gap)).toFixed(2)}px`);
     ecoCards.forEach((el,i)=>{el.style.marginTop=`${(i*60*(1-eased)).toFixed(2)}px`;});
   }
-  const rockMotion=$$('.hero-rock, .game-rock').map(el=>({el,x:0,y:0,base:el.classList.contains('hero-rock-right')?'rotate(-25deg) scaleX(-1)':el.classList.contains('game-rock')?'rotate(-60deg) scaleY(-1)':''}));
+  const rockMotion=$$('.hero-rock, .game-rock').map(el=>({el,x:0,y:0,base:el.classList.contains('hero-rock-right')?'var(--hero-rock-pose)':el.classList.contains('game-rock')?'rotate(-60deg) scaleY(-1)':''}));
   gs.ticker.add((time,deltaTime)=>{
     scroll?.raf(time*1000);
     if(introDone)alignEcosystem();
