@@ -372,9 +372,13 @@ dialog.demo-dialog .form-actions{flex-direction:column;align-items:flex-start;ga
 @media(min-width:769px){.footer-intro nav{gap:clamp(6px,1vw,16px)}.footer-intro nav a{font:500 clamp(9px,.8334vw,12px)/1.5 Inter,Arial,sans-serif}}
 @media(min-width:769px) and (max-width:1250px){.footer-intro nav a{font-size:12px}.footer-intro nav{gap:10px}}
 
-/* Hero rocks frame the platform: a slim left outcrop and a low diagonal right ridge. */
-.hero-rock-right{--hero-rock-pose:rotate(-25deg) scaleX(-1)}
+/* Hero stone geometry follows the desktop (1440px) and mobile (402px) Figma frames. */
+.hero-inner{--hero-unit:min(1vw,14.4px)}
+.hero-rock-right{--hero-rock-pose:rotate(-120deg);transform:var(--hero-rock-pose)}
 @media (min-width:769px){
- .hero-rock-left{left:-7.5%;bottom:-50px;width:26%}
- .hero-rock-right{right:-23%;bottom:-220px;width:40%;--hero-rock-pose:rotate(50deg) scaleX(-1);transform:var(--hero-rock-pose)}
+ .hero-rock-left{left:-9.236111%;top:calc(475px + 4.444444 * var(--hero-unit));bottom:auto;width:32.013889%}
+ .hero-rock-right{left:74.370912%;right:auto;top:calc(475px + 9.022264 * var(--hero-unit));bottom:auto;width:37.655712%}
+}
+@media (max-width:768px){
+ .hero-rock-right{left:66.169154%;right:auto;top:595px;bottom:auto;width:67.661692%;--hero-rock-pose:scaleX(-1)}
 }
